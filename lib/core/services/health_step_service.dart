@@ -1,4 +1,5 @@
 import 'package:health/health.dart';
+import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/engines/health_step_calculator.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -131,6 +132,7 @@ class HealthStepService {
           state: state,
           apGained: 0,
           expGained: 0,
+          errorMessage: GameMessages.healthConnectUnavailable,
         );
       }
 
@@ -146,6 +148,7 @@ class HealthStepService {
           state: state,
           apGained: 0,
           expGained: 0,
+          errorMessage: GameMessages.healthPermissionDenied,
         );
       }
 
@@ -159,6 +162,7 @@ class HealthStepService {
           state: state,
           apGained: 0,
           expGained: 0,
+          errorMessage: GameMessages.healthPermissionDenied,
         );
       }
 
@@ -168,8 +172,10 @@ class HealthStepService {
         currentNow.month,
         currentNow.day,
       );
-      final backfillStart = todayStart.subtract(
-        const Duration(days: HealthStepCalculator.maxOfflineBackfillDays - 1),
+      final backfillStart = DateTime(
+        currentNow.year,
+        currentNow.month,
+        currentNow.day - (HealthStepCalculator.maxOfflineBackfillDays - 1),
       );
       final parsedLastSynced = _parseLocalDate(state.lastSyncedDate);
       final queryStart = parsedLastSynced != null &&
@@ -194,7 +200,7 @@ class HealthStepService {
         records.add(
           DailyStepRecord(dateKey: formatDateKey(cursor), steps: steps),
         );
-        cursor = cursor.add(const Duration(days: 1));
+        cursor = DateTime(cursor.year, cursor.month, cursor.day + 1);
       }
 
       final calcResult = _calculator.syncDailySteps(

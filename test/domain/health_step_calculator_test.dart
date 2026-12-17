@@ -154,5 +154,63 @@ void main() {
       expect(sim2.state.currentExp, 80);
       expect(sim2.state.syncedStepsToday, 6000);
     });
+
+    test('preserves savedRemainderSteps when AP tank is full (100 AP) and still grants milestones during 14-day backfill', () {
+      final fullTank = PlayerState.initial(initialDate: '2026-12-15').copyWith(
+        currentAp: 100,
+        savedRemainderSteps: 450,
+      );
+
+      final result = calculator.syncDailySteps(
+        state: fullTank,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-16', steps: 2500),
+          DailyStepRecord(dateKey: '2026-12-17', steps: 2300),
+        ],
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+      );
+
+      expect(result.state.currentAp, 100);
+      expect(result.apGained, 0);
+      expect(result.state.savedRemainderSteps, 450);
+      expect(result.expGained, 160);
+    });
+
+    test('resets savedRemainderSteps to 0 when hitting the 12 AP daily cap', () {
+      final fresh = PlayerState.initial(initialDate: '2026-12-17');
+      final result = calculator.syncDailySteps(
+        state: fresh,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-17', steps: 12900),
+        ],
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+      );
+
+      expect(result.state.currentAp, 12);
+      expect(result.state.dailyApEarnedToday, 12);
+      expect(result.state.savedRemainderSteps, 0);
+    });
+
+    test('handles negative, duplicate, and future-dated records safely', () {
+      final initial = PlayerState.initial(initialDate: '2026-12-17');
+      final result = calculator.syncDailySteps(
+        state: initial,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-17', steps: -500),
+          DailyStepRecord(dateKey: '2026-12-17', steps: 1400),
+          DailyStepRecord(dateKey: '2026-12-17', steps: 1000),
+          DailyStepRecord(dateKey: '2026-12-18', steps: 5000), // future date ignored
+        ],
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+      );
+
+      expect(result.daysProcessed, 1);
+      expect(result.state.currentAp, 1);
+      expect(result.state.savedRemainderSteps, 400);
+      expect(result.state.currentExp, 30);
+    });
   });
 }

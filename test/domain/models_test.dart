@@ -259,5 +259,21 @@ void main() {
       final roundTrip = PlayerState.fromJson(state.toJson());
       expect(roundTrip.toJson(), equals(state.toJson()));
     });
+
+    test('RecipeDefinition.fromJson throws FormatException when forbidden ap_cost is present', () {
+      expect(
+        () => RecipeDefinition.fromJson(<String, dynamic>{
+          'recipe_id': 'recipe_invalid',
+          'name': 'Invalid',
+          'station': 'tiem_ren',
+          'ap_cost': 1,
+          'silver_cost': 10,
+          'ingredients': <Map<String, dynamic>>[],
+          'result_item_id': 'item_x',
+          'result_quantity': 1,
+        }),
+        throwsFormatException,
+      );
+    });
   });
 }

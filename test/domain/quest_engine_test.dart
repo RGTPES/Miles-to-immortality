@@ -50,7 +50,7 @@ void main() {
       ),
       QuestObjective(
         type: QuestObjectiveType.reachLv,
-        targetId: 'player',
+        targetId: '2',
         requiredCount: 2,
       ),
     ],
@@ -148,6 +148,12 @@ void main() {
           (InventoryEntry e) => e.itemId == 'item_wpn_dao_san_cu',
         ),
         isTrue,
+      );
+      expect(
+        completed.state.inventory.any(
+          (InventoryEntry e) => e.itemId == 'item_mat_co_chi_huyet',
+        ),
+        isFalse,
       );
     });
   });

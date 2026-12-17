@@ -258,7 +258,8 @@ class ExplorationEngine {
       }
     }
     if (!event.repeatable &&
-        state.storyFlags.contains('flag_event_${event.eventId}_done')) {
+        event.forbiddenFlags.isEmpty &&
+        state.storyFlags.contains('flag_${event.eventId}_done')) {
       return false;
     }
     return true;
@@ -339,8 +340,8 @@ class ExplorationEngine {
         nextFlags.add(flag);
       }
     }
-    if (!event.repeatable) {
-      final doneFlag = 'flag_event_${event.eventId}_done';
+    if (!event.repeatable && event.forbiddenFlags.isEmpty) {
+      final doneFlag = 'flag_${event.eventId}_done';
       if (!nextFlags.contains(doneFlag)) {
         nextFlags.add(doneFlag);
       }

@@ -164,6 +164,45 @@ void main() {
         incomplete.loadCatalog(),
         throwsA(isA<DataLoadException>()),
       );
+
+      final invalidSyntax = AssetDataRepository(
+        bundle: _FakeAssetBundle(<String, String>{
+          AssetDataRepository.statsProgressionPath: '{broken_json',
+          AssetDataRepository.nodesPath: '[]',
+          AssetDataRepository.questsPath: '[]',
+          AssetDataRepository.npcsPath: '[]',
+          AssetDataRepository.itemsPath: '[]',
+          AssetDataRepository.recipesPath: '[]',
+          AssetDataRepository.enemiesPath: '[]',
+        }),
+      );
+      await expectLater(
+        invalidSyntax.loadCatalog(),
+        throwsA(isA<DataLoadException>()),
+      );
+
+      final wrongRootType = AssetDataRepository(
+        bundle: _FakeAssetBundle(<String, String>{
+          AssetDataRepository.statsProgressionPath: jsonEncode(<String, dynamic>{
+            'step_rewards': <String, dynamic>{
+              'milestone_1000_exp': 30,
+              'milestone_2000_exp': 50,
+              'secluded_cultivation_exp_per_ap': 25,
+            },
+            'levels': <Map<String, dynamic>>[],
+          }),
+          AssetDataRepository.nodesPath: '[]',
+          AssetDataRepository.questsPath: '[]',
+          AssetDataRepository.npcsPath: '[]',
+          AssetDataRepository.itemsPath: '{"not": "an array"}',
+          AssetDataRepository.recipesPath: '[]',
+          AssetDataRepository.enemiesPath: '[]',
+        }),
+      );
+      await expectLater(
+        wrongRootType.loadCatalog(),
+        throwsA(isA<DataLoadException>()),
+      );
     });
   });
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/core/services/health_step_service.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
@@ -56,8 +57,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     await _commitPlayerState(
       current: current,
       nextPlayer: outcome.state,
-      message: outcome.errorMessage ??
-          'Đồng bộ bước chân: +${outcome.apGained} AP, +${outcome.expGained} Tu Vi.',
+      message: GameMessages.syncOutcome(outcome),
       syncStatus: outcome.status,
       persist: outcome.status == HealthSyncStatus.synced,
     );
@@ -88,8 +88,11 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     await _commitPlayerState(
       current: current,
       nextPlayer: result.state,
-      message:
-          'Giả lập +$steps bước: +${result.apGained} AP, +${result.expGained} Tu Vi.',
+      message: GameMessages.debugSimulatedSteps(
+        steps,
+        result.apGained,
+        result.expGained,
+      ),
     );
   }
 
@@ -192,6 +195,16 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     if (current == null) {
       return;
     }
+    final currentNode = current.catalog.nodesById[current.player.currentNodeId];
+    if (currentNode == null || !currentNode.enemyIds.contains(enemyId)) {
+      await _commitPlayerState(
+        current: current,
+        nextPlayer: current.player,
+        message: GameMessages.enemyNotAtCurrentNode,
+        persist: false,
+      );
+      return;
+    }
     final enemy = current.catalog.enemiesById[enemyId];
     if (enemy == null) {
       return;
@@ -232,8 +245,12 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       current: current,
       nextPlayer: nextPlayer,
       message: combatResult.victory
-          ? 'Đánh bại ${enemy.name}! +${combatResult.silverGained} Bạc, +${combatResult.expGained} Tu Vi.'
-          : 'Thất bại trước ${enemy.name}, đã hồi phục về ${nextPlayer.currentHp} Sinh Lực.',
+          ? GameMessages.combatVictory(
+              enemy.name,
+              combatResult.silverGained,
+              combatResult.expGained,
+            )
+          : GameMessages.combatDefeat(enemy.name, nextPlayer.currentHp),
       combatResult: resolvedCombat,
     );
   }
@@ -412,7 +429,13 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       return;
     }
     final npc = current.catalog.npcsById[npcId];
-    if (npc == null) {
+    if (npc == null || npc.nodeId != current.player.currentNodeId) {
+      await _commitPlayerState(
+        current: current,
+        nextPlayer: current.player,
+        message: GameMessages.npcNotAtCurrentNode,
+        persist: false,
+      );
       return;
     }
 
@@ -423,7 +446,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     await _commitPlayerState(
       current: current,
       nextPlayer: result.state,
-      message: result.dialogue?.text ?? '${npc.name} khẽ gật đầu.',
+      message: result.dialogue?.text ?? GameMessages.noAvailableDialogue,
       dialogueResult: result,
     );
   }

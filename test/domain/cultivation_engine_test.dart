@@ -63,6 +63,17 @@ Map<String, ItemDefinition> _buildItems() {
       sellPrice: 45,
       description: 'Kiếm nặng.',
     ),
+    'item_arm_ho_tam_giap': ItemDefinition(
+      itemId: 'item_arm_ho_tam_giap',
+      name: 'Đại Tông Sư Chiến Giáp',
+      category: ItemCategory.equipment,
+      equipSlot: EquipSlot.armor,
+      requirements: ItemRequirements(lv: 8, reqStr: 18, reqDex: 17),
+      statsBonus: StatsBonus(atk: 0, def: 6, maxHp: 20, spd: 0),
+      consumableEffect: null,
+      sellPrice: 120,
+      description: 'Giáp nặng đỉnh phong.',
+    ),
   };
 }
 
@@ -211,6 +222,11 @@ void main() {
       final readyLv8 = lv2.state.copyWith(
         lv: 8,
         currentExp: 300,
+        equippedItems: const <EquipSlot, String?>{
+          EquipSlot.weapon: null,
+          EquipSlot.armor: 'item_arm_ho_tam_giap',
+          EquipSlot.accessory: null,
+        },
         inventory: const <InventoryEntry>[
           InventoryEntry(
             instanceId: 'quest_1',
@@ -226,12 +242,21 @@ void main() {
       );
       expect(lv9.success, isTrue);
       expect(lv9.state.lv, 9);
+      expect(lv9.state.equippedItems[EquipSlot.armor], isNull);
+      expect(
+        lv9.state.inventory.any(
+          (InventoryEntry e) => e.itemId == 'item_arm_ho_tam_giap',
+        ),
+        isTrue,
+      );
       final lv9Stats = engine.computeDerivedStats(
         state: lv9.state,
         progression: progression,
         itemsById: itemsById,
       );
       expect(lv9Stats.spi, 5);
+      expect(lv9Stats.maxHp, 10 + 16 * 5);
+      expect(lv9.state.currentHp, 90);
     });
   });
 }

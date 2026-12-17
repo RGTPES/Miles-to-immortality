@@ -205,6 +205,13 @@ void main() {
       );
       expect(unlocked.state.currentNodeId, 'node_02_bo_suoi_thanh_khe');
 
+      // Travel to locked node is blocked
+      final lockedTravel = engine.travelToNode(
+        state: state,
+        targetNodeId: 'node_02_bo_suoi_thanh_khe',
+      );
+      expect(lockedTravel.success, isFalse);
+
       // Travel back to node_01 costs 0 AP
       final traveled = engine.travelToNode(
         state: unlocked.state,
@@ -278,6 +285,10 @@ void main() {
         triggered.state.storyFlags,
         contains('flag_event_suoi_02_done'),
       );
+      expect(
+        triggered.state.storyFlags.contains('flag_event_event_suoi_02_done'),
+        isFalse,
+      );
 
       // Cannot repeat when forbidden_flags contains flag_event_suoi_02_done
       final repeat = engine.triggerSecretEvent(
@@ -289,6 +300,73 @@ void main() {
         itemsById: itemsById,
       );
       expect(repeat.success, isFalse);
+
+      // Rejects choice failing required_stat and clamps negative hp_delta to >= 1 HP
+      final lowDex = state.copyWith(lv: 1, currentHp: 2);
+      final nodeWithLowLvEvent = const NodeDefinition(
+        nodeId: 'node_test_trap',
+        name: 'Bẫy Đá',
+        recommendedLv: 1,
+        unlockApCost: 1,
+        requiredFlags: <String>[],
+        connectedNodes: <String>[],
+        gatherActivities: <GatherActivity>[],
+        secretEvents: <SecretEventDefinition>[
+          SecretEventDefinition(
+            eventId: 'event_trap',
+            title: 'Bẫy Cổ',
+            apCost: 2,
+            requiredLv: 1,
+            requiredFlags: <String>[],
+            forbiddenFlags: <String>[],
+            repeatable: false,
+            description: 'Bẫy.',
+            choices: <SecretEventChoice>[
+              SecretEventChoice(
+                choiceId: 'choice_dex_hard',
+                label: 'Né tránh',
+                requiredStat: StatRequirement(stat: 'dex', minValue: 5),
+                hpDelta: 0,
+                outcomeText: 'Né được.',
+                rewards: QuestRewards.empty,
+              ),
+              SecretEventChoice(
+                choiceId: 'choice_take_hit',
+                label: 'Chịu đòn',
+                requiredStat: null,
+                hpDelta: -50,
+                outcomeText: 'Bị thương nặng.',
+                rewards: QuestRewards.empty,
+              ),
+            ],
+          ),
+        ],
+        enemyIds: <String>[],
+        npcIds: <String>[],
+        description: 'Bẫy.',
+      );
+
+      final statFailed = engine.triggerSecretEvent(
+        state: lowDex,
+        node: nodeWithLowLvEvent,
+        eventId: 'event_trap',
+        choiceId: 'choice_dex_hard',
+        progression: progression,
+        itemsById: itemsById,
+      );
+      expect(statFailed.success, isFalse);
+
+      final clamped = engine.triggerSecretEvent(
+        state: lowDex,
+        node: nodeWithLowLvEvent,
+        eventId: 'event_trap',
+        choiceId: 'choice_take_hit',
+        progression: progression,
+        itemsById: itemsById,
+      );
+      expect(clamped.success, isTrue);
+      expect(clamped.state.currentHp, 1);
+      expect(clamped.state.storyFlags, contains('flag_event_trap_done'));
     });
   });
 }

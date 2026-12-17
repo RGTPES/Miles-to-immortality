@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/core/services/health_step_service.dart';
 import 'package:miles_to_immortality/data/repositories/asset_data_repository.dart';
 import 'package:miles_to_immortality/data/repositories/save_manager.dart';
@@ -355,6 +356,7 @@ void main() {
 
   ProviderContainer createContainer({
     bool hcAvailable = true,
+    bool permissionGranted = true,
     Map<String, int> stepsByDay = const <String, int>{},
   }) {
     final fixedNow = DateTime(2026, 12, 17, 10, 0);
@@ -370,7 +372,7 @@ void main() {
               available: hcAvailable,
               stepsByDay: stepsByDay,
             ),
-            permissionClient: _FakePermissionClient(granted: true),
+            permissionClient: _FakePermissionClient(granted: permissionGranted),
           ),
         ),
       ],
@@ -403,17 +405,66 @@ void main() {
       expect(saveManager.load()?.currentAp, 3);
     });
 
-    test('handles Health Connect unavailable defensively without losing state', () async {
-      final container = createContainer(hcAvailable: false);
+    test('handles Health Connect unavailable and permission denied defensively with proper error messages', () async {
+      final unavailableContainer = createContainer(hcAvailable: false);
+      addTearDown(unavailableContainer.dispose);
+
+      await unavailableContainer.read(gameSessionControllerProvider.future);
+      final unavailableCtrl =
+          unavailableContainer.read(gameSessionControllerProvider.notifier);
+      await unavailableCtrl.syncHealthSteps();
+
+      final unavailableState =
+          unavailableContainer.read(gameSessionControllerProvider).requireValue;
+      expect(
+        unavailableState.lastSyncStatus,
+        HealthSyncStatus.healthConnectUnavailable,
+      );
+      expect(unavailableState.lastMessage, GameMessages.healthConnectUnavailable);
+      expect(unavailableState.lastMessage, isNot(contains('+0 AP')));
+      expect(unavailableState.player.currentAp, 0);
+
+      final deniedContainer = createContainer(permissionGranted: false);
+      addTearDown(deniedContainer.dispose);
+
+      await deniedContainer.read(gameSessionControllerProvider.future);
+      final deniedCtrl =
+          deniedContainer.read(gameSessionControllerProvider.notifier);
+      await deniedCtrl.syncHealthSteps();
+
+      final deniedState =
+          deniedContainer.read(gameSessionControllerProvider).requireValue;
+      expect(deniedState.lastSyncStatus, HealthSyncStatus.permissionDenied);
+      expect(deniedState.lastMessage, GameMessages.healthPermissionDenied);
+      expect(deniedState.lastMessage, isNot(contains('+0 AP')));
+    });
+
+    test('blocks fighting enemies and talking to NPCs not located at current_node_id', () async {
+      final container = createContainer();
       addTearDown(container.dispose);
 
       await container.read(gameSessionControllerProvider.future);
       final controller = container.read(gameSessionControllerProvider.notifier);
-      await controller.syncHealthSteps();
 
-      final current = container.read(gameSessionControllerProvider).requireValue;
-      expect(current.lastSyncStatus, HealthSyncStatus.healthConnectUnavailable);
-      expect(current.player.currentAp, 0);
+      // Player starts at node_01; enemy_boss_mang_xa is at node_02
+      await controller.fightEnemy('enemy_boss_mang_xa');
+      var current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.lastMessage, GameMessages.enemyNotAtCurrentNode);
+      expect(current.lastCombatResult, isNull);
+      expect(current.player.silver, 0);
+      expect(saveManager.load(), isNull);
+
+      // Move player to node_02, then try talking to node_01 NPC
+      await controller.simulateDebugSteps(2000);
+      await controller.talkToNpc('npc_truong_thon');
+      await controller.unlockNode('node_02_bo_suoi_thanh_khe');
+      final beforeTalkFlags = List<String>.from(
+        container.read(gameSessionControllerProvider).requireValue.player.storyFlags,
+      );
+      await controller.talkToNpc('npc_truong_thon');
+      current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.lastMessage, GameMessages.npcNotAtCurrentNode);
+      expect(current.player.storyFlags, equals(beforeTalkFlags));
     });
 
     test('victory against boss updates kill quest, marks node cleared, and auto-saves; defeat preserves progress & recovers 30% maxHp', () async {
@@ -499,9 +550,6 @@ void main() {
       expect(current.player.unspentStatPoints, 0);
       expect(saveManager.load()?.lv, 2);
       expect(saveManager.load()?.bonusStr, 1);
-
-      // Travel back/forth, equip/unequip, craft & sell/use consumable
-      await controller.unlockNode('node_02_bo_suoi_thanh_khe');
     });
 
     test('covers travelToNode, equip/unequip, useConsumable, and sellItem with auto-save', () async {

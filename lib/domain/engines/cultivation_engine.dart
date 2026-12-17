@@ -202,10 +202,44 @@ class CultivationEngine {
       updatedInventory = _deductItem(updatedInventory, req.itemId, req.quantity);
     }
 
+    final newStr = nextLevel.baseStats.str + state.bonusStr;
+    final newDex = nextLevel.baseStats.dex + state.bonusDex;
+    final nextEquipped = Map<EquipSlot, String?>.from(state.equippedItems);
+
+    for (final slot in EquipSlot.values) {
+      final equippedId = nextEquipped[slot];
+      if (equippedId == null) {
+        continue;
+      }
+      final item = itemsById[equippedId];
+      final req = item?.requirements;
+      if (req != null &&
+          (nextLevel.lv < req.lv ||
+              newStr < req.reqStr ||
+              newDex < req.reqDex)) {
+        nextEquipped[slot] = null;
+        var suffix = updatedInventory.length + 1;
+        var instanceId = 'eq_${equippedId}_$suffix';
+        while (updatedInventory
+            .any((InventoryEntry e) => e.instanceId == instanceId)) {
+          suffix++;
+          instanceId = 'eq_${equippedId}_$suffix';
+        }
+        updatedInventory.add(
+          InventoryEntry(
+            instanceId: instanceId,
+            itemId: equippedId,
+            quantity: 1,
+          ),
+        );
+      }
+    }
+
     final upgraded = state.copyWith(
       lv: nextLevel.lv,
       currentExp: state.currentExp - nextLevel.requiredExp,
       unspentStatPoints: state.unspentStatPoints + nextLevel.freeStatPoints,
+      equippedItems: nextEquipped,
       inventory: updatedInventory,
     );
 

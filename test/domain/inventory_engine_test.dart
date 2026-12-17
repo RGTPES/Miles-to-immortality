@@ -85,11 +85,22 @@ Map<String, ItemDefinition> _buildItems() {
       name: 'Hắc Thiết Trọng Kiếm',
       category: ItemCategory.equipment,
       equipSlot: EquipSlot.weapon,
-      requirements: ItemRequirements(lv: 3, reqStr: 6, reqDex: 3),
+      requirements: ItemRequirements(lv: 3, reqStr: 6, reqDex: 5),
       statsBonus: StatsBonus(atk: 4, def: 1, maxHp: 0, spd: -1),
       consumableEffect: null,
       sellPrice: 45,
       description: 'Kiếm nặng.',
+    ),
+    'item_acc_ngoc_boi': ItemDefinition(
+      itemId: 'item_acc_ngoc_boi',
+      name: 'Bội Ngọc Dưỡng Khí',
+      category: ItemCategory.equipment,
+      equipSlot: EquipSlot.accessory,
+      requirements: ItemRequirements(lv: 1, reqStr: 2, reqDex: 2),
+      statsBonus: StatsBonus(atk: 0, def: 0, maxHp: 10, spd: 1),
+      consumableEffect: null,
+      sellPrice: 20,
+      description: 'Tăng 10 sinh lực.',
     ),
   };
 }
@@ -230,7 +241,11 @@ void main() {
       );
       expect(equippedFirst.state.inventory.length, 1);
 
-      final readyLv3 = equippedFirst.state.copyWith(lv: 3, bonusStr: 1);
+      final readyLv3 = equippedFirst.state.copyWith(
+        lv: 3,
+        bonusStr: 1,
+        bonusDex: 1,
+      );
       final swapped = engine.equipItem(
         state: readyLv3,
         instanceId: 'eq_2',
@@ -245,6 +260,73 @@ void main() {
       expect(
         swapped.state.inventory.any(
           (InventoryEntry e) => e.itemId == 'item_wpn_dao_san_cu',
+        ),
+        isTrue,
+      );
+    });
+
+    test('enforces separate req_str and req_dex checks when lv is met, and clamps currentHp on unequip', () {
+      final lv3MissingStr = PlayerState.initial(initialDate: '2026-12-17').copyWith(
+        lv: 3, // base str=5, dex=4
+        bonusStr: 0,
+        bonusDex: 1, // dex=5 ok, str=5 < reqStr 6
+        inventory: const <InventoryEntry>[
+          InventoryEntry(
+            instanceId: 'eq_heavy',
+            itemId: 'item_wpn_hac_thiet_kiem',
+            quantity: 1,
+          ),
+        ],
+      );
+      expect(
+        engine
+            .equipItem(
+              state: lv3MissingStr,
+              instanceId: 'eq_heavy',
+              progression: progression,
+              itemsById: itemsById,
+            )
+            .success,
+        isFalse,
+      );
+
+      final lv3MissingDex = lv3MissingStr.copyWith(
+        bonusStr: 1, // str=6 ok
+        bonusDex: 0, // dex=4 < reqDex 5
+      );
+      expect(
+        engine
+            .equipItem(
+              state: lv3MissingDex,
+              instanceId: 'eq_heavy',
+              progression: progression,
+              itemsById: itemsById,
+            )
+            .success,
+        isFalse,
+      );
+
+      // Unequipping item with maxHp bonus clamps currentHp to new maxHp
+      final withHpAccessory = PlayerState.initial(initialDate: '2026-12-17').copyWith(
+        currentHp: 30, // base maxHp 20 + accessory 10
+        equippedItems: const <EquipSlot, String?>{
+          EquipSlot.weapon: null,
+          EquipSlot.armor: null,
+          EquipSlot.accessory: 'item_acc_ngoc_boi',
+        },
+      );
+      final unequipped = engine.unequipItem(
+        state: withHpAccessory,
+        slot: EquipSlot.accessory,
+        progression: progression,
+        itemsById: itemsById,
+      );
+      expect(unequipped.success, isTrue);
+      expect(unequipped.state.equippedItems[EquipSlot.accessory], isNull);
+      expect(unequipped.state.currentHp, 20);
+      expect(
+        unequipped.state.inventory.any(
+          (InventoryEntry e) => e.itemId == 'item_acc_ngoc_boi',
         ),
         isTrue,
       );

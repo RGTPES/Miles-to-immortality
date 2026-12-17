@@ -6,14 +6,23 @@ import 'package:miles_to_immortality/domain/models/models.dart';
 
 final RegExp _snakeCasePattern = RegExp(r'^[a-z0-9]+(?:_[a-z0-9]+)*$');
 
-const List<String> _forbiddenLoreKeywords = <String>[
+const List<String> _alwaysForbiddenLoreKeywords = <String>[
   'thiên lô',
   'mệnh tủy',
   'đại kiếp thu hoạch',
+  'trái đất',
+  'chuyển sinh',
+];
+
+const List<String> _node1To8ForbiddenLoreKeywords = <String>[
   'pháp bảo',
   'đan dược tiên gia',
+  'đan dược',
   'linh thảo',
   'linh thạch',
+  'tiên gia',
+  'linh khí',
+  'linh căn',
 ];
 
 const Map<int, List<int>> _expectedBaseStatsByLv = <int, List<int>>{
@@ -145,6 +154,9 @@ void main() {
       }
       for (final node in nodes) {
         _expectSnakeCase(node.nodeId, 'nodes.json');
+        for (final flag in node.requiredFlags) {
+          _expectSnakeCase(flag, 'nodes.json (${node.nodeId})');
+        }
         for (final act in node.gatherActivities) {
           _expectSnakeCase(act.activityId, 'nodes.json (${node.nodeId})');
         }
@@ -273,10 +285,17 @@ void main() {
 
         for (final connectedId in node.connectedNodes) {
           expect(connectedId, isNot(node.nodeId));
+          final connectedNode = catalog.nodesById[connectedId];
           expect(
-            catalog.nodesById.containsKey(connectedId),
-            isTrue,
+            connectedNode,
+            isNotNull,
             reason: 'Missing connected_node $connectedId in ${node.nodeId}',
+          );
+          expect(
+            connectedNode!.connectedNodes.contains(node.nodeId),
+            isTrue,
+            reason:
+                'Asymmetric connected_nodes: ${node.nodeId} -> $connectedId missing reverse link',
           );
         }
 
@@ -433,104 +452,211 @@ void main() {
         'item_quest_co_ngoc_dan_linh',
       };
 
-      void assertNoForbiddenLore(String text, String source) {
+      void assertNoForbiddenLore(
+        String text,
+        String source, {
+        bool allowNode9Keywords = false,
+      }) {
         final lower = text.toLowerCase();
-        for (final keyword in _forbiddenLoreKeywords) {
+        for (final keyword in _alwaysForbiddenLoreKeywords) {
           expect(
             lower.contains(keyword),
             isFalse,
-            reason: 'Forbidden lore keyword "$keyword" found in $source: "$text"',
+            reason: 'Always-forbidden lore keyword "$keyword" found in $source: "$text"',
           );
+        }
+        if (!allowNode9Keywords) {
+          for (final keyword in _node1To8ForbiddenLoreKeywords) {
+            expect(
+              lower.contains(keyword),
+              isFalse,
+              reason: 'Forbidden Node 1-8 lore keyword "$keyword" found in $source: "$text"',
+            );
+          }
         }
       }
 
       for (final node in nodes) {
-        if (node.nodeId == node9Id) {
-          continue;
-        }
-        assertNoForbiddenLore(node.name, 'nodes.json:${node.nodeId}.name');
+        final isNode9 = node.nodeId == node9Id;
+        assertNoForbiddenLore(
+          node.name,
+          'nodes.json:${node.nodeId}.name',
+          allowNode9Keywords: isNode9,
+        );
         assertNoForbiddenLore(
           node.description,
           'nodes.json:${node.nodeId}.description',
+          allowNode9Keywords: isNode9,
         );
         for (final act in node.gatherActivities) {
           assertNoForbiddenLore(
             act.name,
             'nodes.json:${node.nodeId}.${act.activityId}',
+            allowNode9Keywords: isNode9,
           );
         }
         for (final ev in node.secretEvents) {
-          assertNoForbiddenLore(ev.title, 'nodes.json:${ev.eventId}.title');
+          assertNoForbiddenLore(
+            ev.title,
+            'nodes.json:${ev.eventId}.title',
+            allowNode9Keywords: isNode9,
+          );
           assertNoForbiddenLore(
             ev.description,
             'nodes.json:${ev.eventId}.description',
+            allowNode9Keywords: isNode9,
           );
           for (final choice in ev.choices) {
             assertNoForbiddenLore(
               choice.label,
               'nodes.json:${choice.choiceId}.label',
+              allowNode9Keywords: isNode9,
             );
             assertNoForbiddenLore(
               choice.outcomeText,
               'nodes.json:${choice.choiceId}.outcome_text',
+              allowNode9Keywords: isNode9,
             );
           }
         }
       }
 
       for (final npc in npcs) {
-        if (node9NpcIds.contains(npc.npcId)) {
-          continue;
-        }
-        assertNoForbiddenLore(npc.name, 'npcs.json:${npc.npcId}.name');
+        final isNode9Npc = node9NpcIds.contains(npc.npcId);
+        assertNoForbiddenLore(
+          npc.name,
+          'npcs.json:${npc.npcId}.name',
+          allowNode9Keywords: isNode9Npc,
+        );
         for (final dlg in npc.dialogues) {
           assertNoForbiddenLore(
             dlg.text,
             'npcs.json:${npc.npcId}.${dlg.dialogueId}',
+            allowNode9Keywords: isNode9Npc,
           );
         }
       }
 
       for (final quest in quests) {
-        if (node9QuestIds.contains(quest.questId)) {
-          continue;
-        }
-        assertNoForbiddenLore(quest.title, 'quests.json:${quest.questId}.title');
+        final isNode9Quest = node9QuestIds.contains(quest.questId);
+        assertNoForbiddenLore(
+          quest.title,
+          'quests.json:${quest.questId}.title',
+          allowNode9Keywords: isNode9Quest,
+        );
         assertNoForbiddenLore(
           quest.description,
           'quests.json:${quest.questId}.description',
+          allowNode9Keywords: isNode9Quest,
         );
       }
 
       for (final item in items) {
-        if (node9ExemptItemIds.contains(item.itemId)) {
-          continue;
-        }
-        assertNoForbiddenLore(item.name, 'items.json:${item.itemId}.name');
+        final isNode9Item = node9ExemptItemIds.contains(item.itemId);
+        assertNoForbiddenLore(
+          item.name,
+          'items.json:${item.itemId}.name',
+          allowNode9Keywords: isNode9Item,
+        );
         assertNoForbiddenLore(
           item.description,
           'items.json:${item.itemId}.description',
+          allowNode9Keywords: isNode9Item,
         );
       }
 
       for (final recipe in recipes) {
-        if (node9ExemptItemIds.contains(recipe.resultItemId)) {
-          continue;
-        }
+        final isNode9Recipe = node9ExemptItemIds.contains(recipe.resultItemId);
         assertNoForbiddenLore(
           recipe.name,
           'recipes.json:${recipe.recipeId}.name',
+          allowNode9Keywords: isNode9Recipe,
         );
       }
 
       for (final enemy in enemies) {
-        if (node9OnlyEnemyIds.contains(enemy.enemyId)) {
-          continue;
-        }
+        final isNode9Enemy = node9OnlyEnemyIds.contains(enemy.enemyId);
         assertNoForbiddenLore(
           enemy.name,
           'enemies.json:${enemy.enemyId}.name',
+          allowNode9Keywords: isNode9Enemy,
         );
+      }
+    });
+
+    test('items.json satisfies category-specific schema invariants and has no orphan required_flags', () {
+      for (final item in items) {
+        switch (item.category) {
+          case ItemCategory.equipment:
+            expect(item.equipSlot, isNotNull, reason: '${item.itemId} equip_slot');
+            expect(item.requirements, isNotNull, reason: '${item.itemId} requirements');
+            expect(item.statsBonus, isNotNull, reason: '${item.itemId} stats_bonus');
+            expect(item.consumableEffect, isNull, reason: '${item.itemId} consumable_effect');
+          case ItemCategory.consumable:
+            expect(item.equipSlot, isNull, reason: '${item.itemId} equip_slot');
+            expect(item.requirements, isNull, reason: '${item.itemId} requirements');
+            expect(item.statsBonus, isNull, reason: '${item.itemId} stats_bonus');
+            expect(item.consumableEffect, isNotNull, reason: '${item.itemId} consumable_effect');
+          case ItemCategory.material:
+            expect(item.equipSlot, isNull, reason: '${item.itemId} equip_slot');
+            expect(item.requirements, isNull, reason: '${item.itemId} requirements');
+            expect(item.statsBonus, isNull, reason: '${item.itemId} stats_bonus');
+            expect(item.consumableEffect, isNull, reason: '${item.itemId} consumable_effect');
+          case ItemCategory.questItem:
+            expect(item.sellPrice, 0, reason: '${item.itemId} quest_item sell_price must be 0');
+            expect(item.equipSlot, isNull, reason: '${item.itemId} equip_slot');
+            expect(item.requirements, isNull, reason: '${item.itemId} requirements');
+            expect(item.statsBonus, isNull, reason: '${item.itemId} stats_bonus');
+            expect(item.consumableEffect, isNull, reason: '${item.itemId} consumable_effect');
+        }
+      }
+
+      final producedFlags = <String>{
+        for (final npc in npcs)
+          for (final dlg in npc.dialogues) ...dlg.setFlags,
+        for (final quest in quests) ...quest.rewards.setFlags,
+        for (final node in nodes)
+          for (final ev in node.secretEvents)
+            for (final choice in ev.choices) ...choice.rewards.setFlags,
+      };
+
+      for (final node in nodes) {
+        for (final flag in node.requiredFlags) {
+          expect(
+            producedFlags.contains(flag),
+            isTrue,
+            reason: 'Orphan required_flag "$flag" on ${node.nodeId}',
+          );
+        }
+        for (final ev in node.secretEvents) {
+          for (final flag in ev.requiredFlags) {
+            expect(
+              producedFlags.contains(flag),
+              isTrue,
+              reason: 'Orphan required_flag "$flag" on ${ev.eventId}',
+            );
+          }
+        }
+      }
+      for (final npc in npcs) {
+        for (final dlg in npc.dialogues) {
+          for (final flag in dlg.requiredFlags) {
+            expect(
+              producedFlags.contains(flag),
+              isTrue,
+              reason: 'Orphan required_flag "$flag" on ${dlg.dialogueId}',
+            );
+          }
+        }
+      }
+      for (final quest in quests) {
+        for (final flag in quest.requiredFlags) {
+          expect(
+            producedFlags.contains(flag),
+            isTrue,
+            reason: 'Orphan required_flag "$flag" on ${quest.questId}',
+          );
+        }
       }
     });
   });

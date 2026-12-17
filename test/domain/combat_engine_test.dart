@@ -84,6 +84,7 @@ void main() {
       final state = PlayerState.initial(initialDate: '2026-12-17').copyWith(
         bonusStr: 1, // atk = 3
         currentHp: 20,
+        currentAp: 4,
       );
       // Enemy has equal spd=2, def=5 (so player atk 3 - 5 => min 1 dmg), hp=1.
       const weakHpTank = EnemyDefinition(
@@ -109,8 +110,32 @@ void main() {
       expect(winEqualSpd.logs.first.actor, CombatActor.player);
       expect(winEqualSpd.logs.first.damage, 1);
       expect(winEqualSpd.state.currentHp, 20);
+      expect(winEqualSpd.state.currentAp, 4);
       expect(winEqualSpd.state.silver, 5);
       expect(winEqualSpd.state.currentExp, 10);
+
+      // Player crit 1.5x floor test: player atk=3, enemy def=0 => base 3 => floor(3*1.5)=4
+      const critTarget = EnemyDefinition(
+        enemyId: 'enemy_crit_target',
+        name: 'Mộc Nhân',
+        lv: 1,
+        isBoss: false,
+        stats: EnemyStats(maxHp: 4, atk: 1, def: 0, spd: 1, critRate: 0.0),
+        silverReward: 2,
+        expReward: 3,
+        lootTable: <LootDropEntry>[],
+      );
+      final playerCritWin = engine.fight(
+        state: state,
+        enemy: critTarget,
+        progression: progression,
+        itemsById: itemsById,
+        random: _FixedRandom(const <double>[0.0]),
+      );
+      expect(playerCritWin.victory, isTrue);
+      expect(playerCritWin.logs.first.actor, CombatActor.player);
+      expect(playerCritWin.logs.first.isCrit, isTrue);
+      expect(playerCritWin.logs.first.damage, 4);
 
       // Enemy crit 1.5x floor test: enemy atk=5, player def=1 => base 4 => crit 6; or atk=4, def=1 => base 3 => floor(3*1.5)=4
       const critEnemy = EnemyDefinition(
@@ -191,6 +216,13 @@ void main() {
         currentHp: 25,
         silver: 50,
         currentAp: 3,
+        inventory: const <InventoryEntry>[
+          InventoryEntry(
+            instanceId: 'stack_mat',
+            itemId: 'item_mat_mat_ran',
+            quantity: 2,
+          ),
+        ],
       );
       const boss = EnemyDefinition(
         enemyId: 'enemy_boss',
@@ -215,6 +247,8 @@ void main() {
       expect(defeat.state.currentHp, 8);
       expect(defeat.state.silver, 50);
       expect(defeat.state.currentAp, 3);
+      expect(defeat.state.inventory.length, 1);
+      expect(defeat.state.inventory.single.quantity, 2);
     });
   });
 }

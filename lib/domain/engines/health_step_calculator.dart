@@ -64,8 +64,22 @@ class HealthStepCalculator {
         ? lastSynced
         : backfillStart;
 
-    final sorted = List<DailyStepRecord>.from(dailyRecords)
-      ..sort((DailyStepRecord a, DailyStepRecord b) => a.dateKey.compareTo(b.dateKey));
+    final dedupedByDate = <String, int>{};
+    for (final record in dailyRecords) {
+      final recordDate = _parseDateKey(record.dateKey);
+      if (recordDate == null ||
+          recordDate.isBefore(effectiveStart) ||
+          recordDate.isAfter(today)) {
+        continue;
+      }
+      final safeSteps = max(0, record.steps);
+      final existing = dedupedByDate[record.dateKey];
+      if (existing == null || safeSteps > existing) {
+        dedupedByDate[record.dateKey] = safeSteps;
+      }
+    }
+
+    final sortedKeys = dedupedByDate.keys.toList()..sort();
 
     var currentAp = state.currentAp;
     var remainder = state.savedRemainderSteps;
@@ -79,46 +93,63 @@ class HealthStepCalculator {
     var totalExpGained = 0;
     var daysProcessed = 0;
 
-    for (final record in sorted) {
-      final recordDate = _parseDateKey(record.dateKey);
-      if (recordDate == null) {
-        continue;
-      }
-      if (recordDate.isBefore(effectiveStart) || recordDate.isAfter(today)) {
-        continue;
-      }
-
+    for (final dateKey in sortedKeys) {
       daysProcessed++;
-      final safeSteps = max(0, record.steps);
-      final isNewDay = record.dateKey != currentDate;
+      final safeSteps = dedupedByDate[dateKey]!;
+      final isNewDay = dateKey != currentDate;
       if (isNewDay) {
-        currentDate = record.dateKey;
+        currentDate = dateKey;
         dailyApEarned = 0;
         syncedStepsToday = 0;
       }
 
       final deltaSteps = max(0, safeSteps - syncedStepsToday);
-      final totalPool = remainder + deltaSteps;
-      final rawAp = totalPool ~/ stepsPerAp;
-      remainder = totalPool % stepsPerAp;
-
       final dailyRemaining = max(0, maxDailyAp - dailyApEarned);
       final tankRemaining = max(0, maxApCapacity - currentAp);
-      final gainedAp = min(rawAp, min(dailyRemaining, tankRemaining));
+
+      final int gainedAp;
+      if (tankRemaining == 0) {
+        gainedAp = 0;
+      } else if (dailyRemaining == 0) {
+        gainedAp = 0;
+        remainder = 0;
+      } else {
+        final totalPool = remainder + deltaSteps;
+        final rawAp = totalPool ~/ stepsPerAp;
+        final maxConvertible = min(dailyRemaining, tankRemaining);
+        if (rawAp <= maxConvertible) {
+          gainedAp = rawAp;
+          if (dailyApEarned + gainedAp >= maxDailyAp) {
+            remainder = 0;
+          } else {
+            remainder = totalPool % stepsPerAp;
+          }
+        } else {
+          gainedAp = maxConvertible;
+          if (dailyRemaining <= tankRemaining) {
+            remainder = 0;
+          } else {
+            remainder = min(
+              stepsPerAp - 1,
+              totalPool - gainedAp * stepsPerAp,
+            );
+          }
+        }
+      }
 
       currentAp += gainedAp;
       dailyApEarned += gainedAp;
       totalApGained += gainedAp;
       syncedStepsToday = max(syncedStepsToday, safeSteps);
 
-      final m1kKey = '${record.dateKey}_1000';
+      final m1kKey = '${dateKey}_1000';
       if (safeSteps >= milestone1000Steps && !claimed.contains(m1kKey)) {
         claimed.add(m1kKey);
         currentExp += rewardsConfig.milestone1000Exp;
         totalExpGained += rewardsConfig.milestone1000Exp;
       }
 
-      final m2kKey = '${record.dateKey}_2000';
+      final m2kKey = '${dateKey}_2000';
       if (safeSteps >= milestone2000Steps && !claimed.contains(m2kKey)) {
         claimed.add(m2kKey);
         currentExp += rewardsConfig.milestone2000Exp;

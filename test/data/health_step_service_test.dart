@@ -40,6 +40,7 @@ class _FakeHealthClient implements HealthPlatformClient {
   final bool hasHealthPermission;
   final Map<String, int> stepsByDay;
   final bool throwOnRead;
+  final List<String> queriedDateKeys = <String>[];
   bool configured = false;
 
   @override
@@ -63,6 +64,7 @@ class _FakeHealthClient implements HealthPlatformClient {
     }
     final key =
         '${start.year.toString().padLeft(4, '0')}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')}';
+    queriedDateKeys.add(key);
     return stepsByDay[key] ?? 0;
   }
 }
@@ -98,6 +100,31 @@ void main() {
       expect(result.state.currentAp, 3);
       expect(result.state.savedRemainderSteps, 500);
       expect(result.state.currentExp, 110); // 80 (Dec 16) + 30 (Dec 17)
+    });
+
+    test('queries at most 14 recent days when lastSyncedDate is more than 14 days old', () async {
+      final healthClient = _FakeHealthClient(
+        stepsByDay: <String, int>{
+          for (var d = 1; d <= 25; d++)
+            '2026-12-${d.toString().padLeft(2, '0')}': 1000,
+        },
+      );
+      final service = HealthStepService(
+        healthClient: healthClient,
+        permissionClient: _FakePermissionClient(granted: true),
+      );
+
+      final result = await service.syncSteps(
+        state: PlayerState.initial(initialDate: '2026-11-30'),
+        rewardsConfig: rewards,
+        now: DateTime(2026, 12, 25, 10, 0),
+      );
+
+      expect(result.status, HealthSyncStatus.synced);
+      expect(healthClient.queriedDateKeys.length, 14);
+      expect(healthClient.queriedDateKeys.first, '2026-12-12');
+      expect(healthClient.queriedDateKeys.last, '2026-12-25');
+      expect(result.state.currentAp, 14);
     });
 
     test('degrades gracefully without crashing when Health Connect is missing, denied, or throws', () async {
