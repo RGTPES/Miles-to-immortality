@@ -1,0 +1,49 @@
+import 'package:miles_to_immortality/core/services/health_step_service.dart';
+import 'package:miles_to_immortality/domain/engines/engines.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
+
+/// Immutable UI-facing state combining static catalog, persistent player state, and latest action feedback.
+class GameSessionState {
+  const GameSessionState({
+    required this.catalog,
+    required this.player,
+    required this.derivedStats,
+    this.lastMessage,
+    this.lastSyncStatus,
+    this.lastCombatResult,
+    this.lastDialogueResult,
+    this.lastSecretEventResult,
+  });
+
+  final GameCatalog catalog;
+  final PlayerState player;
+  final DerivedStats derivedStats;
+  final String? lastMessage;
+  final HealthSyncStatus? lastSyncStatus;
+  final CombatResult? lastCombatResult;
+  final DialogueResult? lastDialogueResult;
+  final SecretEventResult? lastSecretEventResult;
+
+  GameSessionState copyWith({
+    GameCatalog? catalog,
+    PlayerState? player,
+    DerivedStats? derivedStats,
+    String? lastMessage,
+    HealthSyncStatus? lastSyncStatus,
+    CombatResult? lastCombatResult,
+    DialogueResult? lastDialogueResult,
+    SecretEventResult? lastSecretEventResult,
+  }) {
+    return GameSessionState(
+      catalog: catalog ?? this.catalog,
+      player: player ?? this.player,
+      derivedStats: derivedStats ?? this.derivedStats,
+      lastMessage: lastMessage ?? this.lastMessage,
+      lastSyncStatus: lastSyncStatus ?? this.lastSyncStatus,
+      lastCombatResult: lastCombatResult ?? this.lastCombatResult,
+      lastDialogueResult: lastDialogueResult ?? this.lastDialogueResult,
+      lastSecretEventResult:
+          lastSecretEventResult ?? this.lastSecretEventResult,
+    );
+  }
+}

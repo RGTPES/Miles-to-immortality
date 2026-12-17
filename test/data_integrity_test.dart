@@ -1,0 +1,537 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
+
+final RegExp _snakeCasePattern = RegExp(r'^[a-z0-9]+(?:_[a-z0-9]+)*$');
+
+const List<String> _forbiddenLoreKeywords = <String>[
+  'thiên lô',
+  'mệnh tủy',
+  'đại kiếp thu hoạch',
+  'pháp bảo',
+  'đan dược tiên gia',
+  'linh thảo',
+  'linh thạch',
+];
+
+const Map<int, List<int>> _expectedBaseStatsByLv = <int, List<int>>{
+  1: <int>[2, 2, 2, 0],
+  2: <int>[3, 3, 4, 0],
+  3: <int>[5, 4, 5, 0],
+  4: <int>[6, 7, 6, 0],
+  5: <int>[9, 8, 9, 0],
+  6: <int>[11, 10, 12, 0],
+  7: <int>[14, 13, 15, 0],
+  8: <int>[18, 17, 19, 0],
+  9: <int>[15, 15, 16, 5],
+};
+
+Map<String, dynamic> _readJsonMap(String path) {
+  final file = File(path);
+  if (!file.existsSync()) {
+    throw StateError('Missing file: $path');
+  }
+  final decoded = jsonDecode(file.readAsStringSync());
+  if (decoded is! Map<String, dynamic>) {
+    throw StateError('Expected JSON object in $path');
+  }
+  return decoded;
+}
+
+List<Map<String, dynamic>> _readJsonList(String path) {
+  final file = File(path);
+  if (!file.existsSync()) {
+    throw StateError('Missing file: $path');
+  }
+  final decoded = jsonDecode(file.readAsStringSync());
+  if (decoded is! List<dynamic>) {
+    throw StateError('Expected JSON array in $path');
+  }
+  return decoded.map((dynamic e) => e as Map<String, dynamic>).toList();
+}
+
+void _expectSnakeCase(String id, String context) {
+  expect(
+    _snakeCasePattern.hasMatch(id),
+    isTrue,
+    reason: 'ID "$id" in $context must be snake_case',
+  );
+}
+
+void main() {
+  late Map<String, dynamic> statsMap;
+  late List<Map<String, dynamic>> rawItems;
+  late List<Map<String, dynamic>> rawRecipes;
+  late List<Map<String, dynamic>> rawEnemies;
+  late List<Map<String, dynamic>> rawNodes;
+  late List<Map<String, dynamic>> rawNpcs;
+  late List<Map<String, dynamic>> rawQuests;
+
+  late StatsProgressionConfig statsProgression;
+  late List<ItemDefinition> items;
+  late List<RecipeDefinition> recipes;
+  late List<EnemyDefinition> enemies;
+  late List<NodeDefinition> nodes;
+  late List<NpcDefinition> npcs;
+  late List<QuestDefinition> quests;
+  late GameCatalog catalog;
+
+  setUpAll(() {
+    statsMap = _readJsonMap('assets/data/stats_progression.json');
+    rawItems = _readJsonList('assets/data/items.json');
+    rawRecipes = _readJsonList('assets/data/recipes.json');
+    rawEnemies = _readJsonList('assets/data/enemies.json');
+    rawNodes = _readJsonList('assets/data/nodes.json');
+    rawNpcs = _readJsonList('assets/data/npcs.json');
+    rawQuests = _readJsonList('assets/data/quests.json');
+
+    statsProgression = StatsProgressionConfig.fromJson(statsMap);
+    items = rawItems
+        .map((Map<String, dynamic> e) => ItemDefinition.fromJson(e))
+        .toList();
+    recipes = rawRecipes
+        .map((Map<String, dynamic> e) => RecipeDefinition.fromJson(e))
+        .toList();
+    enemies = rawEnemies
+        .map((Map<String, dynamic> e) => EnemyDefinition.fromJson(e))
+        .toList();
+    nodes = rawNodes
+        .map((Map<String, dynamic> e) => NodeDefinition.fromJson(e))
+        .toList();
+    npcs = rawNpcs
+        .map((Map<String, dynamic> e) => NpcDefinition.fromJson(e))
+        .toList();
+    quests = rawQuests
+        .map((Map<String, dynamic> e) => QuestDefinition.fromJson(e))
+        .toList();
+
+    catalog = GameCatalog(
+      statsProgression: statsProgression,
+      nodes: nodes,
+      quests: quests,
+      npcs: npcs,
+      items: items,
+      recipes: recipes,
+      enemies: enemies,
+    );
+  });
+
+  group('7 JSON datasets integrity & cross-references', () {
+    test('parses all 7 datasets cleanly with unique snake_case IDs', () {
+      expect(catalog.items.length, rawItems.length);
+      expect(catalog.recipes.length, rawRecipes.length);
+      expect(catalog.enemies.length, rawEnemies.length);
+      expect(catalog.nodes.length, rawNodes.length);
+      expect(catalog.npcs.length, rawNpcs.length);
+      expect(catalog.quests.length, rawQuests.length);
+
+      expect(catalog.itemsById.length, items.length);
+      expect(catalog.recipesById.length, recipes.length);
+      expect(catalog.enemiesById.length, enemies.length);
+      expect(catalog.nodesById.length, nodes.length);
+      expect(catalog.npcsById.length, npcs.length);
+      expect(catalog.questsById.length, quests.length);
+
+      for (final item in items) {
+        _expectSnakeCase(item.itemId, 'items.json');
+      }
+      for (final recipe in recipes) {
+        _expectSnakeCase(recipe.recipeId, 'recipes.json');
+      }
+      for (final enemy in enemies) {
+        _expectSnakeCase(enemy.enemyId, 'enemies.json');
+      }
+      for (final node in nodes) {
+        _expectSnakeCase(node.nodeId, 'nodes.json');
+        for (final act in node.gatherActivities) {
+          _expectSnakeCase(act.activityId, 'nodes.json (${node.nodeId})');
+        }
+        for (final ev in node.secretEvents) {
+          _expectSnakeCase(ev.eventId, 'nodes.json (${node.nodeId})');
+          for (final flag in ev.requiredFlags) {
+            _expectSnakeCase(flag, 'nodes.json (${ev.eventId})');
+          }
+          for (final flag in ev.forbiddenFlags) {
+            _expectSnakeCase(flag, 'nodes.json (${ev.eventId})');
+          }
+          for (final choice in ev.choices) {
+            _expectSnakeCase(choice.choiceId, 'nodes.json (${ev.eventId})');
+            for (final flag in choice.rewards.setFlags) {
+              _expectSnakeCase(flag, 'nodes.json (${choice.choiceId})');
+            }
+          }
+        }
+      }
+      for (final npc in npcs) {
+        _expectSnakeCase(npc.npcId, 'npcs.json');
+        for (final dlg in npc.dialogues) {
+          _expectSnakeCase(dlg.dialogueId, 'npcs.json (${npc.npcId})');
+          for (final flag in <String>[
+            ...dlg.requiredFlags,
+            ...dlg.forbiddenFlags,
+            ...dlg.setFlags,
+          ]) {
+            _expectSnakeCase(flag, 'npcs.json (${dlg.dialogueId})');
+          }
+        }
+      }
+      for (final quest in quests) {
+        _expectSnakeCase(quest.questId, 'quests.json');
+        for (final flag in <String>[
+          ...quest.requiredFlags,
+          ...quest.rewards.setFlags,
+        ]) {
+          _expectSnakeCase(flag, 'quests.json (${quest.questId})');
+        }
+      }
+    });
+
+    test('recipes.json forbids ap_cost and references valid items and stations', () {
+      for (final raw in rawRecipes) {
+        expect(
+          raw.containsKey('ap_cost'),
+          isFalse,
+          reason: 'Recipe ${raw['recipe_id']} must not define ap_cost',
+        );
+      }
+
+      for (final recipe in recipes) {
+        expect(
+          recipe.station == CraftStation.yQuan ||
+              recipe.station == CraftStation.tiemRen,
+          isTrue,
+        );
+        expect(recipe.silverCost, greaterThanOrEqualTo(0));
+        expect(recipe.resultQuantity, greaterThanOrEqualTo(1));
+        expect(recipe.ingredients, isNotEmpty);
+        expect(
+          catalog.itemsById.containsKey(recipe.resultItemId),
+          isTrue,
+          reason: 'Missing result_item_id ${recipe.resultItemId} in ${recipe.recipeId}',
+        );
+        for (final ing in recipe.ingredients) {
+          expect(ing.quantity, greaterThanOrEqualTo(1));
+          expect(
+            catalog.itemsById.containsKey(ing.itemId),
+            isTrue,
+            reason: 'Missing ingredient ${ing.itemId} in ${recipe.recipeId}',
+          );
+        }
+      }
+    });
+
+    test('stats_progression.json matches Lv 1..9 base stats and references valid items', () {
+      expect(statsProgression.levels.length, 9);
+      for (final entry in _expectedBaseStatsByLv.entries) {
+        final level = statsProgression.levelFor(entry.key);
+        expect(level, isNotNull, reason: 'Missing level ${entry.key}');
+        final expected = entry.value;
+        expect(level!.baseStats.str, expected[0], reason: 'Lv ${entry.key} str');
+        expect(level.baseStats.dex, expected[1], reason: 'Lv ${entry.key} dex');
+        expect(level.baseStats.con, expected[2], reason: 'Lv ${entry.key} con');
+        expect(level.baseStats.spi, expected[3], reason: 'Lv ${entry.key} spi');
+
+        for (final req in level.requiredItems) {
+          expect(
+            catalog.itemsById.containsKey(req.itemId),
+            isTrue,
+            reason: 'Missing breakthrough item ${req.itemId} at Lv ${level.lv}',
+          );
+        }
+      }
+    });
+
+    test('enemies.json loot tables reference valid items with valid drop params', () {
+      for (final enemy in enemies) {
+        expect(enemy.stats.maxHp, greaterThan(0));
+        for (final drop in enemy.lootTable) {
+          expect(
+            catalog.itemsById.containsKey(drop.itemId),
+            isTrue,
+            reason: 'Missing drop item ${drop.itemId} on ${enemy.enemyId}',
+          );
+          expect(drop.dropRate, greaterThan(0));
+          expect(drop.dropRate, lessThanOrEqualTo(1.0));
+          expect(drop.minQty, greaterThanOrEqualTo(1));
+          expect(drop.maxQty, greaterThanOrEqualTo(drop.minQty));
+          expect(drop.pityLimit, greaterThanOrEqualTo(1));
+        }
+      }
+    });
+
+    test('nodes.json has all 9 Region 1 nodes and valid cross-references & AP costs', () {
+      expect(nodes.map((NodeDefinition n) => n.nodeId).toSet(), region1NodeIds.toSet());
+
+      for (final node in nodes) {
+        if (node.nodeId == region1NodeIds.first) {
+          expect(node.unlockApCost, 0);
+        } else {
+          expect(node.unlockApCost, inInclusiveRange(1, 2));
+        }
+
+        for (final connectedId in node.connectedNodes) {
+          expect(connectedId, isNot(node.nodeId));
+          expect(
+            catalog.nodesById.containsKey(connectedId),
+            isTrue,
+            reason: 'Missing connected_node $connectedId in ${node.nodeId}',
+          );
+        }
+
+        for (final enemyId in node.enemyIds) {
+          expect(
+            catalog.enemiesById.containsKey(enemyId),
+            isTrue,
+            reason: 'Missing enemy_id $enemyId in ${node.nodeId}',
+          );
+        }
+
+        for (final npcId in node.npcIds) {
+          expect(
+            catalog.npcsById.containsKey(npcId),
+            isTrue,
+            reason: 'Missing npc_id $npcId in ${node.nodeId}',
+          );
+        }
+
+        for (final act in node.gatherActivities) {
+          expect(
+            act.apCost,
+            1,
+            reason: 'Gather ${act.activityId} must cost 1 AP',
+          );
+          for (final drop in act.lootTable) {
+            expect(
+              catalog.itemsById.containsKey(drop.itemId),
+              isTrue,
+              reason: 'Missing gather item ${drop.itemId} in ${act.activityId}',
+            );
+          }
+        }
+
+        for (final ev in node.secretEvents) {
+          expect(
+            ev.apCost,
+            inInclusiveRange(2, 3),
+            reason: 'Secret event ${ev.eventId} ap_cost must be 2..3',
+          );
+          expect(ev.choices, isNotEmpty);
+          for (final choice in ev.choices) {
+            if (choice.requiredStat != null) {
+              expect(
+                <String>{'str', 'dex', 'con', 'spi'},
+                contains(choice.requiredStat!.stat),
+              );
+            }
+            for (final rewardItem in choice.rewards.items) {
+              expect(
+                catalog.itemsById.containsKey(rewardItem.itemId),
+                isTrue,
+                reason: 'Missing reward item ${rewardItem.itemId} in ${choice.choiceId}',
+              );
+            }
+          }
+        }
+      }
+    });
+
+    test('npcs.json references valid nodes and matches node.npc_ids', () {
+      for (final npc in npcs) {
+        final node = catalog.nodesById[npc.nodeId];
+        expect(
+          node,
+          isNotNull,
+          reason: 'Missing node_id ${npc.nodeId} on ${npc.npcId}',
+        );
+        expect(
+          node!.npcIds.contains(npc.npcId),
+          isTrue,
+          reason: 'Node ${node.nodeId} missing ${npc.npcId} in npc_ids',
+        );
+      }
+    });
+
+    test('quests.json references valid givers, objective targets, and reward items', () {
+      final validLevels = statsProgression.levels.map((LevelProgression l) => l.lv).toSet();
+
+      for (final quest in quests) {
+        expect(
+          catalog.npcsById.containsKey(quest.giverNpcId),
+          isTrue,
+          reason: 'Missing giver_npc_id ${quest.giverNpcId} in ${quest.questId}',
+        );
+        expect(quest.objectives, isNotEmpty);
+
+        for (final obj in quest.objectives) {
+          switch (obj.type) {
+            case QuestObjectiveType.gather:
+              expect(
+                catalog.itemsById.containsKey(obj.targetId),
+                isTrue,
+                reason: 'Missing gather target ${obj.targetId} in ${quest.questId}',
+              );
+            case QuestObjectiveType.kill:
+              expect(
+                catalog.enemiesById.containsKey(obj.targetId),
+                isTrue,
+                reason: 'Missing kill target ${obj.targetId} in ${quest.questId}',
+              );
+            case QuestObjectiveType.talk:
+              expect(
+                catalog.npcsById.containsKey(obj.targetId),
+                isTrue,
+                reason: 'Missing talk target ${obj.targetId} in ${quest.questId}',
+              );
+            case QuestObjectiveType.reachLv:
+              final parsedLv = int.tryParse(obj.targetId);
+              expect(
+                parsedLv != null && validLevels.contains(parsedLv),
+                isTrue,
+                reason: 'Invalid reach_lv target ${obj.targetId} in ${quest.questId}',
+              );
+              expect(
+                obj.requiredCount,
+                parsedLv,
+                reason: 'reach_lv required_count must match target_id in ${quest.questId}',
+              );
+          }
+        }
+
+        for (final rewardItem in quest.rewards.items) {
+          expect(
+            catalog.itemsById.containsKey(rewardItem.itemId),
+            isTrue,
+            reason: 'Missing reward item ${rewardItem.itemId} in ${quest.questId}',
+          );
+        }
+      }
+    });
+
+    test('enforces Lore Guardrails by blocking forbidden terms outside Node 9 exemptions', () {
+      const node9Id = 'node_09_hoang_that_mat_that';
+      final node9 = catalog.nodesById[node9Id]!;
+      final node9NpcIds = <String>{
+        ...node9.npcIds,
+        for (final npc in npcs)
+          if (npc.nodeId == node9Id) npc.npcId,
+      };
+      final nonNode9EnemyIds = <String>{
+        for (final node in nodes)
+          if (node.nodeId != node9Id) ...node.enemyIds,
+      };
+      final node9OnlyEnemyIds = <String>{
+        for (final enemyId in node9.enemyIds)
+          if (!nonNode9EnemyIds.contains(enemyId)) enemyId,
+      };
+      final node9QuestIds = <String>{
+        for (final quest in quests)
+          if (node9NpcIds.contains(quest.giverNpcId)) quest.questId,
+      };
+      const node9ExemptItemIds = <String>{
+        'item_quest_co_ngoc_dan_linh',
+      };
+
+      void assertNoForbiddenLore(String text, String source) {
+        final lower = text.toLowerCase();
+        for (final keyword in _forbiddenLoreKeywords) {
+          expect(
+            lower.contains(keyword),
+            isFalse,
+            reason: 'Forbidden lore keyword "$keyword" found in $source: "$text"',
+          );
+        }
+      }
+
+      for (final node in nodes) {
+        if (node.nodeId == node9Id) {
+          continue;
+        }
+        assertNoForbiddenLore(node.name, 'nodes.json:${node.nodeId}.name');
+        assertNoForbiddenLore(
+          node.description,
+          'nodes.json:${node.nodeId}.description',
+        );
+        for (final act in node.gatherActivities) {
+          assertNoForbiddenLore(
+            act.name,
+            'nodes.json:${node.nodeId}.${act.activityId}',
+          );
+        }
+        for (final ev in node.secretEvents) {
+          assertNoForbiddenLore(ev.title, 'nodes.json:${ev.eventId}.title');
+          assertNoForbiddenLore(
+            ev.description,
+            'nodes.json:${ev.eventId}.description',
+          );
+          for (final choice in ev.choices) {
+            assertNoForbiddenLore(
+              choice.label,
+              'nodes.json:${choice.choiceId}.label',
+            );
+            assertNoForbiddenLore(
+              choice.outcomeText,
+              'nodes.json:${choice.choiceId}.outcome_text',
+            );
+          }
+        }
+      }
+
+      for (final npc in npcs) {
+        if (node9NpcIds.contains(npc.npcId)) {
+          continue;
+        }
+        assertNoForbiddenLore(npc.name, 'npcs.json:${npc.npcId}.name');
+        for (final dlg in npc.dialogues) {
+          assertNoForbiddenLore(
+            dlg.text,
+            'npcs.json:${npc.npcId}.${dlg.dialogueId}',
+          );
+        }
+      }
+
+      for (final quest in quests) {
+        if (node9QuestIds.contains(quest.questId)) {
+          continue;
+        }
+        assertNoForbiddenLore(quest.title, 'quests.json:${quest.questId}.title');
+        assertNoForbiddenLore(
+          quest.description,
+          'quests.json:${quest.questId}.description',
+        );
+      }
+
+      for (final item in items) {
+        if (node9ExemptItemIds.contains(item.itemId)) {
+          continue;
+        }
+        assertNoForbiddenLore(item.name, 'items.json:${item.itemId}.name');
+        assertNoForbiddenLore(
+          item.description,
+          'items.json:${item.itemId}.description',
+        );
+      }
+
+      for (final recipe in recipes) {
+        if (node9ExemptItemIds.contains(recipe.resultItemId)) {
+          continue;
+        }
+        assertNoForbiddenLore(
+          recipe.name,
+          'recipes.json:${recipe.recipeId}.name',
+        );
+      }
+
+      for (final enemy in enemies) {
+        if (node9OnlyEnemyIds.contains(enemy.enemyId)) {
+          continue;
+        }
+        assertNoForbiddenLore(
+          enemy.name,
+          'enemies.json:${enemy.enemyId}.name',
+        );
+      }
+    });
+  });
+}

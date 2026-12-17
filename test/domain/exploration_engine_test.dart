@@ -1,0 +1,294 @@
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:miles_to_immortality/domain/engines/exploration_engine.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
+
+class _FixedRandom implements Random {
+  _FixedRandom(this._value);
+  final double _value;
+
+  @override
+  bool nextBool() => _value < 0.5;
+
+  @override
+  double nextDouble() => _value;
+
+  @override
+  int nextInt(int max) => 0;
+}
+
+StatsProgressionConfig _buildProgression() {
+  return const StatsProgressionConfig(
+    stepRewards: StepRewardsConfig(
+      milestone1000Exp: 30,
+      milestone2000Exp: 50,
+      secludedCultivationExpPerAp: 25,
+    ),
+    levels: <LevelProgression>[
+      LevelProgression(
+        lv: 1,
+        realmName: 'Phàm Nhân',
+        requiredExp: 0,
+        requiredItems: <ItemQuantity>[],
+        baseStats: BaseStats(str: 2, dex: 2, con: 2, spi: 0),
+        freeStatPoints: 0,
+      ),
+      LevelProgression(
+        lv: 2,
+        realmName: 'Luyện Bì',
+        requiredExp: 150,
+        requiredItems: <ItemQuantity>[],
+        baseStats: BaseStats(str: 3, dex: 3, con: 4, spi: 0),
+        freeStatPoints: 1,
+      ),
+    ],
+  );
+}
+
+Map<String, ItemDefinition> _buildItems() {
+  return const <String, ItemDefinition>{
+    'item_mat_co_chi_huyet': ItemDefinition(
+      itemId: 'item_mat_co_chi_huyet',
+      name: 'Cỏ Chỉ Huyết',
+      category: ItemCategory.material,
+      equipSlot: null,
+      requirements: null,
+      statsBonus: null,
+      consumableEffect: null,
+      sellPrice: 4,
+      description: 'Cỏ.',
+    ),
+    'item_med_thang_duoc': ItemDefinition(
+      itemId: 'item_med_thang_duoc',
+      name: 'Thang Dược',
+      category: ItemCategory.consumable,
+      equipSlot: null,
+      requirements: null,
+      statsBonus: null,
+      consumableEffect: ConsumableEffect(
+        healHp: 10,
+        grantExp: 20,
+        grantStatPoints: 1,
+      ),
+      sellPrice: 15,
+      description: 'Thuốc.',
+    ),
+  };
+}
+
+Map<String, NodeDefinition> _buildNodes() {
+  return const <String, NodeDefinition>{
+    'node_01_thanh_khe_thon': NodeDefinition(
+      nodeId: 'node_01_thanh_khe_thon',
+      name: 'Thanh Khê Thôn',
+      recommendedLv: 1,
+      unlockApCost: 0,
+      requiredFlags: <String>[],
+      connectedNodes: <String>['node_02_bo_suoi_thanh_khe'],
+      gatherActivities: <GatherActivity>[],
+      secretEvents: <SecretEventDefinition>[],
+      enemyIds: <String>[],
+      npcIds: <String>[],
+      description: 'Làng.',
+    ),
+    'node_02_bo_suoi_thanh_khe': NodeDefinition(
+      nodeId: 'node_02_bo_suoi_thanh_khe',
+      name: 'Bờ Suối Thanh Khê',
+      recommendedLv: 1,
+      unlockApCost: 1,
+      requiredFlags: <String>['flag_met_village_hunter'],
+      connectedNodes: <String>['node_01_thanh_khe_thon', 'node_03_rung_sau_ngoai_vi'],
+      gatherActivities: <GatherActivity>[
+        GatherActivity(
+          activityId: 'gather_herbs_node_02',
+          name: 'Hái cỏ',
+          apCost: 1,
+          lootTable: <LootDropEntry>[
+            LootDropEntry(
+              itemId: 'item_mat_co_chi_huyet',
+              dropRate: 0.5,
+              minQty: 1,
+              maxQty: 1,
+              pityLimit: 2,
+            ),
+          ],
+        ),
+      ],
+      secretEvents: <SecretEventDefinition>[
+        SecretEventDefinition(
+          eventId: 'event_suoi_02',
+          title: 'Khe Đá Ven Suối',
+          apCost: 2,
+          requiredLv: 2,
+          requiredFlags: <String>['flag_met_ngu_phu'],
+          forbiddenFlags: <String>['flag_event_suoi_02_done'],
+          repeatable: false,
+          description: 'Khe đá.',
+          choices: <SecretEventChoice>[
+            SecretEventChoice(
+              choiceId: 'choice_check',
+              label: 'Kiểm tra',
+              requiredStat: StatRequirement(stat: 'dex', minValue: 3),
+              hpDelta: -5,
+              outcomeText: 'Nhặt được thuốc.',
+              rewards: QuestRewards(
+                exp: 25,
+                silver: 10,
+                items: <ItemQuantity>[
+                  ItemQuantity(itemId: 'item_med_thang_duoc', quantity: 1),
+                ],
+                setFlags: <String>['flag_event_suoi_02_done'],
+              ),
+            ),
+          ],
+        ),
+      ],
+      enemyIds: <String>[],
+      npcIds: <String>[],
+      description: 'Suối.',
+    ),
+    'node_03_rung_sau_ngoai_vi': NodeDefinition(
+      nodeId: 'node_03_rung_sau_ngoai_vi',
+      name: 'Rừng Sâu Ngoại Vi',
+      recommendedLv: 2,
+      unlockApCost: 2,
+      requiredFlags: <String>[],
+      connectedNodes: <String>['node_02_bo_suoi_thanh_khe'],
+      gatherActivities: <GatherActivity>[],
+      secretEvents: <SecretEventDefinition>[],
+      enemyIds: <String>[],
+      npcIds: <String>[],
+      description: 'Rừng.',
+    ),
+  };
+}
+
+void main() {
+  final progression = _buildProgression();
+  final itemsById = _buildItems();
+  final nodesById = _buildNodes();
+  const engine = ExplorationEngine();
+
+  group('ExplorationEngine', () {
+    test('unlocks connected node only when required flags and AP are satisfied, and travels for 0 AP', () {
+      final state = PlayerState.initial(initialDate: '2026-12-17')
+          .copyWith(currentAp: 2);
+
+      // Missing required flag
+      final missingFlag = engine.unlockNode(
+        state: state,
+        targetNodeId: 'node_02_bo_suoi_thanh_khe',
+        nodesById: nodesById,
+      );
+      expect(missingFlag.success, isFalse);
+
+      // Not connected to any unlocked node (node_03 only connects to locked node_02)
+      final notConnected = engine.unlockNode(
+        state: state.copyWith(storyFlags: const <String>['flag_met_village_hunter']),
+        targetNodeId: 'node_03_rung_sau_ngoai_vi',
+        nodesById: nodesById,
+      );
+      expect(notConnected.success, isFalse);
+
+      // Valid unlock
+      final unlocked = engine.unlockNode(
+        state: state.copyWith(storyFlags: const <String>['flag_met_village_hunter']),
+        targetNodeId: 'node_02_bo_suoi_thanh_khe',
+        nodesById: nodesById,
+      );
+      expect(unlocked.success, isTrue);
+      expect(unlocked.state.currentAp, 1);
+      expect(
+        unlocked.state.nodeStates['node_02_bo_suoi_thanh_khe'],
+        NodeStatus.unlocked,
+      );
+      expect(unlocked.state.currentNodeId, 'node_02_bo_suoi_thanh_khe');
+
+      // Travel back to node_01 costs 0 AP
+      final traveled = engine.travelToNode(
+        state: unlocked.state,
+        targetNodeId: 'node_01_thanh_khe_thon',
+      );
+      expect(traveled.success, isTrue);
+      expect(traveled.state.currentAp, 1);
+      expect(traveled.state.currentNodeId, 'node_01_thanh_khe_thon');
+    });
+
+    test('gathers resources for 1 AP with pity protection', () {
+      final state = PlayerState.initial(initialDate: '2026-12-17').copyWith(
+        currentNodeId: 'node_02_bo_suoi_thanh_khe',
+        currentAp: 2,
+      );
+
+      final miss = engine.gather(
+        state: state,
+        node: nodesById['node_02_bo_suoi_thanh_khe']!,
+        activityId: 'gather_herbs_node_02',
+        itemsById: itemsById,
+        random: _FixedRandom(0.99),
+      );
+      expect(miss.success, isTrue);
+      expect(miss.state.currentAp, 1);
+      expect(miss.droppedItems, isEmpty);
+      expect(
+        miss.state.pityCounters['gather_herbs_node_02:item_mat_co_chi_huyet'],
+        1,
+      );
+
+      final pityHit = engine.gather(
+        state: miss.state,
+        node: nodesById['node_02_bo_suoi_thanh_khe']!,
+        activityId: 'gather_herbs_node_02',
+        itemsById: itemsById,
+        random: _FixedRandom(0.99),
+      );
+      expect(pityHit.success, isTrue);
+      expect(pityHit.state.currentAp, 0);
+      expect(pityHit.droppedItems.single.itemId, 'item_mat_co_chi_huyet');
+      expect(
+        pityHit.state.pityCounters['gather_herbs_node_02:item_mat_co_chi_huyet'],
+        0,
+      );
+    });
+
+    test('triggers non-repeatable secret event once and enforces stat/flag/AP checks', () {
+      final state = PlayerState.initial(initialDate: '2026-12-17').copyWith(
+        lv: 2,
+        currentHp: 30,
+        currentAp: 3,
+        currentNodeId: 'node_02_bo_suoi_thanh_khe',
+        storyFlags: const <String>['flag_met_ngu_phu'],
+      );
+
+      final triggered = engine.triggerSecretEvent(
+        state: state,
+        node: nodesById['node_02_bo_suoi_thanh_khe']!,
+        eventId: 'event_suoi_02',
+        choiceId: 'choice_check',
+        progression: progression,
+        itemsById: itemsById,
+      );
+      expect(triggered.success, isTrue);
+      expect(triggered.state.currentAp, 1);
+      expect(triggered.state.currentHp, 25);
+      expect(triggered.state.currentExp, 25);
+      expect(triggered.state.silver, 10);
+      expect(
+        triggered.state.storyFlags,
+        contains('flag_event_suoi_02_done'),
+      );
+
+      // Cannot repeat when forbidden_flags contains flag_event_suoi_02_done
+      final repeat = engine.triggerSecretEvent(
+        state: triggered.state.copyWith(currentAp: 5),
+        node: nodesById['node_02_bo_suoi_thanh_khe']!,
+        eventId: 'event_suoi_02',
+        choiceId: 'choice_check',
+        progression: progression,
+        itemsById: itemsById,
+      );
+      expect(repeat.success, isFalse);
+    });
+  });
+}

@@ -1,0 +1,511 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:miles_to_immortality/core/services/health_step_service.dart';
+import 'package:miles_to_immortality/domain/engines/engines.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
+import 'package:miles_to_immortality/presentation/providers/game_dependencies_providers.dart';
+import 'package:miles_to_immortality/presentation/providers/game_session_state.dart';
+
+/// Main Riverpod AsyncNotifier coordinating domain engines, catalog, and Hive auto-save.
+final AsyncNotifierProvider<GameSessionController, GameSessionState>
+    gameSessionControllerProvider =
+    AsyncNotifierProvider<GameSessionController, GameSessionState>(
+  GameSessionController.new,
+);
+
+/// Orchestrates all MVP Phase 1 player actions and persists every state change via [SaveManager].
+class GameSessionController extends AsyncNotifier<GameSessionState> {
+  @override
+  FutureOr<GameSessionState> build() async {
+    final catalog = await ref.watch(gameCatalogProvider.future);
+    final saveManager = await ref.watch(saveManagerProvider.future);
+    final now = ref.read(clockProvider)();
+    final initialDate = HealthStepService.formatDateKey(now);
+    final player = saveManager.loadOrCreateDefault(initialDate: initialDate);
+    final derived = ref.read(cultivationEngineProvider).computeDerivedStats(
+          state: player,
+          progression: catalog.statsProgression,
+          itemsById: catalog.itemsById,
+        );
+
+    return GameSessionState(
+      catalog: catalog,
+      player: player,
+      derivedStats: derived,
+    );
+  }
+
+  /// Synchronizes up to 14 days of step counts from Health Connect and auto-saves.
+  Future<void> syncHealthSteps({bool requestPermissionsIfNeeded = true}) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+
+    final service = ref.read(healthStepServiceProvider);
+    final now = ref.read(clockProvider)();
+    final outcome = await service.syncSteps(
+      state: current.player,
+      rewardsConfig: current.catalog.statsProgression.stepRewards,
+      requestPermissionsIfNeeded: requestPermissionsIfNeeded,
+      now: now,
+    );
+
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: outcome.state,
+      message: outcome.errorMessage ??
+          'Đồng bộ bước chân: +${outcome.apGained} AP, +${outcome.expGained} Tu Vi.',
+      syncStatus: outcome.status,
+      persist: outcome.status == HealthSyncStatus.synced,
+    );
+  }
+
+  /// Adds simulated steps in debug builds only (`kDebugMode`) and auto-saves.
+  Future<void> simulateDebugSteps(int steps) async {
+    if (!kDebugMode) {
+      return;
+    }
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+
+    final simulator = ref.read(debugStepSimulatorProvider);
+    final now = ref.read(clockProvider)();
+    final result = simulator.simulateSteps(
+      state: current.player,
+      steps: steps,
+      rewardsConfig: current.catalog.statsProgression.stepRewards,
+      now: now,
+    );
+    if (result == null) {
+      return;
+    }
+
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message:
+          'Giả lập +$steps bước: +${result.apGained} AP, +${result.expGained} Tu Vi.',
+    );
+  }
+
+  /// Unlocks a connected node (1-2 AP) and auto-saves.
+  Future<void> unlockNode(String targetNodeId) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+
+    final result = ref.read(explorationEngineProvider).unlockNode(
+          state: current.player,
+          targetNodeId: targetNodeId,
+          nodesById: current.catalog.nodesById,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  /// Travels between already-unlocked nodes (0 AP) and auto-saves.
+  Future<void> travelToNode(String targetNodeId) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+
+    final result = ref.read(explorationEngineProvider).travelToNode(
+          state: current.player,
+          targetNodeId: targetNodeId,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  /// Gathers resources at the current node (1 AP) and auto-saves.
+  Future<void> gather(String activityId) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+    final node = current.catalog.nodesById[current.player.currentNodeId];
+    if (node == null) {
+      return;
+    }
+
+    final result = ref.read(explorationEngineProvider).gather(
+          state: current.player,
+          node: node,
+          activityId: activityId,
+          itemsById: current.catalog.itemsById,
+          random: ref.read(randomProvider),
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  /// Triggers a secret event choice at the current node (2-3 AP) and auto-saves.
+  Future<void> triggerSecretEvent(String eventId, String choiceId) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+    final node = current.catalog.nodesById[current.player.currentNodeId];
+    if (node == null) {
+      return;
+    }
+
+    final result = ref.read(explorationEngineProvider).triggerSecretEvent(
+          state: current.player,
+          node: node,
+          eventId: eventId,
+          choiceId: choiceId,
+          progression: current.catalog.statsProgression,
+          itemsById: current.catalog.itemsById,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      secretEventResult: result,
+      persist: result.success,
+    );
+  }
+
+  /// Fights an enemy (0 AP), updates kill quests & clears node on boss victory, and auto-saves.
+  Future<void> fightEnemy(String enemyId) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+    final enemy = current.catalog.enemiesById[enemyId];
+    if (enemy == null) {
+      return;
+    }
+
+    final combatResult = ref.read(combatEngineProvider).fight(
+          state: current.player,
+          enemy: enemy,
+          progression: current.catalog.statsProgression,
+          itemsById: current.catalog.itemsById,
+          random: ref.read(randomProvider),
+        );
+
+    var nextPlayer = combatResult.state;
+    if (combatResult.victory) {
+      nextPlayer = ref.read(questEngineProvider).recordKill(
+            state: nextPlayer,
+            enemyId: enemy.enemyId,
+          );
+      if (enemy.isBoss) {
+        nextPlayer = ref.read(explorationEngineProvider).markNodeCleared(
+              state: nextPlayer,
+              nodeId: nextPlayer.currentNodeId,
+            );
+      }
+    }
+
+    final resolvedCombat = CombatResult(
+      victory: combatResult.victory,
+      state: nextPlayer,
+      logs: combatResult.logs,
+      silverGained: combatResult.silverGained,
+      expGained: combatResult.expGained,
+      droppedItems: combatResult.droppedItems,
+    );
+
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: nextPlayer,
+      message: combatResult.victory
+          ? 'Đánh bại ${enemy.name}! +${combatResult.silverGained} Bạc, +${combatResult.expGained} Tu Vi.'
+          : 'Thất bại trước ${enemy.name}, đã hồi phục về ${nextPlayer.currentHp} Sinh Lực.',
+      combatResult: resolvedCombat,
+    );
+  }
+
+  /// Crafts a recipe at Y Quán / Tiệm Rèn (0 AP) and auto-saves.
+  Future<void> craftRecipe(String recipeId) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+    final recipe = current.catalog.recipesById[recipeId];
+    if (recipe == null) {
+      return;
+    }
+
+    final result = ref.read(craftingEngineProvider).craft(
+          state: current.player,
+          recipe: recipe,
+          itemsById: current.catalog.itemsById,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  /// Uses a consumable item out of combat and auto-saves.
+  Future<void> useConsumable(String instanceId) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+
+    final result = ref.read(inventoryEngineProvider).useConsumable(
+          state: current.player,
+          instanceId: instanceId,
+          progression: current.catalog.statsProgression,
+          itemsById: current.catalog.itemsById,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  /// Sells an item (excluding quest items) and auto-saves.
+  Future<void> sellItem(String instanceId, {int quantity = 1}) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+
+    final result = ref.read(inventoryEngineProvider).sellItem(
+          state: current.player,
+          instanceId: instanceId,
+          quantity: quantity,
+          itemsById: current.catalog.itemsById,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  /// Equips an item if attribute/level requirements are met and auto-saves.
+  Future<void> equipItem(String instanceId) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+
+    final result = ref.read(inventoryEngineProvider).equipItem(
+          state: current.player,
+          instanceId: instanceId,
+          progression: current.catalog.statsProgression,
+          itemsById: current.catalog.itemsById,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  /// Unequips an item from [slot] back into inventory and auto-saves.
+  Future<void> unequipItem(EquipSlot slot) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+
+    final result = ref.read(inventoryEngineProvider).unequipItem(
+          state: current.player,
+          slot: slot,
+          progression: current.catalog.statsProgression,
+          itemsById: current.catalog.itemsById,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  /// Allocates 1 unspent stat point (`str`, `dex`, `con`) and auto-saves.
+  Future<void> allocateStatPoint(AllocatableAttribute attribute) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+
+    final result = ref.read(cultivationEngineProvider).allocateStatPoint(
+          state: current.player,
+          attribute: attribute,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  /// Performs secluded cultivation (1-5 AP -> EXP) and auto-saves.
+  Future<void> secludedCultivation(int apToSpend) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+
+    final result = ref.read(cultivationEngineProvider).secludedCultivation(
+          state: current.player,
+          apToSpend: apToSpend,
+          progression: current.catalog.statsProgression,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  /// Attempts deterministic realm breakthrough and auto-saves.
+  Future<void> attemptBreakthrough() async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+
+    final result = ref.read(cultivationEngineProvider).attemptBreakthrough(
+          state: current.player,
+          progression: current.catalog.statsProgression,
+          itemsById: current.catalog.itemsById,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  /// Talks to an NPC (0 AP), updates story flags & `talk` objectives, and auto-saves.
+  Future<void> talkToNpc(String npcId) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+    final npc = current.catalog.npcsById[npcId];
+    if (npc == null) {
+      return;
+    }
+
+    final result = ref.read(questEngineProvider).talkToNpc(
+          state: current.player,
+          npc: npc,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.dialogue?.text ?? '${npc.name} khẽ gật đầu.',
+      dialogueResult: result,
+    );
+  }
+
+  /// Accepts a quest (0 AP) and auto-saves.
+  Future<void> acceptQuest(String questId) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+    final quest = current.catalog.questsById[questId];
+    if (quest == null) {
+      return;
+    }
+
+    final result = ref.read(questEngineProvider).acceptQuest(
+          state: current.player,
+          quest: quest,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  /// Completes an active quest (0 AP) and auto-saves.
+  Future<void> completeQuest(String questId) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+    final quest = current.catalog.questsById[questId];
+    if (quest == null) {
+      return;
+    }
+
+    final result = ref.read(questEngineProvider).completeQuest(
+          state: current.player,
+          quest: quest,
+          itemsById: current.catalog.itemsById,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
+    );
+  }
+
+  Future<void> _commitPlayerState({
+    required GameSessionState current,
+    required PlayerState nextPlayer,
+    required String message,
+    HealthSyncStatus? syncStatus,
+    CombatResult? combatResult,
+    DialogueResult? dialogueResult,
+    SecretEventResult? secretEventResult,
+    bool persist = true,
+  }) async {
+    if (persist) {
+      final saveManager = await ref.read(saveManagerProvider.future);
+      await saveManager.save(nextPlayer);
+    }
+
+    final derived = ref.read(cultivationEngineProvider).computeDerivedStats(
+          state: nextPlayer,
+          progression: current.catalog.statsProgression,
+          itemsById: current.catalog.itemsById,
+        );
+
+    state = AsyncData<GameSessionState>(
+      current.copyWith(
+        player: nextPlayer,
+        derivedStats: derived,
+        lastMessage: message,
+        lastSyncStatus: syncStatus,
+        lastCombatResult: combatResult,
+        lastDialogueResult: dialogueResult,
+        lastSecretEventResult: secretEventResult,
+      ),
+    );
+  }
+}

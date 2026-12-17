@@ -1,0 +1,263 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
+
+void main() {
+  group('Domain Models JSON serialization', () {
+    test('parses equipment and consumable items accurately', () {
+      final equipmentJson = <String, dynamic>{
+        'item_id': 'item_wpn_hac_thiet_kiem',
+        'name': 'Hắc Thiết Trọng Kiếm',
+        'category': 'equipment',
+        'equip_slot': 'weapon',
+        'requirements': <String, dynamic>{
+          'lv': 3,
+          'req_str': 6,
+          'req_dex': 3,
+        },
+        'stats_bonus': <String, dynamic>{
+          'atk': 4,
+          'def': 1,
+          'max_hp': 0,
+          'spd': -1,
+        },
+        'consumable_effect': null,
+        'sell_price': 45,
+        'description': 'Đúc từ quặng sắt đen ở Hắc Thạch Trấn.',
+      };
+
+      final equipment = ItemDefinition.fromJson(equipmentJson);
+      expect(equipment.itemId, 'item_wpn_hac_thiet_kiem');
+      expect(equipment.category, ItemCategory.equipment);
+      expect(equipment.equipSlot, EquipSlot.weapon);
+      expect(equipment.requirements?.lv, 3);
+      expect(equipment.requirements?.reqStr, 6);
+      expect(equipment.requirements?.reqDex, 3);
+      expect(equipment.statsBonus?.atk, 4);
+      expect(equipment.statsBonus?.spd, -1);
+      expect(equipment.consumableEffect, isNull);
+      expect(equipment.sellPrice, 45);
+      expect(equipment.toJson(), equals(equipmentJson));
+
+      final consumableJson = <String, dynamic>{
+        'item_id': 'item_med_thang_duoc_luyen_bi',
+        'name': 'Thang Dược Luyện Bì',
+        'category': 'consumable',
+        'equip_slot': null,
+        'requirements': null,
+        'stats_bonus': null,
+        'consumable_effect': <String, dynamic>{
+          'heal_hp': 10,
+          'grant_exp': 20,
+          'grant_stat_points': 1,
+        },
+        'sell_price': 15,
+        'description': 'Nước thuốc sắc từ cỏ chỉ huyết.',
+      };
+
+      final consumable = ItemDefinition.fromJson(consumableJson);
+      expect(consumable.category, ItemCategory.consumable);
+      expect(consumable.equipSlot, isNull);
+      expect(consumable.consumableEffect?.healHp, 10);
+      expect(consumable.consumableEffect?.grantExp, 20);
+      expect(consumable.consumableEffect?.grantStatPoints, 1);
+      expect(consumable.toJson(), equals(consumableJson));
+    });
+
+    test('parses recipe, stats progression, enemy, npc, quest, and node with secret_events', () {
+      final recipeJson = <String, dynamic>{
+        'recipe_id': 'recipe_wpn_hac_thiet_kiem',
+        'name': 'Rèn Hắc Thiết Trọng Kiếm',
+        'station': 'tiem_ren',
+        'silver_cost': 30,
+        'ingredients': <Map<String, dynamic>>[
+          <String, dynamic>{'item_id': 'item_mat_sat_tho', 'quantity': 3},
+        ],
+        'result_item_id': 'item_wpn_hac_thiet_kiem',
+        'result_quantity': 1,
+      };
+      final recipe = RecipeDefinition.fromJson(recipeJson);
+      expect(recipe.station, CraftStation.tiemRen);
+      expect(recipe.silverCost, 30);
+      expect(recipe.ingredients.single.quantity, 3);
+      expect(recipe.toJson(), equals(recipeJson));
+
+      final statsJson = <String, dynamic>{
+        'step_rewards': <String, dynamic>{
+          'milestone_1000_exp': 30,
+          'milestone_2000_exp': 50,
+          'secluded_cultivation_exp_per_ap': 25,
+        },
+        'levels': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'lv': 1,
+            'realm_name': 'Phàm Nhân',
+            'required_exp': 0,
+            'required_items': <Map<String, dynamic>>[],
+            'base_stats': <String, dynamic>{'str': 2, 'dex': 2, 'con': 2, 'spi': 0},
+            'free_stat_points': 0,
+          },
+          <String, dynamic>{
+            'lv': 9,
+            'realm_name': 'Khai Linh Tầng 1',
+            'required_exp': 300,
+            'required_items': <Map<String, dynamic>>[
+              <String, dynamic>{'item_id': 'item_quest_co_ngoc_dan_linh', 'quantity': 1},
+            ],
+            'base_stats': <String, dynamic>{'str': 15, 'dex': 15, 'con': 16, 'spi': 5},
+            'free_stat_points': 2,
+          },
+        ],
+      };
+      final progression = StatsProgressionConfig.fromJson(statsJson);
+      expect(progression.stepRewards.milestone1000Exp, 30);
+      expect(progression.levelFor(1)?.baseStats.spi, 0);
+      expect(progression.levelFor(9)?.baseStats.spi, 5);
+      expect(progression.toJson(), equals(statsJson));
+
+      final nodeJson = <String, dynamic>{
+        'node_id': 'node_02_bo_suoi_thanh_khe',
+        'name': 'Bờ Suối Thanh Khê',
+        'recommended_lv': 1,
+        'unlock_ap_cost': 1,
+        'required_flags': <String>['flag_met_village_hunter'],
+        'connected_nodes': <String>['node_01_thanh_khe_thon'],
+        'gather_activities': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'activity_id': 'gather_herbs_node_02',
+            'name': 'Hái thảo dược ven suối',
+            'ap_cost': 1,
+            'loot_table': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'item_id': 'item_mat_co_chi_huyet',
+                'drop_rate': 0.7,
+                'min_qty': 1,
+                'max_qty': 2,
+                'pity_limit': 3,
+              },
+            ],
+          },
+        ],
+        'secret_events': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'event_id': 'event_bi_canh_hang_da_03',
+            'title': 'Huyệt Đá Cổ Sau Thác',
+            'ap_cost': 2,
+            'required_lv': 2,
+            'required_flags': <String>['flag_met_ngu_phu'],
+            'forbidden_flags': <String>['flag_cleared_event_hang_da_03'],
+            'repeatable': false,
+            'description': 'Phía sau màn nước có khe đá hẹp.',
+            'choices': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'choice_id': 'choice_tham_do_vach_da',
+                'label': 'Quan sát vết đao trên vách',
+                'required_stat': <String, dynamic>{'stat': 'dex', 'min_value': 4},
+                'hp_delta': 0,
+                'outcome_text': 'Ngươi nhận ra quỹ đạo xuất đao.',
+                'rewards': <String, dynamic>{
+                  'exp': 35,
+                  'silver': 15,
+                  'items': <Map<String, dynamic>>[
+                    <String, dynamic>{'item_id': 'item_med_thang_duoc_luyen_bi', 'quantity': 1},
+                  ],
+                  'set_flags': <String>['flag_cleared_event_hang_da_03'],
+                },
+              },
+            ],
+          },
+        ],
+        'enemy_ids': <String>['enemy_ran_luc_suoi'],
+        'npc_ids': <String>['npc_lao_ngu_phu'],
+        'description': 'Dòng suối trong vắt.',
+      };
+      final node = NodeDefinition.fromJson(nodeJson);
+      expect(node.secretEvents.single.apCost, 2);
+      expect(node.secretEvents.single.choices.single.requiredStat?.stat, 'dex');
+      expect(node.toJson(), equals(nodeJson));
+
+      final enemyJson = <String, dynamic>{
+        'enemy_id': 'enemy_ran_luc_suoi',
+        'name': 'Rắn Lục Ven Suối',
+        'lv': 1,
+        'is_boss': false,
+        'stats': <String, dynamic>{
+          'max_hp': 18,
+          'atk': 3,
+          'def': 1,
+          'spd': 3,
+          'crit_rate': 0.05,
+        },
+        'silver_reward': 8,
+        'exp_reward': 12,
+        'loot_table': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'item_id': 'item_mat_mat_ran',
+            'drop_rate': 0.4,
+            'min_qty': 1,
+            'max_qty': 1,
+            'pity_limit': 4,
+          },
+        ],
+      };
+      final enemy = EnemyDefinition.fromJson(enemyJson);
+      expect(enemy.stats.critRate, 0.05);
+      expect(enemy.toJson(), equals(enemyJson));
+
+      final npcJson = <String, dynamic>{
+        'npc_id': 'npc_lao_ngu_phu',
+        'name': 'Lão Ngư Phủ',
+        'node_id': 'node_02_bo_suoi_thanh_khe',
+        'dialogues': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'dialogue_id': 'dlg_ngu_phu_01',
+            'required_flags': <String>[],
+            'forbidden_flags': <String>['flag_met_ngu_phu'],
+            'text': 'Ven bờ lắm rắn độc.',
+            'set_flags': <String>['flag_met_ngu_phu'],
+          },
+        ],
+      };
+      final npc = NpcDefinition.fromJson(npcJson);
+      expect(npc.dialogues.single.setFlags, contains('flag_met_ngu_phu'));
+      expect(npc.toJson(), equals(npcJson));
+
+      final questJson = <String, dynamic>{
+        'quest_id': 'quest_main_01_thoat_khoi_thon',
+        'title': 'Dấu Vết Rìa Sương Mù',
+        'type': 'main',
+        'giver_npc_id': 'npc_truong_thon_thanh_khe',
+        'required_lv': 1,
+        'required_flags': <String>[],
+        'objectives': <Map<String, dynamic>>[
+          <String, dynamic>{'type': 'gather', 'target_id': 'item_mat_co_chi_huyet', 'required_count': 3},
+          <String, dynamic>{'type': 'kill', 'target_id': 'enemy_ran_luc_suoi', 'required_count': 2},
+        ],
+        'rewards': <String, dynamic>{
+          'exp': 60,
+          'silver': 25,
+          'items': <Map<String, dynamic>>[
+            <String, dynamic>{'item_id': 'item_wpn_dao_san_cu', 'quantity': 1},
+          ],
+          'set_flags': <String>['flag_quest_main_01_done'],
+        },
+        'description': 'Thu thập cỏ chỉ huyết.',
+      };
+      final quest = QuestDefinition.fromJson(questJson);
+      expect(quest.type, QuestType.main);
+      expect(quest.objectives.first.type, QuestObjectiveType.gather);
+      expect(quest.toJson(), equals(questJson));
+    });
+
+    test('PlayerState round-trip JSON matches SRS section 4 schema', () {
+      final state = PlayerState.initial(initialDate: '2026-12-17');
+      expect(state.lv, 1);
+      expect(state.currentHp, 20);
+      expect(state.currentNodeId, 'node_01_thanh_khe_thon');
+      expect(state.nodeStates['node_01_thanh_khe_thon'], NodeStatus.unlocked);
+      expect(state.equippedItems[EquipSlot.weapon], isNull);
+
+      final roundTrip = PlayerState.fromJson(state.toJson());
+      expect(roundTrip.toJson(), equals(state.toJson()));
+    });
+  });
+}

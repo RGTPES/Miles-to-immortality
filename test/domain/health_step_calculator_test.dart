@@ -1,0 +1,158 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:miles_to_immortality/domain/engines/health_step_calculator.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
+
+void main() {
+  const rewards = StepRewardsConfig(
+    milestone1000Exp: 30,
+    milestone2000Exp: 50,
+    secludedCultivationExpPerAp: 25,
+  );
+  const calculator = HealthStepCalculator();
+
+  group('HealthStepCalculator', () {
+    test('saves remainder steps below 1000 and rolls over next day', () {
+      var state = PlayerState.initial(initialDate: '2026-12-16');
+
+      final day1 = calculator.syncDailySteps(
+        state: state,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-16', steps: 999),
+        ],
+        todayDateKey: '2026-12-16',
+        rewardsConfig: rewards,
+      );
+      expect(day1.state.currentAp, 0);
+      expect(day1.state.savedRemainderSteps, 999);
+      expect(day1.state.currentExp, 0);
+      expect(day1.apGained, 0);
+
+      final day2 = calculator.syncDailySteps(
+        state: day1.state,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-17', steps: 1),
+        ],
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+      );
+      expect(day2.state.currentAp, 1);
+      expect(day2.state.savedRemainderSteps, 0);
+      expect(day2.apGained, 1);
+      expect(day2.state.dailyApEarnedToday, 1);
+    });
+
+    test('claims 1000 and 2000 step milestones once per day and handles same-day re-sync', () {
+      final state = PlayerState.initial(initialDate: '2026-12-17');
+
+      final firstSync = calculator.syncDailySteps(
+        state: state,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-17', steps: 1200),
+        ],
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+      );
+      expect(firstSync.state.currentExp, 30);
+      expect(firstSync.state.currentAp, 1);
+      expect(firstSync.state.savedRemainderSteps, 200);
+      expect(firstSync.state.claimedDailyMilestones, <String>['2026-12-17_1000']);
+
+      final secondSync = calculator.syncDailySteps(
+        state: firstSync.state,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-17', steps: 2500),
+        ],
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+      );
+      expect(secondSync.state.currentExp, 80); // 30 + 50, no double 1k claim
+      expect(secondSync.state.currentAp, 2);
+      expect(secondSync.state.savedRemainderSteps, 500);
+      expect(
+        secondSync.state.claimedDailyMilestones,
+        <String>['2026-12-17_1000', '2026-12-17_2000'],
+      );
+    });
+
+    test('caps AP earned per day at 12 and total AP capacity at 100', () {
+      final fresh = PlayerState.initial(initialDate: '2026-12-17');
+      final dailyCapResult = calculator.syncDailySteps(
+        state: fresh,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-17', steps: 15000),
+        ],
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+      );
+      expect(dailyCapResult.state.currentAp, 12);
+      expect(dailyCapResult.state.dailyApEarnedToday, 12);
+
+      final nearFull = fresh.copyWith(currentAp: 95);
+      final tankCapResult = calculator.syncDailySteps(
+        state: nearFull,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-17', steps: 12000),
+        ],
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+      );
+      expect(tankCapResult.state.currentAp, 100);
+      expect(tankCapResult.apGained, 5);
+    });
+
+    test('backfills at most 14 recent days when returning offline', () {
+      final state = PlayerState.initial(initialDate: '2026-11-20');
+      final records = <DailyStepRecord>[
+        for (var day = 1; day <= 20; day++)
+          DailyStepRecord(
+            dateKey: '2026-12-${day.toString().padLeft(2, '0')}',
+            steps: 2000,
+          ),
+      ];
+
+      final result = calculator.syncDailySteps(
+        state: state,
+        dailyRecords: records,
+        todayDateKey: '2026-12-20',
+        rewardsConfig: rewards,
+      );
+
+      // 14 recent days: Dec 7 .. Dec 20 (each 2000 steps => 2 AP and 80 exp)
+      expect(result.daysProcessed, 14);
+      expect(result.state.currentAp, 28);
+      expect(result.state.currentExp, 14 * 80);
+      expect(result.state.lastSyncedDate, '2026-12-20');
+      expect(
+        result.state.claimedDailyMilestones.contains('2026-12-06_1000'),
+        isFalse,
+      );
+      expect(
+        result.state.claimedDailyMilestones.contains('2026-12-07_1000'),
+        isTrue,
+      );
+    });
+
+    test('applies simulated steps inside current day respecting caps', () {
+      final state = PlayerState.initial(initialDate: '2026-12-17');
+      final sim1 = calculator.applySimulatedSteps(
+        state: state,
+        addedSteps: 1000,
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+      );
+      expect(sim1.state.currentAp, 1);
+      expect(sim1.state.currentExp, 30);
+      expect(sim1.state.syncedStepsToday, 1000);
+
+      final sim2 = calculator.applySimulatedSteps(
+        state: sim1.state,
+        addedSteps: 5000,
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+      );
+      expect(sim2.state.currentAp, 6);
+      expect(sim2.state.currentExp, 80);
+      expect(sim2.state.syncedStepsToday, 6000);
+    });
+  });
+}

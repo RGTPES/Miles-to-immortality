@@ -14,37 +14,37 @@ Bám sát nguồn chân lý tại [AGENTS.md](AGENTS.md) và đặc tả tại [
 - [x] Chạy `.\scripts\verify.ps1 -CodeOnly` vượt qua sạch lỗi.
 
 ## Phase 1 — Domain Models & Pure Dart Engines (TDD)
-- [ ] Chốt schema JSON cho `nodes.json -> secret_events` và bổ sung vào `SRS.md`.
-- [ ] Xây dựng `lib/domain/models/` thuần Dart (immutable, `fromJson`/`toJson`, `copyWith`) khớp:
+- [x] Chốt schema JSON cho `nodes.json -> secret_events` và bổ sung vào `SRS.md`.
+- [x] Xây dựng `lib/domain/models/` thuần Dart (immutable, `fromJson`/`toJson`, `copyWith`) khớp:
   - `PlayerState` (mục 4 `SRS.md`)
   - 7 JSON schemas (mục 3 `SRS.md`: `items`, `recipes`, `stats_progression`, `nodes`, `enemies`, `npcs`, `quests`)
-- [ ] Xây dựng `lib/domain/engines/` thuần Dart (không import Flutter UI/plugin) theo chu trình TDD (Red -> Green -> Refactor):
-  - [ ] `HealthStepCalculator` (mốc 1k/2k, quy đổi `1000 bước = 1 AP`, bảo lưu `saved_remainder_steps`, trần `12 AP/ngày`, bình chứa `100 AP`, bù trừ tối đa 14 ngày)
-  - [ ] `CultivationEngine` (thuộc tính gốc & thực chiến, `spi = 0` Lv 1–8 / `spi = 5` Lv 9, cộng điểm tiềm năng, bế quan `1–5 AP`, đột phá chắc chắn khi đủ `required_exp` + `required_items`)
-  - [ ] `CombatEngine` (tốn `0 AP`, ưu tiên `spd` cao hơn hoặc hòa thì người chơi trước, `damage = max(1, atk - def)`, crit `x1.5` floor, thắng nhận loot + pity + bạc + exp, thua giữ tiến độ và hồi `ceil(30% max_hp)` tối thiểu `1 HP`)
-  - [ ] `ExplorationEngine` (9 điểm nút `locked`/`unlocked`/`cleared`, mở nút tốn `1–2 AP` theo điều kiện `lv`/`story_flags`, kích hoạt `secret_events` tốn `2–3 AP`, thu thập `1 AP/lượt` + pity)
-  - [ ] `CraftingEngine` (Y Quán `y_quan` / Tiệm Rèn `tiem_ren`, tiêu hao Bạc + Nguyên liệu, bắt buộc `0 AP`)
-  - [ ] `InventoryEngine` (stack `material`/`consumable`, tách riêng `equipment`, dùng `consumable` ngoài trận, bán đồ trừ `quest_item`, mặc/tháo 3 ô `weapon`/`armor`/`accessory` theo `lv`/`str`/`dex`)
-  - [ ] `QuestEngine` (hội thoại phân nhánh `required_flags`/`forbidden_flags`/`set_flags` tốn `0 AP`, nhận/cập nhật/trả nhiệm vụ 4 loại `gather`/`kill`/`talk`/`reach_lv`)
-- [ ] Hoàn thiện Unit Tests tương ứng trong `test/domain/` và vượt qua `.\scripts\verify.ps1 -CodeOnly`.
+- [x] Xây dựng `lib/domain/engines/` thuần Dart (không import Flutter UI/plugin) theo chu trình TDD (Red -> Green -> Refactor):
+  - [x] `HealthStepCalculator` (mốc 1k/2k, quy đổi `1000 bước = 1 AP`, bảo lưu `saved_remainder_steps`, trần `12 AP/ngày`, bình chứa `100 AP`, bù trừ tối đa 14 ngày)
+  - [x] `CultivationEngine` (thuộc tính gốc & thực chiến, `spi = 0` Lv 1–8 / `spi = 5` Lv 9, cộng điểm tiềm năng, bế quan `1–5 AP`, đột phá chắc chắn khi đủ `required_exp` + `required_items`)
+  - [x] `CombatEngine` (tốn `0 AP`, ưu tiên `spd` cao hơn hoặc hòa thì người chơi trước, `damage = max(1, atk - def)`, crit `x1.5` floor, thắng nhận loot + pity + bạc + exp, thua giữ tiến độ và hồi `ceil(30% max_hp)` tối thiểu `1 HP`)
+  - [x] `ExplorationEngine` (9 điểm nút `locked`/`unlocked`/`cleared`, mở nút tốn `1–2 AP` theo điều kiện `lv`/`story_flags`, kích hoạt `secret_events` tốn `2–3 AP`, thu thập `1 AP/lượt` + pity)
+  - [x] `CraftingEngine` (Y Quán `y_quan` / Tiệm Rèn `tiem_ren`, tiêu hao Bạc + Nguyên liệu, bắt buộc `0 AP`)
+  - [x] `InventoryEngine` (stack `material`/`consumable`, tách riêng `equipment`, dùng `consumable` ngoài trận, bán đồ trừ `quest_item`, mặc/tháo 3 ô `weapon`/`armor`/`accessory` theo `lv`/`str`/`dex`)
+  - [x] `QuestEngine` (hội thoại phân nhánh `required_flags`/`forbidden_flags`/`set_flags` tốn `0 AP`, nhận/cập nhật/trả nhiệm vụ 4 loại `gather`/`kill`/`talk`/`reach_lv`)
+- [x] Hoàn thiện Unit Tests tương ứng trong `test/domain/` và vượt qua `.\scripts\verify.ps1 -CodeOnly`.
 
 ## Phase 2 — Data Layer, Offline Storage, Health Connect & App Shell
-- [ ] Xây dựng `lib/data/repositories/AssetDataRepository` nạp 7 tệp JSON từ `assets/data/`.
-- [ ] Xây dựng `lib/data/repositories/SaveManager` dùng `Hive` hỗ trợ auto-save `PlayerState` sau mỗi hành động thay đổi trạng thái.
-- [ ] Xây dựng `lib/core/services/HealthStepService` dùng `health` + `permission_handler` (defensive coding nếu thiếu Health Connect hoặc từ chối quyền, tuyệt đối không dùng GPS).
-- [ ] Xây dựng `DebugStepSimulator` (`+1.000` / `+5.000` bước) bọc chặt trong `kDebugMode`.
-- [ ] Viết unit tests cho tầng data trong `test/data/` (mock `AssetBundle`, Hive in-memory/temp, defensive Health Connect).
-- [ ] Thay `lib/main.dart` và `test/widget_test.dart` sang App Shell dùng `ProviderScope` (Riverpod) + Theme Thủy Mặc Cổ Phong.
+- [x] Xây dựng `lib/data/repositories/AssetDataRepository` nạp 7 tệp JSON từ `assets/data/`.
+- [x] Xây dựng `lib/data/repositories/SaveManager` dùng `Hive` hỗ trợ auto-save `PlayerState` sau mỗi hành động thay đổi trạng thái.
+- [x] Xây dựng `lib/core/services/HealthStepService` dùng `health` + `permission_handler` (defensive coding nếu thiếu Health Connect hoặc từ chối quyền, tuyệt đối không dùng GPS).
+- [x] Xây dựng `DebugStepSimulator` (`+1.000` / `+5.000` bước) bọc chặt trong `kDebugMode`.
+- [x] Viết unit tests cho tầng data trong `test/data/` (mock `AssetBundle`, Hive in-memory/temp, defensive Health Connect).
+- [x] Thay `lib/main.dart` và `test/widget_test.dart` sang App Shell dùng `ProviderScope` (Riverpod) + Theme Thủy Mặc Cổ Phong.
 
 ## Phase 3 — Kiểm Tra Toàn Vẹn Dữ Liệu JSON & Riverpod Providers
-- [ ] Viết `test/data_integrity_test.dart` kiểm tra chéo toàn bộ 7 file JSON trong `assets/data/`:
+- [x] Viết `test/data_integrity_test.dart` kiểm tra chéo toàn bộ 7 file JSON trong `assets/data/`:
   - Khớp 9 `node_id` chuẩn và liên kết `connected_nodes` hợp lệ.
   - Tham chiếu ID chéo (`item_id`, `enemy_id`, `npc_id`, `giver_npc_id`, `result_item_id`, `target_id`) không lỗi.
   - Cấm trường `ap_cost` trong `recipes.json`.
   - Khớp bảng chỉ số nền Lv 1–9 trong `stats_progression.json`.
   - Kiểm tra từ khóa Lore cấm xuất hiện trong nội dung Nút 1–8.
-- [ ] Xây dựng bộ Riverpod Providers trong `lib/presentation/providers/` nối Engine + Repository + SaveManager (auto-save mỗi lần cập nhật state).
-- [ ] Chạy kiểm tra đầy đủ `.\scripts\verify.ps1` (không `-CodeOnly`) vượt qua sạch lỗi.
+- [x] Xây dựng bộ Riverpod Providers trong `lib/presentation/providers/` nối Engine + Repository + SaveManager (auto-save mỗi lần cập nhật state).
+- [x] Chạy kiểm tra đầy đủ `.\scripts\verify.ps1` (không `-CodeOnly`) vượt qua sạch lỗi.
 
 ## Phase 4 — Giao Diện Thủy Mặc Cổ Phong (`lib/presentation/`)
 - [ ] Thiết lập bảng màu & Typography thống nhất (`#121417`, `#1E1C1A`, `#8C734B`, `#3AAFA9`, `#C84B31`, `#EAE0D5`), 0 hardcode text/chỉ số gameplay trong `presentation/`.

@@ -1,0 +1,257 @@
+import 'package:miles_to_immortality/domain/models/loot_drop_entry.dart';
+import 'package:miles_to_immortality/domain/models/quest_definition.dart';
+
+/// Minimum attribute check for a secret event choice.
+class StatRequirement {
+  const StatRequirement({
+    required this.stat,
+    required this.minValue,
+  });
+
+  factory StatRequirement.fromJson(Map<String, dynamic> json) {
+    return StatRequirement(
+      stat: json['stat'] as String,
+      minValue: (json['min_value'] as num).toInt(),
+    );
+  }
+
+  final String stat;
+  final int minValue;
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'stat': stat,
+      'min_value': minValue,
+    };
+  }
+}
+
+/// Interactive choice inside a secret event.
+class SecretEventChoice {
+  const SecretEventChoice({
+    required this.choiceId,
+    required this.label,
+    required this.requiredStat,
+    required this.hpDelta,
+    required this.outcomeText,
+    required this.rewards,
+  });
+
+  factory SecretEventChoice.fromJson(Map<String, dynamic> json) {
+    final reqStatRaw = json['required_stat'] as Map<String, dynamic>?;
+    final rewardsRaw = json['rewards'] as Map<String, dynamic>?;
+    return SecretEventChoice(
+      choiceId: json['choice_id'] as String,
+      label: json['label'] as String,
+      requiredStat:
+          reqStatRaw != null ? StatRequirement.fromJson(reqStatRaw) : null,
+      hpDelta: (json['hp_delta'] as num?)?.toInt() ?? 0,
+      outcomeText: json['outcome_text'] as String,
+      rewards: rewardsRaw != null
+          ? QuestRewards.fromJson(rewardsRaw)
+          : QuestRewards.empty,
+    );
+  }
+
+  final String choiceId;
+  final String label;
+  final StatRequirement? requiredStat;
+  final int hpDelta;
+  final String outcomeText;
+  final QuestRewards rewards;
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'choice_id': choiceId,
+      'label': label,
+      'required_stat': requiredStat?.toJson(),
+      'hp_delta': hpDelta,
+      'outcome_text': outcomeText,
+      'rewards': rewards.toJson(),
+    };
+  }
+}
+
+/// Secret event / opportunity located at a map node.
+class SecretEventDefinition {
+  const SecretEventDefinition({
+    required this.eventId,
+    required this.title,
+    required this.apCost,
+    required this.requiredLv,
+    required this.requiredFlags,
+    required this.forbiddenFlags,
+    required this.repeatable,
+    required this.description,
+    required this.choices,
+  });
+
+  factory SecretEventDefinition.fromJson(Map<String, dynamic> json) {
+    final rawReqFlags =
+        json['required_flags'] as List<dynamic>? ?? const <dynamic>[];
+    final rawForbiddenFlags =
+        json['forbidden_flags'] as List<dynamic>? ?? const <dynamic>[];
+    final rawChoices = json['choices'] as List<dynamic>? ?? const <dynamic>[];
+    return SecretEventDefinition(
+      eventId: json['event_id'] as String,
+      title: json['title'] as String,
+      apCost: (json['ap_cost'] as num).toInt(),
+      requiredLv: (json['required_lv'] as num?)?.toInt() ?? 1,
+      requiredFlags: rawReqFlags.map((dynamic e) => e as String).toList(),
+      forbiddenFlags:
+          rawForbiddenFlags.map((dynamic e) => e as String).toList(),
+      repeatable: json['repeatable'] as bool? ?? false,
+      description: json['description'] as String,
+      choices: rawChoices
+          .map(
+            (dynamic e) =>
+                SecretEventChoice.fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+    );
+  }
+
+  final String eventId;
+  final String title;
+  final int apCost;
+  final int requiredLv;
+  final List<String> requiredFlags;
+  final List<String> forbiddenFlags;
+  final bool repeatable;
+  final String description;
+  final List<SecretEventChoice> choices;
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'event_id': eventId,
+      'title': title,
+      'ap_cost': apCost,
+      'required_lv': requiredLv,
+      'required_flags': requiredFlags,
+      'forbidden_flags': forbiddenFlags,
+      'repeatable': repeatable,
+      'description': description,
+      'choices': choices.map((SecretEventChoice e) => e.toJson()).toList(),
+    };
+  }
+}
+
+/// Resource gathering activity available at a map node.
+class GatherActivity {
+  const GatherActivity({
+    required this.activityId,
+    required this.name,
+    required this.apCost,
+    required this.lootTable,
+  });
+
+  factory GatherActivity.fromJson(Map<String, dynamic> json) {
+    final rawLoot = json['loot_table'] as List<dynamic>? ?? const <dynamic>[];
+    return GatherActivity(
+      activityId: json['activity_id'] as String,
+      name: json['name'] as String,
+      apCost: (json['ap_cost'] as num).toInt(),
+      lootTable: rawLoot
+          .map((dynamic e) => LootDropEntry.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
+  final String activityId;
+  final String name;
+  final int apCost;
+  final List<LootDropEntry> lootTable;
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'activity_id': activityId,
+      'name': name,
+      'ap_cost': apCost,
+      'loot_table': lootTable.map((LootDropEntry e) => e.toJson()).toList(),
+    };
+  }
+}
+
+/// Static map node definition loaded from `assets/data/nodes.json`.
+class NodeDefinition {
+  const NodeDefinition({
+    required this.nodeId,
+    required this.name,
+    required this.recommendedLv,
+    required this.unlockApCost,
+    required this.requiredFlags,
+    required this.connectedNodes,
+    required this.gatherActivities,
+    required this.secretEvents,
+    required this.enemyIds,
+    required this.npcIds,
+    required this.description,
+  });
+
+  factory NodeDefinition.fromJson(Map<String, dynamic> json) {
+    final rawReqFlags =
+        json['required_flags'] as List<dynamic>? ?? const <dynamic>[];
+    final rawConnected =
+        json['connected_nodes'] as List<dynamic>? ?? const <dynamic>[];
+    final rawGather =
+        json['gather_activities'] as List<dynamic>? ?? const <dynamic>[];
+    final rawEvents =
+        json['secret_events'] as List<dynamic>? ?? const <dynamic>[];
+    final rawEnemies =
+        json['enemy_ids'] as List<dynamic>? ?? const <dynamic>[];
+    final rawNpcs = json['npc_ids'] as List<dynamic>? ?? const <dynamic>[];
+
+    return NodeDefinition(
+      nodeId: json['node_id'] as String,
+      name: json['name'] as String,
+      recommendedLv: (json['recommended_lv'] as num).toInt(),
+      unlockApCost: (json['unlock_ap_cost'] as num).toInt(),
+      requiredFlags: rawReqFlags.map((dynamic e) => e as String).toList(),
+      connectedNodes: rawConnected.map((dynamic e) => e as String).toList(),
+      gatherActivities: rawGather
+          .map(
+            (dynamic e) => GatherActivity.fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+      secretEvents: rawEvents
+          .map(
+            (dynamic e) =>
+                SecretEventDefinition.fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+      enemyIds: rawEnemies.map((dynamic e) => e as String).toList(),
+      npcIds: rawNpcs.map((dynamic e) => e as String).toList(),
+      description: json['description'] as String,
+    );
+  }
+
+  final String nodeId;
+  final String name;
+  final int recommendedLv;
+  final int unlockApCost;
+  final List<String> requiredFlags;
+  final List<String> connectedNodes;
+  final List<GatherActivity> gatherActivities;
+  final List<SecretEventDefinition> secretEvents;
+  final List<String> enemyIds;
+  final List<String> npcIds;
+  final String description;
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'node_id': nodeId,
+      'name': name,
+      'recommended_lv': recommendedLv,
+      'unlock_ap_cost': unlockApCost,
+      'required_flags': requiredFlags,
+      'connected_nodes': connectedNodes,
+      'gather_activities':
+          gatherActivities.map((GatherActivity e) => e.toJson()).toList(),
+      'secret_events':
+          secretEvents.map((SecretEventDefinition e) => e.toJson()).toList(),
+      'enemy_ids': enemyIds,
+      'npc_ids': npcIds,
+      'description': description,
+    };
+  }
+}

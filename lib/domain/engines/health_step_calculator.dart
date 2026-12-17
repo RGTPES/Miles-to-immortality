@@ -1,0 +1,186 @@
+import 'dart:math';
+
+import 'package:miles_to_immortality/domain/models/models.dart';
+
+/// Daily step total read from Health Connect (or simulated in debug mode).
+class DailyStepRecord {
+  const DailyStepRecord({
+    required this.dateKey,
+    required this.steps,
+  });
+
+  final String dateKey;
+  final int steps;
+}
+
+/// Output of synchronizing step records into player AP and milestone EXP.
+class StepSyncResult {
+  const StepSyncResult({
+    required this.state,
+    required this.apGained,
+    required this.expGained,
+    required this.daysProcessed,
+  });
+
+  final PlayerState state;
+  final int apGained;
+  final int expGained;
+  final int daysProcessed;
+}
+
+/// Pure-Dart calculator for step-to-AP conversion, daily milestones, and 14-day backfill.
+class HealthStepCalculator {
+  const HealthStepCalculator();
+
+  static const int stepsPerAp = 1000;
+  static const int milestone1000Steps = 1000;
+  static const int milestone2000Steps = 2000;
+  static const int maxDailyAp = 12;
+  static const int maxApCapacity = 100;
+  static const int maxOfflineBackfillDays = 14;
+
+  /// Processes daily step records (up to 14 most recent days ending at [todayDateKey]).
+  StepSyncResult syncDailySteps({
+    required PlayerState state,
+    required List<DailyStepRecord> dailyRecords,
+    required String todayDateKey,
+    required StepRewardsConfig rewardsConfig,
+  }) {
+    final today = _parseDateKey(todayDateKey);
+    final lastSynced = _parseDateKey(state.lastSyncedDate);
+    if (today == null) {
+      return StepSyncResult(
+        state: state,
+        apGained: 0,
+        expGained: 0,
+        daysProcessed: 0,
+      );
+    }
+
+    final backfillStart = today.subtract(
+      const Duration(days: maxOfflineBackfillDays - 1),
+    );
+    final effectiveStart = lastSynced != null && lastSynced.isAfter(backfillStart)
+        ? lastSynced
+        : backfillStart;
+
+    final sorted = List<DailyStepRecord>.from(dailyRecords)
+      ..sort((DailyStepRecord a, DailyStepRecord b) => a.dateKey.compareTo(b.dateKey));
+
+    var currentAp = state.currentAp;
+    var remainder = state.savedRemainderSteps;
+    var currentExp = state.currentExp;
+    var currentDate = state.lastSyncedDate;
+    var dailyApEarned = state.dailyApEarnedToday;
+    var syncedStepsToday = state.syncedStepsToday;
+    final claimed = List<String>.from(state.claimedDailyMilestones);
+
+    var totalApGained = 0;
+    var totalExpGained = 0;
+    var daysProcessed = 0;
+
+    for (final record in sorted) {
+      final recordDate = _parseDateKey(record.dateKey);
+      if (recordDate == null) {
+        continue;
+      }
+      if (recordDate.isBefore(effectiveStart) || recordDate.isAfter(today)) {
+        continue;
+      }
+
+      daysProcessed++;
+      final safeSteps = max(0, record.steps);
+      final isNewDay = record.dateKey != currentDate;
+      if (isNewDay) {
+        currentDate = record.dateKey;
+        dailyApEarned = 0;
+        syncedStepsToday = 0;
+      }
+
+      final deltaSteps = max(0, safeSteps - syncedStepsToday);
+      final totalPool = remainder + deltaSteps;
+      final rawAp = totalPool ~/ stepsPerAp;
+      remainder = totalPool % stepsPerAp;
+
+      final dailyRemaining = max(0, maxDailyAp - dailyApEarned);
+      final tankRemaining = max(0, maxApCapacity - currentAp);
+      final gainedAp = min(rawAp, min(dailyRemaining, tankRemaining));
+
+      currentAp += gainedAp;
+      dailyApEarned += gainedAp;
+      totalApGained += gainedAp;
+      syncedStepsToday = max(syncedStepsToday, safeSteps);
+
+      final m1kKey = '${record.dateKey}_1000';
+      if (safeSteps >= milestone1000Steps && !claimed.contains(m1kKey)) {
+        claimed.add(m1kKey);
+        currentExp += rewardsConfig.milestone1000Exp;
+        totalExpGained += rewardsConfig.milestone1000Exp;
+      }
+
+      final m2kKey = '${record.dateKey}_2000';
+      if (safeSteps >= milestone2000Steps && !claimed.contains(m2kKey)) {
+        claimed.add(m2kKey);
+        currentExp += rewardsConfig.milestone2000Exp;
+        totalExpGained += rewardsConfig.milestone2000Exp;
+      }
+    }
+
+    if (daysProcessed == 0 && todayDateKey.compareTo(currentDate) > 0) {
+      currentDate = todayDateKey;
+      dailyApEarned = 0;
+      syncedStepsToday = 0;
+    }
+
+    final updated = state.copyWith(
+      currentAp: currentAp,
+      savedRemainderSteps: remainder,
+      currentExp: currentExp,
+      lastSyncedDate: currentDate,
+      dailyApEarnedToday: dailyApEarned,
+      claimedDailyMilestones: claimed,
+      syncedStepsToday: syncedStepsToday,
+    );
+
+    return StepSyncResult(
+      state: updated,
+      apGained: totalApGained,
+      expGained: totalExpGained,
+      daysProcessed: daysProcessed,
+    );
+  }
+
+  /// Adds [addedSteps] to the current day and applies normal AP & milestone rules.
+  StepSyncResult applySimulatedSteps({
+    required PlayerState state,
+    required int addedSteps,
+    required String todayDateKey,
+    required StepRewardsConfig rewardsConfig,
+  }) {
+    final safeAdded = max(0, addedSteps);
+    final baseSteps =
+        state.lastSyncedDate == todayDateKey ? state.syncedStepsToday : 0;
+    return syncDailySteps(
+      state: state,
+      dailyRecords: <DailyStepRecord>[
+        DailyStepRecord(dateKey: todayDateKey, steps: baseSteps + safeAdded),
+      ],
+      todayDateKey: todayDateKey,
+      rewardsConfig: rewardsConfig,
+    );
+  }
+
+  DateTime? _parseDateKey(String key) {
+    final parts = key.split('-');
+    if (parts.length != 3) {
+      return null;
+    }
+    final year = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    final day = int.tryParse(parts[2]);
+    if (year == null || month == null || day == null) {
+      return null;
+    }
+    return DateTime.utc(year, month, day);
+  }
+}
