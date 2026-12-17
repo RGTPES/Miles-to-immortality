@@ -1,0 +1,276 @@
+# SRS — Software Requirements Specification (MVP Phase 1 - v1.1)
+**Tên dự án:** Miles to Immortality (Walking RPG Tu Tiên Offline)  
+**Phạm vi phiên bản:** MVP 1.0 — Trọn vẹn Vùng 1 (Biên Hoang Chi Địa)  
+**Nền tảng mục tiêu:** Android Mobile (`minSdk = 26`, `targetSdk = 34+`), phát triển bằng Flutter / Dart.
+
+---
+
+## 1. Mục tiêu & Ràng buộc Hệ thống
+- **Mô hình vận hành:** Game nhập vai cốt truyện chạy thuần Offline, không yêu cầu tài khoản, không kết nối máy chủ, không dùng bản đồ GPS thực tế.
+- **Nguồn dữ liệu đầu vào:** Đọc tổng số bước chân hằng ngày từ **Android Health Connect** (`ACTIVITY_RECOGNITION` và `android.permission.health.READ_STEPS`).
+- **Kiến trúc tách biệt dữ liệu:** Toàn bộ thông số chỉ số, vật phẩm, công thức, quái vật và kịch bản phải nạp từ các tệp JSON tĩnh trong `assets/data/`, không viết cứng (hardcode) trong mã nguồn giao diện.
+
+---
+
+## 2. Yêu cầu Chức năng (Functional Requirements)
+
+### FR-01: Đồng bộ Bước chân & Kinh tế Hành Lực (`HealthStepService`)
+- **FR-01.1 (Mốc Tu Vi hằng ngày):** Mỗi ngày lịch (00:00 – 23:59), khi người chơi đạt mốc **1.000 bước** và **2.000 bước**, hệ thống mở khóa phần thưởng `cultivation_exp` cố định (đọc từ `stats_progression.json`). Mỗi mốc chỉ nhận một lần mỗi ngày (`claimed_daily_milestones`).
+- **FR-01.2 (Quy đổi Hành Lực - AP):** Quy đổi theo tỷ lệ `1.000 bước = 1 AP`.
+  - Số bước dư (`steps % 1000`) được bảo lưu vào `saved_remainder_steps` để cộng dồn sang ngày tiếp theo.
+  - Giới hạn nhận tối đa **12 AP / ngày** (tương đương 12.000 bước/ngày) và tổng bình chứa tối đa **100 AP** (`max_action_points = 100`).
+- **FR-01.3 (Bù trừ Offline qua nhiều ngày):** Khi người chơi mở ứng dụng sau nhiều ngày vắng mặt, hệ thống tự động truy vấn lịch sử bước chân tối đa 14 ngày gần nhất từ Health Connect để tính bù phần thưởng mốc 1k/2k của các ngày chưa nhận và tích lũy AP còn trống trong bình chứa.
+
+### FR-02: Khám phá Bản đồ Điểm nút (`ExplorationEngine`)
+- **FR-02.1 (Cấu trúc bản đồ):** Hiển thị 9 điểm nút (`node_01` đến `node_09`) của Vùng 1 theo dạng sơ đồ phân nhánh phủ sương mù với 3 trạng thái: `locked`, `unlocked`, `cleared`.
+- **FR-02.2 (Di chuyển & Mở sương mù):** Người chơi tiêu hao `1 - 2 AP` để mở khóa điểm nút kế cận khi thỏa mãn điều kiện cấp độ (`lv`) hoặc cờ cốt truyện (`story_flags`).
+- **FR-02.3 (Bí cảnh & Kỳ ngộ):** Tại các nút có sự kiện ẩn (`secret_events`), người chơi tiêu hao `2 - 3 AP` để kích hoạt giải đố/nhận cơ duyên.
+
+### FR-03: Phát triển Nhân vật & Đột phá (`CultivationEngine`)
+- **FR-03.1 (Thuộc tính gốc & Chỉ số thực chiến):**
+  - Thuộc tính gốc: `str`, `dex`, `con`, `spi` (`spi` khóa ở mức `0` từ `Lv 1` đến `Lv 8`, mở lên `5` tại `Lv 9`).
+  - Công thức quy đổi số nguyên:
+    - `max_hp = 10 + (con * 5)`
+    - `atk = str + weapon_atk`
+    - `def = (con ~/ 2) + armor_def`
+    - `spd = dex + equip_spd`
+- **FR-03.2 (Phân phối điểm tiềm năng & Bế quan):**
+  - Khi lên cấp hoặc sử dụng thuốc rèn thân đặc biệt, người chơi nhận điểm tiềm năng tự do (`stat_points`) để chủ động cộng vào `str`, `dex` hoặc `con`.
+  - Tại màn hình Động Phủ, người chơi có thể chọn **Bế quan tu luyện** tiêu hao `1 - 5 AP` để nhận trực tiếp `cultivation_exp` theo hệ số trong `stats_progression.json`.
+- **FR-03.3 (Cơ chế đột phá):** Đi từ `Lv 1 (Phàm Nhân)` qua 7 tiểu cảnh giới *Phàm Thể* đến `Lv 8 (Đại Tông Sư)` và kết thúc vùng ở `Lv 9 (Khai Linh Tầng 1)`. Đột phá thành công ngay khi đủ `required_exp` và `required_items` (không có tỷ lệ thất bại hay Thiên Kiếp).
+
+### FR-04: Chiến đấu Theo lượt (`CombatEngine`)
+- **FR-04.1 (Chi phí):** Đánh dã thú, sơn tặc và Boss cốt truyện tiêu hao `0 AP`.
+- **FR-04.2 (Trình tự lượt đánh):** Bên có `spd` cao hơn ra đòn trước (nếu bằng nhau thì người chơi đi trước).
+- **FR-04.3 (Tính sát thương):** `damage = max(1, attacker_atk - defender_def)`. Nếu kích hoạt bạo kích (`crit_rate`), nhân `1.5` và làm tròn xuống.
+- **FR-04.4 (Kết quả trận đấu):**
+  - **Thắng:** Nhận vật phẩm rơi (`loot_table` có áp dụng bộ đếm chống xui `pity_counters`), nhận Bạc (`silver_reward`), cộng `exp_reward` và cập nhật tiến độ nhiệm vụ.
+  - **Thua:** Giữ nguyên tiến độ nhiệm vụ và bản đồ đã mở, không mất Bạc hay vật phẩm; nhân vật hồi phục về **`30% max_hp`** (làm tròn lên, tối thiểu `1 HP`) tại điểm nút hiện tại.
+
+### FR-05: Thu thập, Chế tác, Túi đồ & Trang bị (`Crafting & Equipment`)
+- **FR-05.1 (Thu thập):** Thực hiện hái thuốc, khai khoáng, câu cá tại các nút tương ứng với chi phí `1 AP / lượt`.
+- **FR-05.2 (Chế tác):** Tiêu hao nguyên liệu + Bạc (`silver_cost`) tại Y Quán (`y_quan`) hoặc Tiệm Rèn (`tiem_ren`) để tạo thuốc hồi phục, thuốc rèn thân và trang bị. Chế tác tốn **`0 AP`**.
+- **FR-05.3 (Quy tắc Túi đồ & Mua/Bán):**
+  - Vật phẩm thuộc nhóm `material` và `consumable` tự động cộng dồn `quantity` trong cùng một ô túi đồ. Vật phẩm `equipment` lưu từng món riêng biệt.
+  - Người chơi có thể sử dụng vật phẩm `consumable` ngoài trận đánh để hồi `HP`, nhận `EXP` hoặc nhận điểm tiềm năng.
+  - Người chơi có thể bán vật phẩm không phải `quest_item` để nhận lại số Bạc tương ứng trường `sell_price`.
+- **FR-05.4 (3 Ô trang bị cố định):** `weapon`, `armor`, `accessory`. Chỉ cho phép mặc khi thỏa đồng thời `player.lv >= req.lv`, `player.str >= req.req_str` và `player.dex >= req.req_dex`. Khi mặc trang bị mới vào ô đã có đồ, trang bị cũ tự động tháo trả về túi đồ.
+
+### FR-06: Nhiệm vụ, NPC & Lưu trữ Offline (`Quest & SaveManager`)
+- **FR-06.1 (Tương tác NPC):** Đối thoại, nhận và trả nhiệm vụ tốn `0 AP`, hỗ trợ hội thoại phân nhánh dựa trên `story_flags`.
+- **FR-06.2 (Auto-Save):** Tự động ghi toàn bộ `PlayerState` xuống bộ nhớ cục bộ (`Hive` / `SharedPreferences`) ngay sau mỗi thao tác thay đổi tài nguyên, chỉ số, trang bị hoặc nhiệm vụ.
+
+---
+
+## 3. Hợp Đồng Dữ Liệu JSON (Data Contracts cho `assets/data/`)
+
+### 3.1. `items.json` (Mẫu Trang bị & Mẫu Vật phẩm tiêu hao)
+```json
+[
+  {
+    "item_id": "item_wpn_hac_thiet_kiem",
+    "name": "Hắc Thiết Trọng Kiếm",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 3,
+      "req_str": 6,
+      "req_dex": 3
+    },
+    "stats_bonus": {
+      "atk": 4,
+      "def": 1,
+      "max_hp": 0,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 45,
+    "description": "Đúc từ quặng sắt đen ở Hắc Thạch Trấn, thân kiếm nặng nề, cần sức tay vững mới vung nổi."
+  },
+  {
+    "item_id": "item_med_thang_duoc_luyen_bi",
+    "name": "Thang Dược Luyện Bì",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 10,
+      "grant_exp": 20,
+      "grant_stat_points": 1
+    },
+    "sell_price": 15,
+    "description": "Nước thuốc sắc từ cỏ chỉ huyết và rễ hoàng tinh, dùng ngâm tắm giúp da thịt săn chắc."
+  }
+]
+```
+*(Ghi chú: `category` nhận các giá trị `equipment`, `consumable`, `material`, `quest_item`.)*
+
+### 3.2. `recipes.json` (Chế tác tốn Bạc & Nguyên liệu, 0 AP)
+```json
+[
+  {
+    "recipe_id": "recipe_wpn_hac_thiet_kiem",
+    "name": "Rèn Hắc Thiết Trọng Kiếm",
+    "station": "tiem_ren",
+    "silver_cost": 30,
+    "ingredients": [
+      { "item_id": "item_mat_sat_tho", "quantity": 3 },
+      { "item_id": "item_mat_da_thu", "quantity": 1 }
+    ],
+    "result_item_id": "item_wpn_hac_thiet_kiem",
+    "result_quantity": 1
+  }
+]
+```
+
+### 3.3. `stats_progression.json` (Cấu hình Tu Vi & Bảng Lv 1 – Lv 9)
+```json
+{
+  "step_rewards": {
+    "milestone_1000_exp": 30,
+    "milestone_2000_exp": 50,
+    "secluded_cultivation_exp_per_ap": 25
+  },
+  "levels": [
+    {
+      "lv": 1,
+      "realm_name": "Phàm Nhân",
+      "required_exp": 0,
+      "required_items": [],
+      "base_stats": { "str": 2, "dex": 2, "con": 2, "spi": 0 },
+      "free_stat_points": 0
+    },
+    {
+      "lv": 2,
+      "realm_name": "Phàm Thể - Luyện Bì",
+      "required_exp": 150,
+      "required_items": [
+        { "item_id": "item_med_thang_duoc_luyen_bi", "quantity": 1 }
+      ],
+      "base_stats": { "str": 3, "dex": 3, "con": 4, "spi": 0 },
+      "free_stat_points": 1
+    }
+  ]
+}
+```
+
+### 3.4. `nodes.json` (Điểm nút bản đồ)
+```json
+[
+  {
+    "node_id": "node_02_bo_suoi_thanh_khe",
+    "name": "Bờ Suối Thanh Khê",
+    "recommended_lv": 1,
+    "unlock_ap_cost": 1,
+    "required_flags": ["flag_met_village_hunter"],
+    "connected_nodes": ["node_01_thanh_khe_thon", "node_03_rung_sau_ngoai_vi"],
+    "gather_activities": [
+      {
+        "activity_id": "gather_herbs_node_02",
+        "name": "Hái thảo dược ven suối",
+        "ap_cost": 1,
+        "loot_table": [
+          { "item_id": "item_mat_co_chi_huyet", "drop_rate": 0.7, "min_qty": 1, "max_qty": 2, "pity_limit": 3 }
+        ]
+      }
+    ],
+    "secret_events": [],
+    "enemy_ids": ["enemy_ran_luc_suoi"],
+    "npc_ids": ["npc_lao_ngu_phu"],
+    "description": "Dòng suối trong vắt chảy dọc chân núi, ven bờ mọc nhiều thảo dược cầm máu."
+  }
+]
+```
+
+### 3.5. `enemies.json` (Quái vật & Boss)
+```json
+[
+  {
+    "enemy_id": "enemy_ran_luc_suoi",
+    "name": "Rắn Lục Ven Suối",
+    "lv": 1,
+    "is_boss": false,
+    "stats": {
+      "max_hp": 18,
+      "atk": 3,
+      "def": 1,
+      "spd": 3,
+      "crit_rate": 0.05
+    },
+    "silver_reward": 8,
+    "exp_reward": 12,
+    "loot_table": [
+      { "item_id": "item_mat_mat_ran", "drop_rate": 0.4, "min_qty": 1, "max_qty": 1, "pity_limit": 4 }
+    ]
+  }
+]
+```
+
+### 3.6. `npcs.json` (Nhân vật & Hội thoại phân nhánh)
+```json
+[
+  {
+    "npc_id": "npc_lao_ngu_phu",
+    "name": "Lão Ngư Phủ",
+    "node_id": "node_02_bo_suoi_thanh_khe",
+    "dialogues": [
+      {
+        "dialogue_id": "dlg_ngu_phu_01",
+        "required_flags": [],
+        "forbidden_flags": ["flag_met_ngu_phu"],
+        "text": "Dòng suối này nhìn êm ả nhưng ven bờ lắm rắn độc, người trẻ tuổi chớ đi sâu nếu chưa có binh khí phòng thân.",
+        "set_flags": ["flag_met_ngu_phu"]
+      }
+    ]
+  }
+]
+```
+
+### 3.7. `quests.json` (Nhiệm vụ chính, phụ & Kỳ ngộ)
+```json
+[
+  {
+    "quest_id": "quest_main_01_thoat_khoi_thon",
+    "title": "Dấu Vết Rìa Sương Mù",
+    "type": "main",
+    "giver_npc_id": "npc_truong_thon_thanh_khe",
+    "required_lv": 1,
+    "required_flags": [],
+    "objectives": [
+      { "type": "gather", "target_id": "item_mat_co_chi_huyet", "required_count": 3 },
+      { "type": "kill", "target_id": "enemy_ran_luc_suoi", "required_count": 2 }
+    ],
+    "rewards": {
+      "exp": 60,
+      "silver": 25,
+      "items": [
+        { "item_id": "item_wpn_dao_san_cu", "quantity": 1 }
+      ],
+      "set_flags": ["flag_quest_main_01_done"]
+    },
+    "description": "Thu thập cỏ chỉ huyết và dọn dẹp rắn độc ven suối để chuẩn bị thuốc rèn thân."
+  }
+]
+```
+*(Ghi chú: `objectives[].type` nhận 4 giá trị chuẩn: `gather` (có đủ vật phẩm trong túi), `kill` (hạ đủ số lượng quái), `talk` (kích hoạt hội thoại NPC), `reach_lv` (đạt cấp độ mục tiêu).)*
+
+---
+
+## 4. Cấu Trúc Lưu Trữ Người Chơi (`PlayerState` Save Schema)
+Tệp lưu cục bộ (`Hive` / `SharedPreferences`) lưu trữ đầy đủ các trường sau:
+- `lv` (int), `current_exp` (int), `current_hp` (int)
+- `bonus_str` (int), `bonus_dex` (int), `bonus_con` (int), `unspent_stat_points` (int)
+- `silver` (int), `current_ap` (int), `saved_remainder_steps` (int)
+- `last_synced_date` (String `YYYY-MM-DD`), `daily_ap_earned_today` (int), `claimed_daily_milestones` (List<String>)
+- `current_node_id` (String), `node_states` (Map<String, String> — `locked` / `unlocked` / `cleared`)
+- `equipped_items` (Map<String, String?> — khóa `weapon`, `armor`, `accessory`)
+- `inventory` (List<{ `instance_id`, `item_id`, `quantity` }>)
+- `active_quests` (Map<String, Map<String, int>> — tiến độ từng mục tiêu), `completed_quest_ids` (List<String>)
+- `story_flags` (List<String>), `pity_counters` (Map<String, int>)
+
+---
+
+## 5. Luồng Màn hình MVP & Yêu cầu Phi chức năng
+- **6 Màn hình chính:** (1) Splash & Permission Gate (kèm Debug Step Simulator cho máy ảo), (2) Home Dashboard (tiến độ bước chân 1k/2k, bình AP/100, số Bạc hiện có, Bế quan tu luyện), (3) Region Map (9 điểm nút), (4) Node Action View (NPC, Thu thập, Săn thú, Chế tác tại Y Quán/Tiệm Rèn, Kỳ ngộ), (5) Turn-based Combat Modal, (6) Character & Inventory (cộng điểm tiềm năng, 3 ô trang bị, bán đồ, đột phá).
+- **NFR:** Không crash nếu thiếu Health Connect hoặc từ chối quyền; mọi tham chiếu ID giữa các tệp JSON phải vượt qua bài kiểm tra chéo (`flutter test`).
