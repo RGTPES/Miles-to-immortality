@@ -1,0 +1,654 @@
+[
+  {
+    "quest_id": "quest_main_01_thoat_khoi_thon",
+    "title": "Dấu Vết Rìa Sương Mù",
+    "type": "main",
+    "giver_npc_id": "npc_truong_thon_thanh_khe",
+    "required_lv": 1,
+    "required_flags": [
+      "flag_met_village_hunter"
+    ],
+    "objectives": [
+      {
+        "type": "gather",
+        "target_id": "item_mat_co_chi_huyet",
+        "required_count": 3
+      },
+      {
+        "type": "kill",
+        "target_id": "enemy_ran_luc_suoi",
+        "required_count": 2
+      }
+    ],
+    "rewards": {
+      "exp": 60,
+      "silver": 25,
+      "items": [
+        {
+          "item_id": "item_wpn_dao_san_cu",
+          "quantity": 1
+        },
+        {
+          "item_id": "item_arm_ao_vai_tho",
+          "quantity": 1
+        }
+      ],
+      "set_flags": [
+        "flag_quest_main_01_done"
+      ]
+    },
+    "description": "Ra Bờ Suối Thanh Khê hái cỏ chỉ huyết và dọn bớt rắn độc để Trưởng Thôn sắc thuốc bồi bổ khí huyết, đồng thời nhận binh khí phòng thân."
+  },
+  {
+    "quest_id": "quest_main_02_ren_bi_bo_suoi",
+    "title": "Rèn Bì Bờ Suối",
+    "type": "main",
+    "giver_npc_id": "npc_lao_ngu_phu",
+    "required_lv": 1,
+    "required_flags": [
+      "flag_quest_main_01_done"
+    ],
+    "objectives": [
+      {
+        "type": "kill",
+        "target_id": "enemy_boss_mang_xa_suoi",
+        "required_count": 1
+      },
+      {
+        "type": "reach_lv",
+        "target_id": "2",
+        "required_count": 2
+      }
+    ],
+    "rewards": {
+      "exp": 80,
+      "silver": 35,
+      "items": [
+        {
+          "item_id": "item_med_bot_cam_mau",
+          "quantity": 2
+        }
+      ],
+      "set_flags": [
+        "flag_quest_main_02_done"
+      ]
+    },
+    "description": "Hạ gục Mãng Xà Khe Suối và sắc Thang Dược Luyện Bì để đột phá cảnh giới Luyện Bì (Lv 2), mở lối tiến vào Rừng Sâu Ngoại Vi."
+  },
+  {
+    "quest_id": "quest_main_03_san_thu_luyen_nhuc",
+    "title": "Săn Thú Luyện Nhục",
+    "type": "main",
+    "giver_npc_id": "npc_lao_tieu_phu_rung_sau",
+    "required_lv": 2,
+    "required_flags": [
+      "flag_quest_main_02_done"
+    ],
+    "objectives": [
+      {
+        "type": "kill",
+        "target_id": "enemy_boss_huyet_lang_vuong",
+        "required_count": 1
+      },
+      {
+        "type": "reach_lv",
+        "target_id": "3",
+        "required_count": 3
+      }
+    ],
+    "rewards": {
+      "exp": 110,
+      "silver": 55,
+      "items": [
+        {
+          "item_id": "item_med_hoat_huyet_cao",
+          "quantity": 2
+        }
+      ],
+      "set_flags": [
+        "flag_quest_main_03_done"
+      ]
+    },
+    "description": "Chém gục Huyết Lang Vương nơi rừng sâu và tôi luyện thân thể đạt Luyện Nhục (Lv 3) để khai thông đường tới Hắc Thạch Trấn."
+  },
+  {
+    "quest_id": "quest_main_04_luyen_can_tru_tac",
+    "title": "Luyện Cân Trừ Bạo",
+    "type": "main",
+    "giver_npc_id": "npc_vo_su_hac_thach",
+    "required_lv": 3,
+    "required_flags": [
+      "flag_quest_main_03_done"
+    ],
+    "objectives": [
+      {
+        "type": "talk",
+        "target_id": "npc_tho_ren_vuong_thiet",
+        "required_count": 1
+      },
+      {
+        "type": "talk",
+        "target_id": "npc_lang_trung_ton_y",
+        "required_count": 1
+      },
+      {
+        "type": "kill",
+        "target_id": "enemy_boss_thiet_sa_dau_muc",
+        "required_count": 1
+      },
+      {
+        "type": "reach_lv",
+        "target_id": "4",
+        "required_count": 4
+      }
+    ],
+    "rewards": {
+      "exp": 140,
+      "silver": 75,
+      "items": [
+        {
+          "item_id": "item_acc_vong_nanh_thu",
+          "quantity": 1
+        }
+      ],
+      "set_flags": [
+        "flag_quest_main_04_done"
+      ]
+    },
+    "description": "Ghé thăm Tiệm Rèn và Y Quán tại Hắc Thạch Trấn, đánh bại Thiết Sa Đầu Mục và đột phá Luyện Cân (Lv 4) trước khi lên đèo phá trại tặc."
+  },
+  {
+    "quest_id": "quest_main_05_pha_trai_thanh_phong",
+    "title": "Phá Trại Thanh Phong",
+    "type": "main",
+    "giver_npc_id": "npc_tieu_su_bi_giam",
+    "required_lv": 4,
+    "required_flags": [
+      "flag_quest_main_04_done"
+    ],
+    "objectives": [
+      {
+        "type": "kill",
+        "target_id": "enemy_boss_hac_phong_trai_chu",
+        "required_count": 1
+      },
+      {
+        "type": "gather",
+        "target_id": "item_quest_lenh_bai_son_tac",
+        "required_count": 1
+      },
+      {
+        "type": "reach_lv",
+        "target_id": "5",
+        "required_count": 5
+      }
+    ],
+    "rewards": {
+      "exp": 180,
+      "silver": 100,
+      "items": [
+        {
+          "item_id": "item_med_dai_hoan_thao_duoc",
+          "quantity": 2
+        }
+      ],
+      "set_flags": [
+        "flag_quest_main_05_done"
+      ]
+    },
+    "description": "Đánh bại Hắc Phong Trại Chủ, thu hồi Lệnh Bài Hắc Phong Trại và đột phá Luyện Cốt Hậu Thiên (Lv 5) để đủ tư cách vào Lạc Nhật Võ Phủ."
+  },
+  {
+    "quest_id": "quest_main_06_noi_cong_luyen_tang",
+    "title": "Nội Công Tiên Thiên",
+    "type": "main",
+    "giver_npc_id": "npc_phu_chu_lac_nhat",
+    "required_lv": 5,
+    "required_flags": [
+      "flag_quest_main_05_done"
+    ],
+    "objectives": [
+      {
+        "type": "kill",
+        "target_id": "enemy_boss_lac_nhat_phu_chu",
+        "required_count": 1
+      },
+      {
+        "type": "reach_lv",
+        "target_id": "6",
+        "required_count": 6
+      }
+    ],
+    "rewards": {
+      "exp": 220,
+      "silver": 130,
+      "items": [
+        {
+          "item_id": "item_med_canh_ngan_ngu",
+          "quantity": 2
+        }
+      ],
+      "set_flags": [
+        "flag_quest_main_06_done"
+      ]
+    },
+    "description": "Tỷ thí lôi đài thắng Lạc Nhật Phủ Chủ và tu luyện nội công rèn ngũ tạng lên Tiên Thiên Luyện Tạng (Lv 6) để tiến vào Hoàng Đô Thiên Khải."
+  },
+  {
+    "quest_id": "quest_main_07_am_muu_hoang_do",
+    "title": "Màn Sương Thiên Khải",
+    "type": "main",
+    "giver_npc_id": "npc_mat_tham_cam_y",
+    "required_lv": 6,
+    "required_flags": [
+      "flag_quest_main_06_done"
+    ],
+    "objectives": [
+      {
+        "type": "kill",
+        "target_id": "enemy_boss_thien_khai_tong_su",
+        "required_count": 1
+      },
+      {
+        "type": "reach_lv",
+        "target_id": "7",
+        "required_count": 7
+      }
+    ],
+    "rewards": {
+      "exp": 260,
+      "silver": 165,
+      "items": [
+        {
+          "item_id": "item_med_canh_ngan_ngu",
+          "quantity": 2
+        }
+      ],
+      "set_flags": [
+        "flag_quest_main_07_done"
+      ]
+    },
+    "description": "Vượt qua phục kích của Thiên Khai Tông Sư và bước lên cảnh giới Tông Sư (Lv 7) để lần theo mật đạo tiến vào Hoàng Lăng Cấm Địa."
+  },
+  {
+    "quest_id": "quest_main_08_dinh_phong_dai_tong_su",
+    "title": "Đỉnh Phong Phàm Võ",
+    "type": "main",
+    "giver_npc_id": "npc_thu_lang_phe_nhan",
+    "required_lv": 7,
+    "required_flags": [
+      "flag_quest_main_07_done"
+    ],
+    "objectives": [
+      {
+        "type": "kill",
+        "target_id": "enemy_boss_hoang_lang_dai_tong_su",
+        "required_count": 1
+      },
+      {
+        "type": "gather",
+        "target_id": "item_quest_chia_khoa_mat_that",
+        "required_count": 1
+      },
+      {
+        "type": "reach_lv",
+        "target_id": "8",
+        "required_count": 8
+      }
+    ],
+    "rewards": {
+      "exp": 320,
+      "silver": 220,
+      "items": [
+        {
+          "item_id": "item_med_canh_ngan_ngu",
+          "quantity": 3
+        }
+      ],
+      "set_flags": [
+        "flag_quest_main_08_done"
+      ]
+    },
+    "description": "Đánh bại Hoàng Lăng Đại Tông Sư, đoạt Ấn Chìa Mật Thất và đạt đỉnh phong Đại Tông Sư (Lv 8) để mở thạch môn xuống Hoàng Thất Mật Thất."
+  },
+  {
+    "quest_id": "quest_main_09_tram_thu_lang",
+    "title": "Trảm Thủ Lăng Quỷ",
+    "type": "main",
+    "giver_npc_id": "npc_bia_huyet_thu_tien_de",
+    "required_lv": 8,
+    "required_flags": [
+      "flag_quest_main_08_done"
+    ],
+    "objectives": [
+      {
+        "type": "kill",
+        "target_id": "enemy_boss_ho_gioi_co_vo_gia",
+        "required_count": 1
+      }
+    ],
+    "rewards": {
+      "exp": 200,
+      "silver": 250,
+      "items": [],
+      "set_flags": [
+        "flag_boss_thu_lang_defeated"
+      ]
+    },
+    "description": "Hạ gục Thủ Lăng Lão Tổ nửa người nửa quỷ đang trấn giữ tế đàn Hoàng Thất Mật Thất để tiếp cận án đá Tiên Đế Huyết Thư và Cổ Ngọc Dẫn Linh."
+  },
+  {
+    "quest_id": "quest_main_10_tan_cong_chuyen_tu",
+    "title": "Tán Công Chuyển Tu",
+    "type": "main",
+    "giver_npc_id": "npc_bia_huyet_thu_tien_de",
+    "required_lv": 8,
+    "required_flags": [
+      "flag_read_tien_de_huyet_thu"
+    ],
+    "objectives": [
+      {
+        "type": "reach_lv",
+        "target_id": "9",
+        "required_count": 9
+      }
+    ],
+    "rewards": {
+      "exp": 150,
+      "silver": 300,
+      "items": [
+        {
+          "item_id": "item_acc_dai_tong_su_an_boi",
+          "quantity": 1
+        }
+      ],
+      "set_flags": [
+        "flag_quest_main_10_done"
+      ]
+    },
+    "description": "Dùng Cổ Ngọc Dẫn Linh từ án đá Tiên Đế để Tán Công Chuyển Tu, đúc thành Hậu Thiên Linh Căn và bước vào Khai Linh Tầng 1 (Lv 9)."
+  },
+  {
+    "quest_id": "quest_side_01_bua_san_dau_tien",
+    "title": "Bữa Săn Đầu Tiên",
+    "type": "side",
+    "giver_npc_id": "npc_tho_san_a_son",
+    "required_lv": 1,
+    "required_flags": [
+      "flag_met_village_hunter"
+    ],
+    "objectives": [
+      {
+        "type": "gather",
+        "target_id": "item_mat_ca_suoi",
+        "required_count": 3
+      }
+    ],
+    "rewards": {
+      "exp": 40,
+      "silver": 20,
+      "items": [
+        {
+          "item_id": "item_med_ca_suoi_nuong",
+          "quantity": 2
+        }
+      ],
+      "set_flags": [
+        "flag_quest_side_01_done"
+      ]
+    },
+    "description": "Câu ba con cá suối tươi ở khe cạn đầu thôn hoặc Bờ Suối Thanh Khê mang về giúp Thợ Săn A Sơn chuẩn bị bữa chiều."
+  },
+  {
+    "quest_id": "quest_side_02_tui_thuoc_ven_suoi",
+    "title": "Túi Thuốc Ven Suối",
+    "type": "side",
+    "giver_npc_id": "npc_thao_duoc_dong",
+    "required_lv": 1,
+    "required_flags": [
+      "flag_met_tieu_thanh"
+    ],
+    "objectives": [
+      {
+        "type": "gather",
+        "target_id": "item_mat_mat_ran",
+        "required_count": 2
+      },
+      {
+        "type": "gather",
+        "target_id": "item_mat_co_chi_huyet",
+        "required_count": 2
+      }
+    ],
+    "rewards": {
+      "exp": 45,
+      "silver": 25,
+      "items": [
+        {
+          "item_id": "item_med_hoat_huyet_cao",
+          "quantity": 1
+        }
+      ],
+      "set_flags": [
+        "flag_quest_side_02_done"
+      ]
+    },
+    "description": "Thu gom mật rắn lục và cỏ chỉ huyết giúp Dược Đồng Tiểu Thanh mang về Y Quán Hắc Thạch Trấn bào chế cao trị thương."
+  },
+  {
+    "quest_id": "quest_side_03_hang_hoa_that_lac",
+    "title": "Hàng Hóa Thất Lạc",
+    "type": "side",
+    "giver_npc_id": "npc_thuong_nhan_lac_duong",
+    "required_lv": 2,
+    "required_flags": [
+      "flag_met_tran_mau"
+    ],
+    "objectives": [
+      {
+        "type": "kill",
+        "target_id": "enemy_lon_rung_doc_nha",
+        "required_count": 2
+      },
+      {
+        "type": "gather",
+        "target_id": "item_mat_da_thu",
+        "required_count": 3
+      }
+    ],
+    "rewards": {
+      "exp": 60,
+      "silver": 45,
+      "items": [
+        {
+          "item_id": "item_med_canh_luon_sam",
+          "quantity": 1
+        }
+      ],
+      "set_flags": [
+        "flag_quest_side_03_done"
+      ]
+    },
+    "description": "Đánh đuổi lợn rừng hung hãn và thu gom da thú giúp Thương Nhân Trần Mậu bù đắp tổn thất sau vụ tập kích nơi bìa rừng."
+  },
+  {
+    "quest_id": "quest_side_04_quang_sat_den",
+    "title": "Quặng Sắt Thử Lửa",
+    "type": "side",
+    "giver_npc_id": "npc_tho_ren_vuong_thiet",
+    "required_lv": 3,
+    "required_flags": [
+      "flag_met_tho_ren"
+    ],
+    "objectives": [
+      {
+        "type": "gather",
+        "target_id": "item_mat_sat_tho",
+        "required_count": 3
+      },
+      {
+        "type": "gather",
+        "target_id": "item_mat_hac_thiet",
+        "required_count": 2
+      }
+    ],
+    "rewards": {
+      "exp": 70,
+      "silver": 55,
+      "items": [
+        {
+          "item_id": "item_mat_hac_thiet",
+          "quantity": 2
+        }
+      ],
+      "set_flags": [
+        "flag_quest_side_04_done"
+      ]
+    },
+    "description": "Khai thác quặng sắt thô và hắc thiết ngoài mỏ đá Hắc Thạch Trấn mang về cho Thợ Rèn Vương Thiết thử tay nghề."
+  },
+  {
+    "quest_id": "quest_side_05_duoc_thao_quy_hiem",
+    "title": "Dược Thảo Vùng Núi",
+    "type": "side",
+    "giver_npc_id": "npc_lang_trung_ton_y",
+    "required_lv": 3,
+    "required_flags": [
+      "flag_met_lang_trung"
+    ],
+    "objectives": [
+      {
+        "type": "gather",
+        "target_id": "item_mat_xich_huyet_hoa",
+        "required_count": 2
+      },
+      {
+        "type": "gather",
+        "target_id": "item_mat_nhan_sam_rung",
+        "required_count": 2
+      }
+    ],
+    "rewards": {
+      "exp": 75,
+      "silver": 55,
+      "items": [
+        {
+          "item_id": "item_med_canh_luon_sam",
+          "quantity": 2
+        }
+      ],
+      "set_flags": [
+        "flag_quest_side_05_done"
+      ]
+    },
+    "description": "Tìm Xích Huyết Hoa và Nhân Sâm Rừng mang về Y Quán giúp Tôn Lang Trung bào chế phương thuốc hoạt huyết rèn gân."
+  },
+  {
+    "quest_id": "quest_side_06_so_sach_buon_lau",
+    "title": "Mật Thư Kinh Thành",
+    "type": "side",
+    "giver_npc_id": "npc_son_tac_hang_phuc",
+    "required_lv": 4,
+    "required_flags": [
+      "flag_met_nhi_cau"
+    ],
+    "objectives": [
+      {
+        "type": "kill",
+        "target_id": "enemy_son_tac_dao_thu",
+        "required_count": 3
+      },
+      {
+        "type": "gather",
+        "target_id": "item_mat_dong_den",
+        "required_count": 2
+      }
+    ],
+    "rewards": {
+      "exp": 90,
+      "silver": 70,
+      "items": [
+        {
+          "item_id": "item_mat_xuong_ho",
+          "quantity": 1
+        }
+      ],
+      "set_flags": [
+        "flag_quest_side_06_done"
+      ]
+    },
+    "description": "Đánh dẹp đám sơn tặc đao thủ giữ sổ sách mật thư và thu hồi đồng đen theo chỉ điểm của Nhị Cẩu."
+  },
+  {
+    "quest_id": "quest_side_07_tan_quyen_vo_hoc",
+    "title": "Tàn Quyển Tàng Kinh",
+    "type": "side",
+    "giver_npc_id": "npc_truong_lao_tang_kinh",
+    "required_lv": 5,
+    "required_flags": [
+      "flag_met_mac_lao"
+    ],
+    "objectives": [
+      {
+        "type": "kill",
+        "target_id": "enemy_lac_nhat_ho_ve",
+        "required_count": 3
+      },
+      {
+        "type": "gather",
+        "target_id": "item_mat_vo_hoc_tan_quyen",
+        "required_count": 1
+      }
+    ],
+    "rewards": {
+      "exp": 110,
+      "silver": 85,
+      "items": [
+        {
+          "item_id": "item_med_dai_hoan_thao_duoc",
+          "quantity": 2
+        }
+      ],
+      "set_flags": [
+        "flag_quest_side_07_done"
+      ]
+    },
+    "description": "Thu hồi Võ Học Tàn Quyển bị thất lạc quanh sườn núi Lạc Nhật Võ Phủ mang trả lại Tàng Kinh Các cho Mặc Lão."
+  },
+  {
+    "quest_id": "quest_side_08_tin_don_truong_sinh",
+    "title": "Bóng Đêm Phố Tây",
+    "type": "side",
+    "giver_npc_id": "npc_chu_tra_lau_kinh_do",
+    "required_lv": 6,
+    "required_flags": [
+      "flag_met_ba_chu_lieu"
+    ],
+    "objectives": [
+      {
+        "type": "kill",
+        "target_id": "enemy_cam_ve_hoang_do",
+        "required_count": 4
+      },
+      {
+        "type": "talk",
+        "target_id": "npc_chu_tra_lau_kinh_do",
+        "required_count": 1
+      }
+    ],
+    "rewards": {
+      "exp": 130,
+      "silver": 110,
+      "items": [
+        {
+          "item_id": "item_mat_huyen_cuong",
+          "quantity": 1
+        }
+      ],
+      "set_flags": [
+        "flag_quest_side_08_done"
+      ]
+    },
+    "description": "Đánh đuổi toán cấm vệ mặc đồ đêm hay rình rập quanh phố tây Hoàng Đô rồi quay lại trà lâu báo tin cho Liễu Nương."
+  }
+]

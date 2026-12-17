@@ -8,7 +8,7 @@
     "stats_bonus": null,
     "consumable_effect": null,
     "sell_price": 4,
-    "description": "Thảo dược dại mọc ven thôn, có tác dụng cầm máu và nấu nước tắm rèn da."
+    "description": "Loài cỏ dại mọc ven bìa thôn, giã nát đắp vết thương giúp cầm máu hoặc sắc nước tắm rèn da thịt."
   },
   {
     "item_id": "item_mat_re_hoang_tinh",
@@ -19,7 +19,7 @@
     "stats_bonus": null,
     "consumable_effect": null,
     "sell_price": 7,
-    "description": "Phần rễ củ mọc nơi đất ẩm ven suối, giúp bồi bổ khí huyết cho người luyện võ."
+    "description": "Rễ củ sinh trưởng nơi đất ẩm ven suối, tính ôn hòa, dùng sắc thuốc bồi bổ khí huyết cho người mới tập võ."
   },
   {
     "item_id": "item_mat_xich_huyet_hoa",
@@ -30,7 +30,7 @@
     "stats_bonus": null,
     "consumable_effect": null,
     "sell_price": 12,
-    "description": "Loài hoa rừng màu đỏ thẫm mang tính ấm, hỗ trợ lưu thông khí huyết và gân mạch."
+    "description": "Đóa hoa rừng sắc đỏ thẫm như son, tính ấm, giúp hành huyết thông cân rất tốt cho người luyện quyền cước."
   },
   {
     "item_id": "item_mat_nhan_sam_rung",
@@ -41,7 +41,7 @@
     "stats_bonus": null,
     "consumable_effect": null,
     "sell_price": 18,
-    "description": "Sâm lâu năm mọc sâu trong rừng rậm, nguyên liệu quý để sắc thuốc phục hồi sức lực."
+    "description": "Nhân sâm mọc ẩn dưới tán rừng già lâu năm, rễ bám đầy đất mùn, là vị thuốc quý giúp phục hồi nguyên khí."
   },
   {
     "item_id": "item_mat_ho_cot_thao",
@@ -52,7 +52,7 @@
     "stats_bonus": null,
     "consumable_effect": null,
     "sell_price": 24,
-    "description": "Thảo mộc thân cứng mọc trên vách đá, thường dùng ngâm rượu thuốc rèn xương cốt."
+    "description": "Loài cỏ thân cứng như gân mọc bám trên vách đá dựng, thường ngâm cùng rượu mạnh để rèn xương cốt."
   },
   {
     "item_id": "item_mat_ha_thu_o",
@@ -63,7 +63,7 @@
     "stats_bonus": null,
     "consumable_effect": null,
     "sell_price": 32,
-    "description": "Củ dược liệu lâu năm giúp điều hòa tạng phủ và giữ vững tinh lực võ giả."
+    "description": "Củ hà thủ ô trăm năm vỏ sẫm ruột đặc, giúp điều hòa ngũ tạng và giữ vững tinh lực khi hành công."
   },
   {
     "item_id": "item_mat_that_diep_lau",
@@ -74,7 +74,7 @@
     "stats_bonus": null,
     "consumable_effect": null,
     "sell_price": 45,
-    "description": "Cây thuốc quý bảy lá mọc nơi cấm địa, có công hiệu ổn định khí huyết khi xung kích đỉnh phong."
+    "description": "Kỳ thảo bảy lá mọc nơi thâm sơn u tịch, có công hiệu trấn định khí huyết lúc võ giả xung kích đỉnh phong."
   },
   {
     "item_id": "item_mat_sat_tho",
@@ -129,7 +129,7 @@
     "stats_bonus": null,
     "consumable_effect": null,
     "sell_price": 50,
-    "description": "Loại thép tự nhiên cứng nhất chốn giang hồ, chỉ lò rèn bậc thầy mới tôi luyện được."
+    "description": "Thứ thép đen tự nhiên rắn chắc bậc nhất chốn giang hồ, phải qua tay thợ rèn lão luyện mới đủ lửa tôi thành thần binh."
   },
   {
     "item_id": "item_mat_ca_suoi",
@@ -250,7 +250,7 @@
     "stats_bonus": null,
     "consumable_effect": null,
     "sell_price": 30,
-    "description": "Mảnh giấy cũ ghi chép tâm đắc vận lực và bộ pháp của cao thủ võ lâm."
+    "description": "Trang giấy ố vàng ghi lại tâm đắc vận kình và bộ pháp thất truyền của bậc cao thủ giang hồ."
   },
   {
     "item_id": "item_quest_lenh_bai_son_tac",
@@ -283,7 +283,7 @@
     "stats_bonus": null,
     "consumable_effect": null,
     "sell_price": 0,
-    "description": "Viên cổ ngọc lưu giữ tại hoàng thất mật thất, giúp võ giả Đại Tông Sư tán công chuyển tu và tái tạo linh căn."
+    "description": "Hộp cổ ngọc niêm phong nơi Hoàng Thất Mật Thất, lưu giữ tia khí lành cuối cùng giúp võ giả Đại Tông Sư tán công chuyển tu, tái tạo Hậu Thiên Linh Căn."
   },
   {
     "item_id": "item_med_bot_cam_mau",
@@ -328,7 +328,7 @@
       "grant_stat_points": 0
     },
     "sell_price": 25,
-    "description": "Cao thảo dược tinh chế tại Y Quán, giúp tan máu bầm và hồi 35 Khí Huyết."
+    "description": "Cao thảo dược nấu kỹ tại Y Quán, thoa vào chỗ bầm tím giúp tan ứ thông mạch và hồi 35 Khí Huyết."
   },
   {
     "item_id": "item_med_canh_luon_sam",
@@ -463,7 +463,7 @@
       "grant_stat_points": 2
     },
     "sell_price": 140,
-    "description": "Dược cao đặc chế từ tinh huyết mãnh thú và tâm pháp võ học, giúp bước vào cảnh giới Tông Sư."
+    "description": "Cao thuốc đặc chế từ tinh huyết mãnh thú phối cùng phương thuốc cổ, giúp Tông Sư ngưng tụ nội kình."
   },
   {
     "item_id": "item_med_dai_tong_su_trung_mach_thang",
@@ -478,7 +478,7 @@
       "grant_stat_points": 2
     },
     "sell_price": 190,
-    "description": "Thang thuốc cực phẩm phàm tục kích phát tiềm năng nhục thân, dùng đột phá Đại Tông Sư."
+    "description": "Thang thuốc thượng phẩm chốn võ lâm giúp đả thông bách mạch, đưa nhục thân chạm tới đỉnh phong Đại Tông Sư."
   },
   {
     "item_id": "item_wpn_dao_san_cu",
@@ -838,7 +838,7 @@
     },
     "consumable_effect": null,
     "sell_price": 68,
-    "description": "Cuốn sách mỏng bỏ túi ghi chú kỹ thuật di chuyển và né đòn trong giao đấu."
+    "description": "Tập sách mỏng ố màu ghi chép yếu quyết thân pháp và cách lách mình tránh đòn khi giáp chiến."
   },
   {
     "item_id": "item_wpn_hac_dong_pha_son_dao",
@@ -878,7 +878,7 @@
     },
     "consumable_effect": null,
     "sell_price": 115,
-    "description": "Kiếm dài mảnh khảm xương hổ ở chuôi, thân kiếm đàn hồi tốt và xuất chiêu cực nhanh."
+    "description": "Thanh trường kiếm mảnh khảm nanh hổ nơi chuôi, thân kiếm dẻo dai phát kình sắc bén, xuất chiêu nhanh như chớp."
   },
   {
     "item_id": "item_arm_hac_dong_ho_tam_giap",
@@ -1078,7 +1078,7 @@
     },
     "consumable_effect": null,
     "sell_price": 230,
-    "description": "Danh kiếm lưu truyền ở Hoàng Đô Thiên Khai, kiếm khí sắc bén và chiêu thức biến hóa khôn lường."
+    "description": "Danh kiếm lưu truyền nơi Hoàng Đô Thiên Khải, mũi kiếm nhẹ tựa mây trôi nhưng sát chiêu biến hóa khôn lường."
   },
   {
     "item_id": "item_arm_huyen_cuong_tong_su_khai",
@@ -1138,7 +1138,7 @@
     },
     "consumable_effect": null,
     "sell_price": 210,
-    "description": "Tín vật ngọc bội khắc võ ấn cổ, giúp ngưng tụ tinh thần và tăng tốc phản xạ."
+    "description": "Miếng ngọc bội cổ chạm khắc võ ấn, mang bên mình giúp tâm thần tĩnh tại và ứng biến nhanh nhạy trước công kích."
   },
   {
     "item_id": "item_wpn_hoang_lang_huyen_dao",
@@ -1178,7 +1178,7 @@
     },
     "consumable_effect": null,
     "sell_price": 320,
-    "description": "Danh kiếm tối thượng của võ lâm phàm nhân, khi vung lên chỉ còn lại tàn ảnh."
+    "description": "Thanh danh kiếm đỉnh phong của võ lâm phàm tục, lúc xuất vỏ chỉ thấy ánh thép lạnh loáng thoáng tàn ảnh."
   },
   {
     "item_id": "item_arm_kim_ti_huyen_giap",

@@ -183,6 +183,36 @@
 ]
 ```
 
+Mẫu phần tử trong `secret_events` (Bí cảnh / Kỳ ngộ, tốn `2 - 3 AP`):
+```json
+{
+  "event_id": "event_bi_canh_hang_da_03",
+  "title": "Huyệt Đá Cổ Sau Thác",
+  "ap_cost": 2,
+  "required_lv": 2,
+  "required_flags": ["flag_met_ngu_phu"],
+  "forbidden_flags": ["flag_cleared_event_hang_da_03"],
+  "repeatable": false,
+  "description": "Phía sau màn nước có khe đá hẹp, trên vách còn hằn vết đao pháp cổ xưa.",
+  "choices": [
+    {
+      "choice_id": "choice_tham_do_vach_da",
+      "label": "Quan sát vết đao trên vách (Cần Thân Pháp >= 4)",
+      "required_stat": { "stat": "dex", "min_value": 4 },
+      "hp_delta": 0,
+      "outcome_text": "Ngươi nhận ra quỹ đạo xuất đao, gân cốt chợt thông thoáng.",
+      "rewards": {
+        "exp": 35,
+        "silver": 15,
+        "items": [{ "item_id": "item_med_thang_duoc_luyen_bi", "quantity": 1 }],
+        "set_flags": ["flag_cleared_event_hang_da_03"]
+      }
+    }
+  ]
+}
+```
+*(Ghi chú: `ap_cost` thuộc `[2, 3]`; `required_stat` có thể `null`; `hp_delta` mặc định `0` và có thể âm khi gặp bẫy, clamp tối thiểu `1 HP`.)*
+
 ### 3.5. `enemies.json` (Quái vật & Boss)
 ```json
 [
