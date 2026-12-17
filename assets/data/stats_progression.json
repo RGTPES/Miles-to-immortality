@@ -1,0 +1,166 @@
+{
+  "step_rewards": {
+    "milestone_1000_exp": 30,
+    "milestone_2000_exp": 50,
+    "secluded_cultivation_exp_per_ap": 25
+  },
+  "levels": [
+    {
+      "lv": 1,
+      "realm_name": "Phàm Nhân",
+      "required_exp": 0,
+      "required_items": [],
+      "base_stats": {
+        "str": 2,
+        "dex": 2,
+        "con": 2,
+        "spi": 0
+      },
+      "free_stat_points": 0
+    },
+    {
+      "lv": 2,
+      "realm_name": "Phàm Thể - Luyện Bì",
+      "required_exp": 150,
+      "required_items": [
+        {
+          "item_id": "item_med_thang_duoc_luyen_bi",
+          "quantity": 1
+        }
+      ],
+      "base_stats": {
+        "str": 3,
+        "dex": 3,
+        "con": 4,
+        "spi": 0
+      },
+      "free_stat_points": 1
+    },
+    {
+      "lv": 3,
+      "realm_name": "Phàm Thể - Luyện Nhục",
+      "required_exp": 220,
+      "required_items": [
+        {
+          "item_id": "item_med_cao_tam_luyen_nhuc",
+          "quantity": 1
+        }
+      ],
+      "base_stats": {
+        "str": 5,
+        "dex": 4,
+        "con": 5,
+        "spi": 0
+      },
+      "free_stat_points": 1
+    },
+    {
+      "lv": 4,
+      "realm_name": "Phàm Thể - Luyện Cân",
+      "required_exp": 300,
+      "required_items": [
+        {
+          "item_id": "item_med_duoc_thang_luyen_can",
+          "quantity": 1
+        }
+      ],
+      "base_stats": {
+        "str": 6,
+        "dex": 7,
+        "con": 6,
+        "spi": 0
+      },
+      "free_stat_points": 2
+    },
+    {
+      "lv": 5,
+      "realm_name": "Phàm Thể - Luyện Cốt",
+      "required_exp": 380,
+      "required_items": [
+        {
+          "item_id": "item_med_ho_cot_duoc_tuu",
+          "quantity": 1
+        }
+      ],
+      "base_stats": {
+        "str": 9,
+        "dex": 8,
+        "con": 9,
+        "spi": 0
+      },
+      "free_stat_points": 2
+    },
+    {
+      "lv": 6,
+      "realm_name": "Phàm Thể - Luyện Tạng",
+      "required_exp": 460,
+      "required_items": [
+        {
+          "item_id": "item_med_ngu_tang_boi_nguyen_thang",
+          "quantity": 1
+        }
+      ],
+      "base_stats": {
+        "str": 11,
+        "dex": 10,
+        "con": 12,
+        "spi": 0
+      },
+      "free_stat_points": 2
+    },
+    {
+      "lv": 7,
+      "realm_name": "Tông Sư",
+      "required_exp": 550,
+      "required_items": [
+        {
+          "item_id": "item_med_tinh_huyet_tong_su_cao",
+          "quantity": 1
+        }
+      ],
+      "base_stats": {
+        "str": 14,
+        "dex": 13,
+        "con": 15,
+        "spi": 0
+      },
+      "free_stat_points": 2
+    },
+    {
+      "lv": 8,
+      "realm_name": "Đại Tông Sư",
+      "required_exp": 640,
+      "required_items": [
+        {
+          "item_id": "item_med_dai_tong_su_trung_mach_thang",
+          "quantity": 1
+        }
+      ],
+      "base_stats": {
+        "str": 18,
+        "dex": 17,
+        "con": 19,
+        "spi": 0
+      },
+      "free_stat_points": 2
+    },
+    {
+      "lv": 9,
+      "realm_name": "Khai Linh Tầng 1",
+      "required_exp": 300,
+      "required_items": [
+        {
+          "item_id": "item_quest_co_ngoc_dan_linh",
+          "quantity": 1
+        }
+      ],
+      "base_stats": {
+        "str": 15,
+        "dex": 15,
+        "con": 16,
+        "spi": 5
+      },
+      "free_stat_points": 2
+    }
+  ]
+}

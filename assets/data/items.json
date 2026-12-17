@@ -1,0 +1,1243 @@
+[
+  {
+    "item_id": "item_mat_co_chi_huyet",
+    "name": "Cỏ Chỉ Huyết",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 4,
+    "description": "Thảo dược dại mọc ven thôn, có tác dụng cầm máu và nấu nước tắm rèn da."
+  },
+  {
+    "item_id": "item_mat_re_hoang_tinh",
+    "name": "Rễ Hoàng Tinh",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 7,
+    "description": "Phần rễ củ mọc nơi đất ẩm ven suối, giúp bồi bổ khí huyết cho người luyện võ."
+  },
+  {
+    "item_id": "item_mat_xich_huyet_hoa",
+    "name": "Xích Huyết Hoa",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 12,
+    "description": "Loài hoa rừng màu đỏ thẫm mang tính ấm, hỗ trợ lưu thông khí huyết và gân mạch."
+  },
+  {
+    "item_id": "item_mat_nhan_sam_rung",
+    "name": "Nhân Sâm Rừng",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 18,
+    "description": "Sâm lâu năm mọc sâu trong rừng rậm, nguyên liệu quý để sắc thuốc phục hồi sức lực."
+  },
+  {
+    "item_id": "item_mat_ho_cot_thao",
+    "name": "Hổ Cốt Thảo",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 24,
+    "description": "Thảo mộc thân cứng mọc trên vách đá, thường dùng ngâm rượu thuốc rèn xương cốt."
+  },
+  {
+    "item_id": "item_mat_ha_thu_o",
+    "name": "Bách Niên Hà Thủ Ô",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 32,
+    "description": "Củ dược liệu lâu năm giúp điều hòa tạng phủ và giữ vững tinh lực võ giả."
+  },
+  {
+    "item_id": "item_mat_that_diep_lau",
+    "name": "Thất Diệp Trùng Lâu",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 45,
+    "description": "Cây thuốc quý bảy lá mọc nơi cấm địa, có công hiệu ổn định khí huyết khi xung kích đỉnh phong."
+  },
+  {
+    "item_id": "item_mat_sat_tho",
+    "name": "Quặng Sắt Thô",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 6,
+    "description": "Quặng sắt lẫn tạp chất khai thác ở vách đá, dùng để rèn binh khí và giáp sắt cơ bản."
+  },
+  {
+    "item_id": "item_mat_hac_thiet",
+    "name": "Quặng Hắc Thiết",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 14,
+    "description": "Quặng sắt đen nặng và cứng từ mỏ Hắc Thạch Trấn, rất được thợ rèn ưa chuộng."
+  },
+  {
+    "item_id": "item_mat_dong_den",
+    "name": "Quặng Đồng Đen",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 22,
+    "description": "Kim loại sẫm màu dẻo dai, chịu lực va đập tốt hơn sắt thường."
+  },
+  {
+    "item_id": "item_mat_tinh_thiet",
+    "name": "Quặng Tinh Thiết",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 34,
+    "description": "Quặng sắt tinh luyện tự nhiên ít tạp chất, dùng rèn vũ khí cho cao thủ Tiên Thiên."
+  },
+  {
+    "item_id": "item_mat_huyen_cuong",
+    "name": "Huyền Cương Thạch",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 50,
+    "description": "Loại thép tự nhiên cứng nhất chốn giang hồ, chỉ lò rèn bậc thầy mới tôi luyện được."
+  },
+  {
+    "item_id": "item_mat_ca_suoi",
+    "name": "Cá Suối Tươi",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 5,
+    "description": "Cá tươi câu tại khe suối Thanh Khê, dùng chế biến lương thực đi đường."
+  },
+  {
+    "item_id": "item_mat_luon_dam",
+    "name": "Lươn Đầm Lầy",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 14,
+    "description": "Loài lươn béo chắc bắt từ đầm nước vùng rừng rậm, nấu canh rất bổ sức."
+  },
+  {
+    "item_id": "item_mat_ngan_ngu",
+    "name": "Ngân Ngư Hồ Lạnh",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 28,
+    "description": "Cá vảy bạc sống dưới mạch nước lạnh, thịt săn chắc giúp điều dưỡng nội tạng."
+  },
+  {
+    "item_id": "item_mat_huyet_ly_ngu",
+    "name": "Huyết Lý Ngư",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 45,
+    "description": "Cá chép đỏ hiếm sống nơi vực sâu cổ lăng, rất bổ cho việc điều hòa huyết khí."
+  },
+  {
+    "item_id": "item_mat_mat_ran",
+    "name": "Mật Rắn Lục",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 8,
+    "description": "Túi mật rắn lấy từ rắn độc ven suối, dùng pha chế cao xoa bóp và giải độc."
+  },
+  {
+    "item_id": "item_mat_da_thu",
+    "name": "Da Thú Rừng",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 6,
+    "description": "Tấm da thú dai bền đã qua sơ chế, dùng may giáp da và bọc chuôi binh khí."
+  },
+  {
+    "item_id": "item_mat_nanh_lon_rung",
+    "name": "Nanh Lợn Rừng",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 12,
+    "description": "Nanh lớn sắc nhọn của lợn rừng, tán bột làm thuốc thang giúp gân cốt dẻo dai."
+  },
+  {
+    "item_id": "item_mat_da_bao",
+    "name": "Da Báo Rừng",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 18,
+    "description": "Tấm da báo nhẹ và mềm dẻo, thích hợp may khinh giáp cho võ giả thân pháp."
+  },
+  {
+    "item_id": "item_mat_xuong_ho",
+    "name": "Xương Mãnh Hổ",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 26,
+    "description": "Xương cẳng mãnh hổ nặng và đặc, chuyên dùng ngâm dược tửu rèn xương."
+  },
+  {
+    "item_id": "item_mat_tinh_huyet_manh_thu",
+    "name": "Tinh Huyết Mãnh Thú",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 42,
+    "description": "Huyết tinh cô đặc thu từ dã thú hung dữ, hỗ trợ tôi luyện thể phách bậc Tông Sư."
+  },
+  {
+    "item_id": "item_mat_vo_hoc_tan_quyen",
+    "name": "Võ Học Tàn Quyển",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 30,
+    "description": "Mảnh giấy cũ ghi chép tâm đắc vận lực và bộ pháp của cao thủ võ lâm."
+  },
+  {
+    "item_id": "item_quest_lenh_bai_son_tac",
+    "name": "Lệnh Bài Hắc Phong Trại",
+    "category": "quest_item",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 0,
+    "description": "Tín vật bằng đồng đen của Trại Chủ Hắc Phong Trại, chứng minh đã dẹp yên nạn sơn tặc."
+  },
+  {
+    "item_id": "item_quest_chia_khoa_mat_that",
+    "name": "Ấn Chìa Mật Thất",
+    "category": "quest_item",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 0,
+    "description": "Chìa khóa đồng cổ chạm hoa văn hoàng thất, dùng mở cánh cửa đá dẫn vào mật thất cấm địa."
+  },
+  {
+    "item_id": "item_quest_co_ngoc_dan_linh",
+    "name": "Cổ Ngọc Dẫn Linh",
+    "category": "quest_item",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 0,
+    "description": "Viên cổ ngọc lưu giữ tại hoàng thất mật thất, giúp võ giả Đại Tông Sư tán công chuyển tu và tái tạo linh căn."
+  },
+  {
+    "item_id": "item_med_bot_cam_mau",
+    "name": "Bột Cầm Máu",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 15,
+      "grant_exp": 0,
+      "grant_stat_points": 0
+    },
+    "sell_price": 10,
+    "description": "Thuốc bột bào chế từ cỏ chỉ huyết, đắp lên vết thương giúp hồi 15 Khí Huyết."
+  },
+  {
+    "item_id": "item_med_ca_suoi_nuong",
+    "name": "Cá Suối Nướng",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 25,
+      "grant_exp": 0,
+      "grant_stat_points": 0
+    },
+    "sell_price": 12,
+    "description": "Lương thực giản dị của người đi đường, ăn vào hồi phục 25 Khí Huyết."
+  },
+  {
+    "item_id": "item_med_hoat_huyet_cao",
+    "name": "Hoạt Huyết Cao",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 35,
+      "grant_exp": 0,
+      "grant_stat_points": 0
+    },
+    "sell_price": 25,
+    "description": "Cao thảo dược tinh chế tại Y Quán, giúp tan máu bầm và hồi 35 Khí Huyết."
+  },
+  {
+    "item_id": "item_med_canh_luon_sam",
+    "name": "Canh Lươn Nhân Sâm",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 55,
+      "grant_exp": 0,
+      "grant_stat_points": 0
+    },
+    "sell_price": 34,
+    "description": "Món canh nóng hổi hầm lươn với sâm rừng, bồi bổ thể lực và hồi 55 Khí Huyết."
+  },
+  {
+    "item_id": "item_med_dai_hoan_thao_duoc",
+    "name": "Đại Hoàn Thảo Dược",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 70,
+      "grant_exp": 0,
+      "grant_stat_points": 0
+    },
+    "sell_price": 60,
+    "description": "Phương thuốc gia truyền của danh y giang hồ, nhanh chóng hồi phục 70 Khí Huyết."
+  },
+  {
+    "item_id": "item_med_canh_ngan_ngu",
+    "name": "Canh Ngân Ngư Bồi Nguyên",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 110,
+      "grant_exp": 0,
+      "grant_stat_points": 0
+    },
+    "sell_price": 70,
+    "description": "Canh cá hầm cùng Hà Thủ Ô, đại bổ nguyên khí cho võ giả và hồi 110 Khí Huyết."
+  },
+  {
+    "item_id": "item_med_thang_duoc_luyen_bi",
+    "name": "Thang Dược Luyện Bì",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 10,
+      "grant_exp": 20,
+      "grant_stat_points": 1
+    },
+    "sell_price": 15,
+    "description": "Nước thuốc sắc từ cỏ chỉ huyết và rễ hoàng tinh, dùng ngâm tắm giúp da thịt săn chắc."
+  },
+  {
+    "item_id": "item_med_cao_tam_luyen_nhuc",
+    "name": "Cao Tắm Luyện Nhục",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 20,
+      "grant_exp": 30,
+      "grant_stat_points": 1
+    },
+    "sell_price": 28,
+    "description": "Cao dược thoa ngoài giúp cơ bắp rắn rỏi, dùng làm vật phẩm đột phá tầng Luyện Nhục."
+  },
+  {
+    "item_id": "item_med_duoc_thang_luyen_can",
+    "name": "Dược Thang Luyện Cân",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 25,
+      "grant_exp": 40,
+      "grant_stat_points": 1
+    },
+    "sell_price": 45,
+    "description": "Nước thuốc đậm đặc giúp gân mạch co giãn linh hoạt, hỗ trợ đột phá Luyện Cân."
+  },
+  {
+    "item_id": "item_med_ho_cot_duoc_tuu",
+    "name": "Hổ Cốt Dược Tửu",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 30,
+      "grant_exp": 50,
+      "grant_stat_points": 1
+    },
+    "sell_price": 70,
+    "description": "Rượu thuốc ngâm xương hổ và sâm rừng, dùng tôi luyện xương cốt để đột phá Luyện Cốt."
+  },
+  {
+    "item_id": "item_med_ngu_tang_boi_nguyen_thang",
+    "name": "Ngũ Tạng Bồi Nguyên Thang",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 40,
+      "grant_exp": 60,
+      "grant_stat_points": 1
+    },
+    "sell_price": 100,
+    "description": "Thang thuốc điều hòa ngũ tạng từ Hà Thủ Ô và Ngân Ngư, dùng đột phá Luyện Tạng."
+  },
+  {
+    "item_id": "item_med_tinh_huyet_tong_su_cao",
+    "name": "Tinh Huyết Tông Sư Cao",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 50,
+      "grant_exp": 80,
+      "grant_stat_points": 2
+    },
+    "sell_price": 140,
+    "description": "Dược cao đặc chế từ tinh huyết mãnh thú và tâm pháp võ học, giúp bước vào cảnh giới Tông Sư."
+  },
+  {
+    "item_id": "item_med_dai_tong_su_trung_mach_thang",
+    "name": "Đại Tông Sư Trùng Mạch Thang",
+    "category": "consumable",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": {
+      "heal_hp": 65,
+      "grant_exp": 100,
+      "grant_stat_points": 2
+    },
+    "sell_price": 190,
+    "description": "Thang thuốc cực phẩm phàm tục kích phát tiềm năng nhục thân, dùng đột phá Đại Tông Sư."
+  },
+  {
+    "item_id": "item_wpn_dao_san_cu",
+    "name": "Dao Săn Cũ",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 1,
+      "req_str": 2,
+      "req_dex": 2
+    },
+    "stats_bonus": {
+      "atk": 1,
+      "def": 0,
+      "max_hp": 0,
+      "spd": 0
+    },
+    "consumable_effect": null,
+    "sell_price": 8,
+    "description": "Con dao đi rừng lưỡi ngắn hơi sứt mẻ, đủ giúp người mới tự vệ trước rắn độc và thú nhỏ."
+  },
+  {
+    "item_id": "item_arm_ao_vai_tho",
+    "name": "Áo Vải Thô",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 1,
+      "req_str": 2,
+      "req_dex": 2
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 1,
+      "max_hp": 5,
+      "spd": 0
+    },
+    "consumable_effect": null,
+    "sell_price": 8,
+    "description": "Áo vải dày dặn của thợ săn thôn quê, giúp giảm trầy xước khi va chạm."
+  },
+  {
+    "item_id": "item_acc_bua_go_binh_an",
+    "name": "Bùa Gỗ Bình An",
+    "category": "equipment",
+    "equip_slot": "accessory",
+    "requirements": {
+      "lv": 1,
+      "req_str": 2,
+      "req_dex": 2
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 0,
+      "max_hp": 5,
+      "spd": 1
+    },
+    "consumable_effect": null,
+    "sell_price": 10,
+    "description": "Miếng gỗ hương khắc chữ bình an, giúp tinh thần tỉnh táo khi đi đường xa."
+  },
+  {
+    "item_id": "item_wpn_thiet_con",
+    "name": "Thiết Côn",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 2,
+      "req_str": 4,
+      "req_dex": 2
+    },
+    "stats_bonus": {
+      "atk": 2,
+      "def": 1,
+      "max_hp": 0,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 22,
+    "description": "Gậy sắt rèn chắc tay, công thủ vẹn toàn nhưng đòi hỏi sức cánh tay khá vững."
+  },
+  {
+    "item_id": "item_wpn_doan_dao_thanh_khe",
+    "name": "Đoản Đao Thanh Khê",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 2,
+      "req_str": 2,
+      "req_dex": 4
+    },
+    "stats_bonus": {
+      "atk": 2,
+      "def": 0,
+      "max_hp": 0,
+      "spd": 1
+    },
+    "consumable_effect": null,
+    "sell_price": 22,
+    "description": "Đoản đao gọn nhẹ dễ xoay trở, giúp ra chiêu nhanh trong rừng rậm."
+  },
+  {
+    "item_id": "item_arm_bi_giap_soi",
+    "name": "Bì Giáp Sói",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 2,
+      "req_str": 4,
+      "req_dex": 2
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 2,
+      "max_hp": 10,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 24,
+    "description": "Áo giáp da thú khâu hai lớp lót mảnh sắt trước ngực, tăng khả năng chịu đòn."
+  },
+  {
+    "item_id": "item_arm_da_hanh_y",
+    "name": "Dạ Hành Y",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 2,
+      "req_str": 2,
+      "req_dex": 4
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 1,
+      "max_hp": 8,
+      "spd": 1
+    },
+    "consumable_effect": null,
+    "sell_price": 24,
+    "description": "Trang phục da bó sát màu sẫm, thuận tiện luồn lách và giữ tốc độ di chuyển."
+  },
+  {
+    "item_id": "item_acc_ho_uyen_da_thu",
+    "name": "Hộ Uyển Da Thú",
+    "category": "equipment",
+    "equip_slot": "accessory",
+    "requirements": {
+      "lv": 2,
+      "req_str": 3,
+      "req_dex": 3
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 1,
+      "max_hp": 5,
+      "spd": 1
+    },
+    "consumable_effect": null,
+    "sell_price": 20,
+    "description": "Bọc cổ tay bằng da thú thuộc kỹ, giúp giữ chắc binh khí khi giao đấu."
+  },
+  {
+    "item_id": "item_wpn_hac_thiet_kiem",
+    "name": "Hắc Thiết Trọng Kiếm",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 3,
+      "req_str": 6,
+      "req_dex": 3
+    },
+    "stats_bonus": {
+      "atk": 4,
+      "def": 1,
+      "max_hp": 0,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 45,
+    "description": "Đúc từ quặng sắt đen ở Hắc Thạch Trấn, thân kiếm nặng nề, cần sức tay vững mới vung nổi."
+  },
+  {
+    "item_id": "item_wpn_thanh_phong_kiem",
+    "name": "Thanh Phong Kiếm",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 3,
+      "req_str": 4,
+      "req_dex": 6
+    },
+    "stats_bonus": {
+      "atk": 3,
+      "def": 0,
+      "max_hp": 0,
+      "spd": 2
+    },
+    "consumable_effect": null,
+    "sell_price": 45,
+    "description": "Thanh kiếm mỏng cân bằng tốt, mũi kiếm sắc bén chuyên tấn công vào sơ hở."
+  },
+  {
+    "item_id": "item_arm_hac_thiet_khai",
+    "name": "Hắc Thiết Khải",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 3,
+      "req_str": 6,
+      "req_dex": 3
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 3,
+      "max_hp": 15,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 48,
+    "description": "Áo giáp ghép phiến sắt đen trước ngực và vai, chống chịu tốt các đòn chém mạnh."
+  },
+  {
+    "item_id": "item_arm_bao_bi_trang",
+    "name": "Báo Bì Kình Trang",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 3,
+      "req_str": 4,
+      "req_dex": 5
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 2,
+      "max_hp": 12,
+      "spd": 1
+    },
+    "consumable_effect": null,
+    "sell_price": 48,
+    "description": "Kình trang may từ da báo dẻo dai, bảo vệ thân thể mà vẫn đảm bảo sự nhanh nhẹn."
+  },
+  {
+    "item_id": "item_acc_vong_nanh_thu",
+    "name": "Vòng Nanh Thú",
+    "category": "equipment",
+    "equip_slot": "accessory",
+    "requirements": {
+      "lv": 3,
+      "req_str": 5,
+      "req_dex": 4
+    },
+    "stats_bonus": {
+      "atk": 1,
+      "def": 0,
+      "max_hp": 5,
+      "spd": 1
+    },
+    "consumable_effect": null,
+    "sell_price": 40,
+    "description": "Vòng tay xâu nanh lợn rừng, tạo khí thế hung hãn khi giáp chiến."
+  },
+  {
+    "item_id": "item_wpn_hac_thach_trong_dao",
+    "name": "Hắc Thạch Trọng Đao",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 4,
+      "req_str": 9,
+      "req_dex": 5
+    },
+    "stats_bonus": {
+      "atk": 6,
+      "def": 1,
+      "max_hp": 0,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 75,
+    "description": "Đại đao bản rộng rèn tại Hắc Thạch Trấn, mỗi nhát chém mang lực áp đảo."
+  },
+  {
+    "item_id": "item_wpn_hac_thiet_song_chuy",
+    "name": "Hắc Thiết Song Chủy",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 4,
+      "req_str": 5,
+      "req_dex": 10
+    },
+    "stats_bonus": {
+      "atk": 6,
+      "def": 0,
+      "max_hp": 0,
+      "spd": 3
+    },
+    "consumable_effect": null,
+    "sell_price": 75,
+    "description": "Cặp dao găm sắt đen gọn nhẹ, phù hợp lối đánh áp sát liên hoàn."
+  },
+  {
+    "item_id": "item_arm_lan_bi_giap",
+    "name": "Lân Bì Hộ Giáp",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 4,
+      "req_str": 8,
+      "req_dex": 5
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 4,
+      "max_hp": 20,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 78,
+    "description": "Giáp vảy sắt xếp chồng trên nền da dày, che chắn kín kẽ các yếu huyệt."
+  },
+  {
+    "item_id": "item_arm_khinh_y_hac_thach",
+    "name": "Khinh Y Hắc Thạch",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 4,
+      "req_str": 5,
+      "req_dex": 9
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 3,
+      "max_hp": 15,
+      "spd": 2
+    },
+    "consumable_effect": null,
+    "sell_price": 78,
+    "description": "Áo võ nhẹ may từ da báo viền lá thép mỏng, trợ lực cho bộ pháp linh hoạt."
+  },
+  {
+    "item_id": "item_acc_bo_phap_tan_quyen",
+    "name": "Bộ Pháp Tàn Quyển",
+    "category": "equipment",
+    "equip_slot": "accessory",
+    "requirements": {
+      "lv": 4,
+      "req_str": 5,
+      "req_dex": 8
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 0,
+      "max_hp": 5,
+      "spd": 3
+    },
+    "consumable_effect": null,
+    "sell_price": 68,
+    "description": "Cuốn sách mỏng bỏ túi ghi chú kỹ thuật di chuyển và né đòn trong giao đấu."
+  },
+  {
+    "item_id": "item_wpn_hac_dong_pha_son_dao",
+    "name": "Hắc Đồng Phá Sơn Đao",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 5,
+      "req_str": 13,
+      "req_dex": 7
+    },
+    "stats_bonus": {
+      "atk": 8,
+      "def": 1,
+      "max_hp": 5,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 115,
+    "description": "Đao nặng rèn từ đồng đen trộn sắt, đủ sức phá giải thế thủ của cao thủ Hậu Thiên."
+  },
+  {
+    "item_id": "item_wpn_ho_nha_khinh_kiem",
+    "name": "Hổ Nha Khinh Kiếm",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 5,
+      "req_str": 8,
+      "req_dex": 12
+    },
+    "stats_bonus": {
+      "atk": 7,
+      "def": 0,
+      "max_hp": 0,
+      "spd": 3
+    },
+    "consumable_effect": null,
+    "sell_price": 115,
+    "description": "Kiếm dài mảnh khảm xương hổ ở chuôi, thân kiếm đàn hồi tốt và xuất chiêu cực nhanh."
+  },
+  {
+    "item_id": "item_arm_hac_dong_ho_tam_giap",
+    "name": "Hắc Đồng Hộ Tâm Giáp",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 5,
+      "req_str": 12,
+      "req_dex": 7
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 6,
+      "max_hp": 25,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 120,
+    "description": "Giáp đồng đen dày bản có gương hộ tâm trước ngực, phòng ngự kiên cố."
+  },
+  {
+    "item_id": "item_arm_ho_bi_chien_y",
+    "name": "Hổ Bì Chiến Y",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 5,
+      "req_str": 8,
+      "req_dex": 11
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 4,
+      "max_hp": 20,
+      "spd": 2
+    },
+    "consumable_effect": null,
+    "sell_price": 120,
+    "description": "Chiến y may từ da và gân thú rừng, vừa dẻo dai vừa không cản trở thân pháp."
+  },
+  {
+    "item_id": "item_acc_ho_cot_ho_phu",
+    "name": "Hổ Cốt Hộ Phù",
+    "category": "equipment",
+    "equip_slot": "accessory",
+    "requirements": {
+      "lv": 5,
+      "req_str": 10,
+      "req_dex": 8
+    },
+    "stats_bonus": {
+      "atk": 1,
+      "def": 1,
+      "max_hp": 10,
+      "spd": 1
+    },
+    "consumable_effect": null,
+    "sell_price": 105,
+    "description": "Mặt đeo mài từ xương mãnh hổ, tăng thêm khí lực và sự vững chãi khi xuất chiêu."
+  },
+  {
+    "item_id": "item_wpn_tinh_thiet_trong_kich",
+    "name": "Tinh Thiết Trọng Kích",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 6,
+      "req_str": 16,
+      "req_dex": 9
+    },
+    "stats_bonus": {
+      "atk": 10,
+      "def": 2,
+      "max_hp": 5,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 165,
+    "description": "Trọng kích rèn từ quặng Tinh Thiết, uy lực công phá mạnh mẽ bậc Tiên Thiên."
+  },
+  {
+    "item_id": "item_wpn_lac_nhat_te_kiem",
+    "name": "Lạc Nhật Tế Kiếm",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 6,
+      "req_str": 10,
+      "req_dex": 15
+    },
+    "stats_bonus": {
+      "atk": 9,
+      "def": 0,
+      "max_hp": 0,
+      "spd": 4
+    },
+    "consumable_effect": null,
+    "sell_price": 165,
+    "description": "Kiếm chế thức của Lạc Nhật Võ Phủ, mũi kiếm sắc lạnh và tốc độ đâm cực nhanh."
+  },
+  {
+    "item_id": "item_arm_tinh_thiet_minh_quang",
+    "name": "Tinh Thiết Minh Quang Giáp",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 6,
+      "req_str": 15,
+      "req_dex": 9
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 7,
+      "max_hp": 30,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 170,
+    "description": "Minh quang khải rèn từ Tinh Thiết đánh bóng, đỡ được kình lực nặng của cao thủ Tiên Thiên."
+  },
+  {
+    "item_id": "item_arm_lac_nhat_vo_bao",
+    "name": "Lạc Nhật Võ Bào",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 6,
+      "req_str": 10,
+      "req_dex": 14
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 5,
+      "max_hp": 25,
+      "spd": 2
+    },
+    "consumable_effect": null,
+    "sell_price": 170,
+    "description": "Võ bào dệt sợi bền pha lưới thép mảnh bên trong, nhẹ nhàng nhưng chống cắt rất tốt."
+  },
+  {
+    "item_id": "item_acc_ngung_khi_tam_quyen",
+    "name": "Ngưng Khí Tâm Quyển",
+    "category": "equipment",
+    "equip_slot": "accessory",
+    "requirements": {
+      "lv": 6,
+      "req_str": 11,
+      "req_dex": 11
+    },
+    "stats_bonus": {
+      "atk": 1,
+      "def": 1,
+      "max_hp": 15,
+      "spd": 3
+    },
+    "consumable_effect": null,
+    "sell_price": 150,
+    "description": "Bí tịch thổ nạp giữ hơi thở điều hòa trong chiến đấu kéo dài."
+  },
+  {
+    "item_id": "item_wpn_huyen_cuong_ba_dao",
+    "name": "Huyền Cương Bá Đao",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 7,
+      "req_str": 20,
+      "req_dex": 12
+    },
+    "stats_bonus": {
+      "atk": 13,
+      "def": 2,
+      "max_hp": 10,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 230,
+    "description": "Bảo đao rèn từ Huyền Cương Thạch, lưỡi đao nặng trĩu và sắc bén tuyệt luân."
+  },
+  {
+    "item_id": "item_wpn_thien_khai_luu_van_kiem",
+    "name": "Thiên Khai Lưu Vân Kiếm",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 7,
+      "req_str": 13,
+      "req_dex": 19
+    },
+    "stats_bonus": {
+      "atk": 12,
+      "def": 0,
+      "max_hp": 5,
+      "spd": 4
+    },
+    "consumable_effect": null,
+    "sell_price": 230,
+    "description": "Danh kiếm lưu truyền ở Hoàng Đô Thiên Khai, kiếm khí sắc bén và chiêu thức biến hóa khôn lường."
+  },
+  {
+    "item_id": "item_arm_huyen_cuong_tong_su_khai",
+    "name": "Huyền Cương Tông Sư Khải",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 7,
+      "req_str": 19,
+      "req_dex": 12
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 9,
+      "max_hp": 35,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 240,
+    "description": "Chiến khải Huyền Cương dành cho bậc Tông Sư, hộ thể vững chắc trước mưa đao bóng kiếm."
+  },
+  {
+    "item_id": "item_arm_thien_khai_vo_bao",
+    "name": "Thiên Khai Võ Bào",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 7,
+      "req_str": 13,
+      "req_dex": 18
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 7,
+      "max_hp": 30,
+      "spd": 3
+    },
+    "consumable_effect": null,
+    "sell_price": 240,
+    "description": "Áo bào lót giáp sợi Huyền Cương siêu mảnh, giúp bậc Tông Sư giữ trọn tốc độ."
+  },
+  {
+    "item_id": "item_acc_tong_su_ngoc_boi",
+    "name": "Tông Sư Ngọc Bội",
+    "category": "equipment",
+    "equip_slot": "accessory",
+    "requirements": {
+      "lv": 7,
+      "req_str": 14,
+      "req_dex": 14
+    },
+    "stats_bonus": {
+      "atk": 2,
+      "def": 1,
+      "max_hp": 15,
+      "spd": 3
+    },
+    "consumable_effect": null,
+    "sell_price": 210,
+    "description": "Tín vật ngọc bội khắc võ ấn cổ, giúp ngưng tụ tinh thần và tăng tốc phản xạ."
+  },
+  {
+    "item_id": "item_wpn_hoang_lang_huyen_dao",
+    "name": "Hoàng Lăng Huyền Đao",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 8,
+      "req_str": 23,
+      "req_dex": 15
+    },
+    "stats_bonus": {
+      "atk": 15,
+      "def": 2,
+      "max_hp": 10,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 320,
+    "description": "Cực phẩm trọng đao phàm tục đúc từ Huyền Cương tinh luyện, uy lực đỉnh phong Đại Tông Sư."
+  },
+  {
+    "item_id": "item_wpn_tuyet_anh_huyen_kiem",
+    "name": "Tuyệt Ảnh Huyền Kiếm",
+    "category": "equipment",
+    "equip_slot": "weapon",
+    "requirements": {
+      "lv": 8,
+      "req_str": 15,
+      "req_dex": 23
+    },
+    "stats_bonus": {
+      "atk": 14,
+      "def": 1,
+      "max_hp": 5,
+      "spd": 5
+    },
+    "consumable_effect": null,
+    "sell_price": 320,
+    "description": "Danh kiếm tối thượng của võ lâm phàm nhân, khi vung lên chỉ còn lại tàn ảnh."
+  },
+  {
+    "item_id": "item_arm_kim_ti_huyen_giap",
+    "name": "Kim Ti Huyền Giáp",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 8,
+      "req_str": 22,
+      "req_dex": 15
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 10,
+      "max_hp": 40,
+      "spd": -1
+    },
+    "consumable_effect": null,
+    "sell_price": 340,
+    "description": "Bảo giáp phàm tục dệt từ sợi thép Huyền Cương và tấm hộ thân, phòng thủ vững như bàn thạch."
+  },
+  {
+    "item_id": "item_arm_dai_tong_su_chien_y",
+    "name": "Đại Tông Sư Chiến Y",
+    "category": "equipment",
+    "equip_slot": "armor",
+    "requirements": {
+      "lv": 8,
+      "req_str": 15,
+      "req_dex": 22
+    },
+    "stats_bonus": {
+      "atk": 0,
+      "def": 8,
+      "max_hp": 35,
+      "spd": 3
+    },
+    "consumable_effect": null,
+    "sell_price": 340,
+    "description": "Chiến y đỉnh phong kết hợp da thú quý và lưới thép dẻo, công thủ song toàn."
+  },
+  {
+    "item_id": "item_acc_dai_tong_su_an_boi",
+    "name": "Đại Tông Sư Ấn Bội",
+    "category": "equipment",
+    "equip_slot": "accessory",
+    "requirements": {
+      "lv": 8,
+      "req_str": 16,
+      "req_dex": 16
+    },
+    "stats_bonus": {
+      "atk": 2,
+      "def": 2,
+      "max_hp": 20,
+      "spd": 4
+    },
+    "consumable_effect": null,
+    "sell_price": 300,
+    "description": "Ngọc ấn khắc tâm đắc võ đạo đỉnh phong, giúp thân tâm hợp nhất khi đối đầu cường địch."
+  }
+]

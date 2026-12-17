@@ -1,0 +1,862 @@
+[
+  {
+    "recipe_id": "recipe_med_bot_cam_mau",
+    "name": "Bào chế Bột Cầm Máu",
+    "station": "y_quan",
+    "silver_cost": 6,
+    "ingredients": [
+      {
+        "item_id": "item_mat_co_chi_huyet",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_med_bot_cam_mau",
+    "result_quantity": 2
+  },
+  {
+    "recipe_id": "recipe_med_ca_suoi_nuong",
+    "name": "Chế biến Cá Suối Nướng",
+    "station": "y_quan",
+    "silver_cost": 8,
+    "ingredients": [
+      {
+        "item_id": "item_mat_ca_suoi",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_med_ca_suoi_nuong",
+    "result_quantity": 2
+  },
+  {
+    "recipe_id": "recipe_med_hoat_huyet_cao",
+    "name": "Bào chế Hoạt Huyết Cao",
+    "station": "y_quan",
+    "silver_cost": 18,
+    "ingredients": [
+      {
+        "item_id": "item_mat_re_hoang_tinh",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_mat_ran",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_med_hoat_huyet_cao",
+    "result_quantity": 2
+  },
+  {
+    "recipe_id": "recipe_med_canh_luon_sam",
+    "name": "Nấu Canh Lươn Nhân Sâm",
+    "station": "y_quan",
+    "silver_cost": 24,
+    "ingredients": [
+      {
+        "item_id": "item_mat_luon_dam",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_nhan_sam_rung",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_med_canh_luon_sam",
+    "result_quantity": 2
+  },
+  {
+    "recipe_id": "recipe_med_dai_hoan_thao_duoc",
+    "name": "Sắc Đại Hoàn Thảo Dược",
+    "station": "y_quan",
+    "silver_cost": 45,
+    "ingredients": [
+      {
+        "item_id": "item_mat_nhan_sam_rung",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_ha_thu_o",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_med_dai_hoan_thao_duoc",
+    "result_quantity": 2
+  },
+  {
+    "recipe_id": "recipe_med_canh_ngan_ngu",
+    "name": "Nấu Canh Ngân Ngư Bồi Nguyên",
+    "station": "y_quan",
+    "silver_cost": 55,
+    "ingredients": [
+      {
+        "item_id": "item_mat_ngan_ngu",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_ha_thu_o",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_med_canh_ngan_ngu",
+    "result_quantity": 2
+  },
+  {
+    "recipe_id": "recipe_med_thang_duoc_luyen_bi",
+    "name": "Sắc Thang Dược Luyện Bì",
+    "station": "y_quan",
+    "silver_cost": 12,
+    "ingredients": [
+      {
+        "item_id": "item_mat_co_chi_huyet",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_re_hoang_tinh",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_med_thang_duoc_luyen_bi",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_med_cao_tam_luyen_nhuc",
+    "name": "Nấu Cao Tắm Luyện Nhục",
+    "station": "y_quan",
+    "silver_cost": 22,
+    "ingredients": [
+      {
+        "item_id": "item_mat_re_hoang_tinh",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_mat_ran",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_da_thu",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_med_cao_tam_luyen_nhuc",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_med_duoc_thang_luyen_can",
+    "name": "Sắc Dược Thang Luyện Cân",
+    "station": "y_quan",
+    "silver_cost": 36,
+    "ingredients": [
+      {
+        "item_id": "item_mat_xich_huyet_hoa",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_nanh_lon_rung",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_med_duoc_thang_luyen_can",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_med_ho_cot_duoc_tuu",
+    "name": "Ngâm Hổ Cốt Dược Tửu",
+    "station": "y_quan",
+    "silver_cost": 55,
+    "ingredients": [
+      {
+        "item_id": "item_mat_ho_cot_thao",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_nhan_sam_rung",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_xuong_ho",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_med_ho_cot_duoc_tuu",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_med_ngu_tang_boi_nguyen_thang",
+    "name": "Sắc Ngũ Tạng Bồi Nguyên Thang",
+    "station": "y_quan",
+    "silver_cost": 80,
+    "ingredients": [
+      {
+        "item_id": "item_mat_ha_thu_o",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_ngan_ngu",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_xuong_ho",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_med_ngu_tang_boi_nguyen_thang",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_med_tinh_huyet_tong_su_cao",
+    "name": "Luyện Tinh Huyết Tông Sư Cao",
+    "station": "y_quan",
+    "silver_cost": 115,
+    "ingredients": [
+      {
+        "item_id": "item_mat_tinh_huyet_manh_thu",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_ha_thu_o",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_vo_hoc_tan_quyen",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_med_tinh_huyet_tong_su_cao",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_med_dai_tong_su_trung_mach_thang",
+    "name": "Sắc Đại Tông Sư Trùng Mạch Thang",
+    "station": "y_quan",
+    "silver_cost": 160,
+    "ingredients": [
+      {
+        "item_id": "item_mat_tinh_huyet_manh_thu",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_that_diep_lau",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_huyet_ly_ngu",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_med_dai_tong_su_trung_mach_thang",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_thiet_con",
+    "name": "Rèn Thiết Côn",
+    "station": "tiem_ren",
+    "silver_cost": 16,
+    "ingredients": [
+      {
+        "item_id": "item_mat_sat_tho",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_wpn_thiet_con",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_doan_dao_thanh_khe",
+    "name": "Rèn Đoản Đao Thanh Khê",
+    "station": "tiem_ren",
+    "silver_cost": 16,
+    "ingredients": [
+      {
+        "item_id": "item_mat_sat_tho",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_wpn_doan_dao_thanh_khe",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_bi_giap_soi",
+    "name": "Chế Bì Giáp Sói",
+    "station": "tiem_ren",
+    "silver_cost": 18,
+    "ingredients": [
+      {
+        "item_id": "item_mat_da_thu",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_sat_tho",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_arm_bi_giap_soi",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_da_hanh_y",
+    "name": "May Dạ Hành Y",
+    "station": "tiem_ren",
+    "silver_cost": 18,
+    "ingredients": [
+      {
+        "item_id": "item_mat_da_thu",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_arm_da_hanh_y",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_acc_ho_uyen_da_thu",
+    "name": "Chế Hộ Uyển Da Thú",
+    "station": "tiem_ren",
+    "silver_cost": 16,
+    "ingredients": [
+      {
+        "item_id": "item_mat_da_thu",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_acc_ho_uyen_da_thu",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_hac_thiet_kiem",
+    "name": "Rèn Hắc Thiết Trọng Kiếm",
+    "station": "tiem_ren",
+    "silver_cost": 30,
+    "ingredients": [
+      {
+        "item_id": "item_mat_sat_tho",
+        "quantity": 3
+      },
+      {
+        "item_id": "item_mat_da_thu",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_wpn_hac_thiet_kiem",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_thanh_phong_kiem",
+    "name": "Rèn Thanh Phong Kiếm",
+    "station": "tiem_ren",
+    "silver_cost": 32,
+    "ingredients": [
+      {
+        "item_id": "item_mat_sat_tho",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_hac_thiet",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_wpn_thanh_phong_kiem",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_hac_thiet_khai",
+    "name": "Rèn Hắc Thiết Khải",
+    "station": "tiem_ren",
+    "silver_cost": 35,
+    "ingredients": [
+      {
+        "item_id": "item_mat_hac_thiet",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_da_thu",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_arm_hac_thiet_khai",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_bao_bi_trang",
+    "name": "May Báo Bì Kình Trang",
+    "station": "tiem_ren",
+    "silver_cost": 35,
+    "ingredients": [
+      {
+        "item_id": "item_mat_da_bao",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_sat_tho",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_arm_bao_bi_trang",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_acc_vong_nanh_thu",
+    "name": "Chế Vòng Nanh Thú",
+    "station": "tiem_ren",
+    "silver_cost": 28,
+    "ingredients": [
+      {
+        "item_id": "item_mat_nanh_lon_rung",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_da_thu",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_acc_vong_nanh_thu",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_hac_thach_trong_dao",
+    "name": "Rèn Hắc Thạch Trọng Đao",
+    "station": "tiem_ren",
+    "silver_cost": 55,
+    "ingredients": [
+      {
+        "item_id": "item_mat_hac_thiet",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_nanh_lon_rung",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_wpn_hac_thach_trong_dao",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_hac_thiet_song_chuy",
+    "name": "Rèn Hắc Thiết Song Chủy",
+    "station": "tiem_ren",
+    "silver_cost": 55,
+    "ingredients": [
+      {
+        "item_id": "item_mat_hac_thiet",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_nanh_lon_rung",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_wpn_hac_thiet_song_chuy",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_lan_bi_giap",
+    "name": "Rèn Lân Bì Hộ Giáp",
+    "station": "tiem_ren",
+    "silver_cost": 58,
+    "ingredients": [
+      {
+        "item_id": "item_mat_hac_thiet",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_da_bao",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_arm_lan_bi_giap",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_khinh_y_hac_thach",
+    "name": "May Khinh Y Hắc Thạch",
+    "station": "tiem_ren",
+    "silver_cost": 58,
+    "ingredients": [
+      {
+        "item_id": "item_mat_da_bao",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_hac_thiet",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_arm_khinh_y_hac_thach",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_acc_bo_phap_tan_quyen",
+    "name": "Đóng Bộ Pháp Tàn Quyển",
+    "station": "tiem_ren",
+    "silver_cost": 50,
+    "ingredients": [
+      {
+        "item_id": "item_mat_vo_hoc_tan_quyen",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_da_bao",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_acc_bo_phap_tan_quyen",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_hac_dong_pha_son_dao",
+    "name": "Rèn Hắc Đồng Phá Sơn Đao",
+    "station": "tiem_ren",
+    "silver_cost": 85,
+    "ingredients": [
+      {
+        "item_id": "item_mat_dong_den",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_xuong_ho",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_wpn_hac_dong_pha_son_dao",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_ho_nha_khinh_kiem",
+    "name": "Rèn Hổ Nha Khinh Kiếm",
+    "station": "tiem_ren",
+    "silver_cost": 85,
+    "ingredients": [
+      {
+        "item_id": "item_mat_dong_den",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_xuong_ho",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_wpn_ho_nha_khinh_kiem",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_hac_dong_ho_tam_giap",
+    "name": "Rèn Hắc Đồng Hộ Tâm Giáp",
+    "station": "tiem_ren",
+    "silver_cost": 90,
+    "ingredients": [
+      {
+        "item_id": "item_mat_dong_den",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_da_bao",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_arm_hac_dong_ho_tam_giap",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_ho_bi_chien_y",
+    "name": "May Hổ Bì Chiến Y",
+    "station": "tiem_ren",
+    "silver_cost": 90,
+    "ingredients": [
+      {
+        "item_id": "item_mat_dong_den",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_xuong_ho",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_arm_ho_bi_chien_y",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_acc_ho_cot_ho_phu",
+    "name": "Chế Hổ Cốt Hộ Phù",
+    "station": "tiem_ren",
+    "silver_cost": 78,
+    "ingredients": [
+      {
+        "item_id": "item_mat_xuong_ho",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_dong_den",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_acc_ho_cot_ho_phu",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_tinh_thiet_trong_kich",
+    "name": "Rèn Tinh Thiết Trọng Kích",
+    "station": "tiem_ren",
+    "silver_cost": 125,
+    "ingredients": [
+      {
+        "item_id": "item_mat_tinh_thiet",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_dong_den",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_wpn_tinh_thiet_trong_kich",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_lac_nhat_te_kiem",
+    "name": "Rèn Lạc Nhật Tế Kiếm",
+    "station": "tiem_ren",
+    "silver_cost": 125,
+    "ingredients": [
+      {
+        "item_id": "item_mat_tinh_thiet",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_vo_hoc_tan_quyen",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_wpn_lac_nhat_te_kiem",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_tinh_thiet_minh_quang",
+    "name": "Rèn Tinh Thiết Minh Quang Giáp",
+    "station": "tiem_ren",
+    "silver_cost": 130,
+    "ingredients": [
+      {
+        "item_id": "item_mat_tinh_thiet",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_xuong_ho",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_arm_tinh_thiet_minh_quang",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_lac_nhat_vo_bao",
+    "name": "May Lạc Nhật Võ Bào",
+    "station": "tiem_ren",
+    "silver_cost": 130,
+    "ingredients": [
+      {
+        "item_id": "item_mat_tinh_thiet",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_tinh_huyet_manh_thu",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_arm_lac_nhat_vo_bao",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_acc_ngung_khi_tam_quyen",
+    "name": "Sao Chép Ngưng Khí Tâm Quyển",
+    "station": "tiem_ren",
+    "silver_cost": 115,
+    "ingredients": [
+      {
+        "item_id": "item_mat_vo_hoc_tan_quyen",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_acc_ngung_khi_tam_quyen",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_huyen_cuong_ba_dao",
+    "name": "Rèn Huyền Cương Bá Đao",
+    "station": "tiem_ren",
+    "silver_cost": 180,
+    "ingredients": [
+      {
+        "item_id": "item_mat_huyen_cuong",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_tinh_thiet",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_wpn_huyen_cuong_ba_dao",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_thien_khai_luu_van_kiem",
+    "name": "Rèn Thiên Khai Lưu Vân Kiếm",
+    "station": "tiem_ren",
+    "silver_cost": 180,
+    "ingredients": [
+      {
+        "item_id": "item_mat_huyen_cuong",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_vo_hoc_tan_quyen",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_wpn_thien_khai_luu_van_kiem",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_huyen_cuong_tong_su_khai",
+    "name": "Rèn Huyền Cương Tông Sư Khải",
+    "station": "tiem_ren",
+    "silver_cost": 190,
+    "ingredients": [
+      {
+        "item_id": "item_mat_huyen_cuong",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_tinh_huyet_manh_thu",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_arm_huyen_cuong_tong_su_khai",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_thien_khai_vo_bao",
+    "name": "May Thiên Khai Võ Bào",
+    "station": "tiem_ren",
+    "silver_cost": 190,
+    "ingredients": [
+      {
+        "item_id": "item_mat_huyen_cuong",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_tinh_huyet_manh_thu",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_da_bao",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_arm_thien_khai_vo_bao",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_acc_tong_su_ngoc_boi",
+    "name": "Chạm Tông Sư Ngọc Bội",
+    "station": "tiem_ren",
+    "silver_cost": 165,
+    "ingredients": [
+      {
+        "item_id": "item_mat_vo_hoc_tan_quyen",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_tinh_thiet",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_acc_tong_su_ngoc_boi",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_hoang_lang_huyen_dao",
+    "name": "Rèn Hoàng Lăng Huyền Đao",
+    "station": "tiem_ren",
+    "silver_cost": 250,
+    "ingredients": [
+      {
+        "item_id": "item_mat_huyen_cuong",
+        "quantity": 3
+      },
+      {
+        "item_id": "item_mat_tinh_huyet_manh_thu",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_wpn_hoang_lang_huyen_dao",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_wpn_tuyet_anh_huyen_kiem",
+    "name": "Rèn Tuyệt Ảnh Huyền Kiếm",
+    "station": "tiem_ren",
+    "silver_cost": 250,
+    "ingredients": [
+      {
+        "item_id": "item_mat_huyen_cuong",
+        "quantity": 3
+      },
+      {
+        "item_id": "item_mat_vo_hoc_tan_quyen",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_wpn_tuyet_anh_huyen_kiem",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_kim_ti_huyen_giap",
+    "name": "Rèn Kim Ti Huyền Giáp",
+    "station": "tiem_ren",
+    "silver_cost": 260,
+    "ingredients": [
+      {
+        "item_id": "item_mat_huyen_cuong",
+        "quantity": 3
+      },
+      {
+        "item_id": "item_mat_tinh_thiet",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_arm_kim_ti_huyen_giap",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_arm_dai_tong_su_chien_y",
+    "name": "May Đại Tông Sư Chiến Y",
+    "station": "tiem_ren",
+    "silver_cost": 260,
+    "ingredients": [
+      {
+        "item_id": "item_mat_huyen_cuong",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_tinh_huyet_manh_thu",
+        "quantity": 2
+      }
+    ],
+    "result_item_id": "item_arm_dai_tong_su_chien_y",
+    "result_quantity": 1
+  },
+  {
+    "recipe_id": "recipe_acc_dai_tong_su_an_boi",
+    "name": "Chạm Đại Tông Sư Ấn Bội",
+    "station": "tiem_ren",
+    "silver_cost": 230,
+    "ingredients": [
+      {
+        "item_id": "item_mat_vo_hoc_tan_quyen",
+        "quantity": 3
+      },
+      {
+        "item_id": "item_mat_huyen_cuong",
+        "quantity": 1
+      }
+    ],
+    "result_item_id": "item_acc_dai_tong_su_an_boi",
+    "result_quantity": 1
+  }
+]
