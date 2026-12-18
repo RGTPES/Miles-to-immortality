@@ -817,7 +817,7 @@
           "flag_quest_main_10_done",
           "flag_ancient_array_activated"
         ],
-        "text": "Mở cuốn Tiên Đế Huyết Thư, từng dòng chữ viết bằng máu khô hiện ra: ba đời Tiên Đế vốn không có linh căn, nhưng vẫn cưỡng ép hấp thụ linh khí từ Linh Thạch để mong thoát phàm, cuối cùng đều kinh mạch đứt đoạn mà bạo thể chết thảm. Cuối trang còn nét bút run rẩy: Chín tầng trời có màn chắn vô hình, cứ vạn năm lại nổi dị tượng, kẻ chạm đỉnh cao nhất đều bặt vô âm tín... Bên cạnh án đá còn sót lại vài viên Linh Thạch cuối cùng và một khe cơ quan ẩn dưới chân tế đàn.",
+        "text": "Mở cuốn Tiên Đế Huyết Thư, từng dòng chữ viết bằng máu khô hiện ra: ba đời Tiên Đế vốn không có linh căn, nhưng vẫn cưỡng ép dẫn khí từ Cổ Ngọc Dẫn Linh để mong thoát phàm, cuối cùng đều kinh mạch đứt đoạn mà bạo thể chết thảm. Cuối trang còn nét bút run rẩy: Chín tầng trời có màn chắn vô hình, cứ vạn năm lại nổi dị tượng, kẻ chạm đỉnh cao nhất đều bặt vô âm tín... Viên Cổ Ngọc Dẫn Linh vừa đoạt từ tay Thủ Lăng Lão Tổ vẫn âm ấm nơi án đá, bên dưới chân tế đàn còn lộ ra một khe cơ quan ẩn.",
         "set_flags": [
           "flag_read_tien_de_huyet_thu",
           "flag_hint_event_09"
@@ -832,7 +832,7 @@
           "flag_quest_main_10_done",
           "flag_ancient_array_activated"
         ],
-        "text": "Trang cuối Huyết Thư ghi lại một giả thuyết điên rồ chưa từng có ai dám thử: Tán Công Chuyển Tu — chủ động phế bỏ toàn bộ võ công Đại Tông Sư, dùng sinh cơ đỉnh phong và ý chí bền bỉ làm khuôn đúc, dẫn năng lượng từ số Linh Thạch cuối cùng tái tạo Hậu Thiên Linh Căn để bước vào Khai Linh Tầng 1.",
+        "text": "Trang cuối Huyết Thư ghi lại một giả thuyết điên rồ chưa từng có ai dám thử: Tán Công Chuyển Tu — chủ động phế bỏ toàn bộ võ công Đại Tông Sư, dùng sinh cơ đỉnh phong và ý chí bền bỉ làm khuôn đúc, mượn khí lành từ Cổ Ngọc Dẫn Linh tái tạo Hậu Thiên Linh Căn để bước vào Khai Linh Tầng 1.",
         "set_flags": []
       },
       {
