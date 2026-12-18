@@ -609,5 +609,59 @@ void main() {
       expect(saveManager.load()?.silver, 10);
       expect(saveManager.load()?.currentNodeId, 'node_02_bo_suoi_thanh_khe');
     });
+
+    test('increments actionSequence on every commit and suppresses snackbar for modal actions', () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final initial = await container.read(gameSessionControllerProvider.future);
+      expect(initial.actionSequence, 0);
+      expect(initial.shouldShowSnackbar, isFalse);
+
+      final controller = container.read(gameSessionControllerProvider.notifier);
+
+      // Consecutive identical error messages still increment actionSequence
+      await controller.fightEnemy('enemy_boss_mang_xa');
+      var current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.actionSequence, 1);
+      expect(current.shouldShowSnackbar, isTrue);
+      expect(current.lastMessage, GameMessages.enemyNotAtCurrentNode);
+
+      await controller.fightEnemy('enemy_boss_mang_xa');
+      current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.actionSequence, 2);
+      expect(current.shouldShowSnackbar, isTrue);
+
+      // Dialogue suppresses snackbar
+      await controller.talkToNpc('npc_truong_thon');
+      current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.actionSequence, 3);
+      expect(current.shouldShowSnackbar, isFalse);
+
+      // Debug steps + secret event success suppresses snackbar, failure shows snackbar
+      await controller.simulateDebugSteps(2000);
+      current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.actionSequence, 4);
+      expect(current.shouldShowSnackbar, isTrue);
+
+      await controller.triggerSecretEvent('event_01', 'choice_01');
+      current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.actionSequence, 5);
+      expect(current.shouldShowSnackbar, isFalse);
+
+      // Insufficient AP secret event failure shows snackbar
+      await controller.triggerSecretEvent('event_01', 'choice_01');
+      current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.actionSequence, 6);
+      expect(current.shouldShowSnackbar, isTrue);
+
+      // Resolved combat suppresses snackbar
+      await controller.simulateDebugSteps(1000);
+      await controller.unlockNode('node_02_bo_suoi_thanh_khe');
+      await controller.fightEnemy('enemy_boss_mang_xa');
+      current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.actionSequence, 9);
+      expect(current.shouldShowSnackbar, isFalse);
+    });
   });
 }

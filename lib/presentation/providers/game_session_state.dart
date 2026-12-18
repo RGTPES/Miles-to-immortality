@@ -13,6 +13,8 @@ class GameSessionState {
     this.lastCombatResult,
     this.lastDialogueResult,
     this.lastSecretEventResult,
+    this.actionSequence = 0,
+    this.shouldShowSnackbar = false,
   });
 
   final GameCatalog catalog;
@@ -23,6 +25,8 @@ class GameSessionState {
   final CombatResult? lastCombatResult;
   final DialogueResult? lastDialogueResult;
   final SecretEventResult? lastSecretEventResult;
+  final int actionSequence;
+  final bool shouldShowSnackbar;
 
   GameSessionState copyWith({
     GameCatalog? catalog,
@@ -33,6 +37,8 @@ class GameSessionState {
     CombatResult? lastCombatResult,
     DialogueResult? lastDialogueResult,
     SecretEventResult? lastSecretEventResult,
+    int? actionSequence,
+    bool? shouldShowSnackbar,
   }) {
     return GameSessionState(
       catalog: catalog ?? this.catalog,
@@ -44,6 +50,8 @@ class GameSessionState {
       lastDialogueResult: lastDialogueResult ?? this.lastDialogueResult,
       lastSecretEventResult:
           lastSecretEventResult ?? this.lastSecretEventResult,
+      actionSequence: actionSequence ?? this.actionSequence,
+      shouldShowSnackbar: shouldShowSnackbar ?? this.shouldShowSnackbar,
     );
   }
 }

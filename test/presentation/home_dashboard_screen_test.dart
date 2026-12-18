@@ -1,0 +1,151 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:miles_to_immortality/core/constants/game_messages.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
+import 'package:miles_to_immortality/presentation/providers/providers.dart';
+import 'package:miles_to_immortality/presentation/screens/home_dashboard_screen.dart';
+import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.dart';
+
+import 'widget_test_harness.dart';
+
+void main() {
+  group('HomeDashboardScreen & MainNavigationShell', () {
+    testWidgets(
+      'displays realm, step economy, 1k/2k milestones, AP/100, 12 AP/day cap, and remainder steps',
+      (WidgetTester tester) async {
+        final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
+          currentExp: 45,
+          silver: 30,
+          currentAp: 4,
+          dailyApEarnedToday: 4,
+          savedRemainderSteps: 450,
+          syncedStepsToday: 2450,
+          claimedDailyMilestones: const <String>[
+            '2026-12-18_1000',
+            '2026-12-18_2000',
+          ],
+        );
+        final harness = await WidgetTestHarness.create(seedPlayer: seed);
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(const Scaffold(body: HomeDashboardScreen())),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Phàm Nhân'), findsOneWidget);
+        expect(find.text(GameMessages.levelBadge(1)), findsOneWidget);
+        expect(find.text(GameMessages.expBarLabel(45, 150)), findsOneWidget);
+        expect(find.text(GameMessages.apTankLabel(4, 100)), findsWidgets);
+        expect(find.text(GameMessages.silverBadge(30)), findsOneWidget);
+        expect(find.text(GameMessages.stepsTodayLabel(2450)), findsOneWidget);
+        expect(find.text(GameMessages.dailyApCapLabel(4, 12)), findsOneWidget);
+        expect(
+          find.text(GameMessages.remainderStepsLabel(450, 1000)),
+          findsOneWidget,
+        );
+        expect(find.text(GameMessages.milestoneClaimedLabel), findsNWidgets(2));
+      },
+    );
+
+    testWidgets(
+      'sync button and secluded cultivation (1-5 AP) update AP and EXP with SnackBar via actionSequence',
+      (WidgetTester tester) async {
+        final harness = await WidgetTestHarness.create(
+          stepsByDay: const <String, int>{'2026-12-18': 3500},
+        );
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(const MainNavigationShell()),
+        );
+        await tester.pumpAndSettle();
+
+        // Sync steps => +3 AP, +80 EXP, remainder 500
+        await tester.drag(
+          find.descendant(
+            of: find.byType(HomeDashboardScreen),
+            matching: find.byType(ListView),
+          ),
+          const Offset(0, -260),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('home_sync_steps_button')));
+        await tester.pumpAndSettle();
+
+        expect(find.text(GameMessages.apTankLabel(3, 100)), findsWidgets);
+        expect(find.text(GameMessages.expBarLabel(80, 150)), findsOneWidget);
+        expect(find.text(GameMessages.healthSynced(3, 80)), findsOneWidget);
+
+        // Select 2 AP for Secluded Cultivation => -2 AP, +50 EXP (total 130 EXP)
+        await tester.drag(
+          find.descendant(
+            of: find.byType(HomeDashboardScreen),
+            matching: find.byType(ListView),
+          ),
+          const Offset(0, -240),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('secluded_ap_chip_2')));
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const Key('home_secluded_cultivate_button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(harness.saveManager.load()?.currentAp, 1);
+        expect(harness.saveManager.load()?.currentExp, 130);
+
+        await tester.drag(
+          find.descendant(
+            of: find.byType(HomeDashboardScreen),
+            matching: find.byType(ListView),
+          ),
+          const Offset(0, 500),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(GameMessages.apTankLabel(1, 100)), findsWidgets);
+        expect(find.text(GameMessages.expBarLabel(130, 150)), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'shows SnackBar on consecutive identical messages and suppresses SnackBar for dialogue/modal actions',
+      (WidgetTester tester) async {
+        final harness = await WidgetTestHarness.create();
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(const MainNavigationShell()),
+        );
+        await tester.pumpAndSettle();
+
+        final element = tester.element(find.byType(MainNavigationShell));
+        final container = ProviderScope.containerOf(element);
+        final controller =
+            container.read(gameSessionControllerProvider.notifier);
+
+        // Consecutive identical error messages should still trigger SnackBar via actionSequence
+        await controller.secludedCultivation(1);
+        await tester.pump();
+        expect(find.byType(SnackBar), findsOneWidget);
+
+        await controller.secludedCultivation(1);
+        await tester.pump();
+        expect(find.byType(SnackBar), findsOneWidget);
+
+        // Dismiss SnackBar, then run talkToNpc (shouldShowSnackbar == false)
+        ScaffoldMessenger.of(element).hideCurrentSnackBar();
+        await tester.pumpAndSettle();
+        expect(find.byType(SnackBar), findsNothing);
+
+        await controller.talkToNpc('npc_truong_thon');
+        await tester.pump();
+        expect(find.byType(SnackBar), findsNothing);
+      },
+    );
+  });
+}

@@ -186,6 +186,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       message: result.message,
       secretEventResult: result,
       persist: result.success,
+      showSnackbar: !result.success,
     );
   }
 
@@ -252,6 +253,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
             )
           : GameMessages.combatDefeat(enemy.name, nextPlayer.currentHp),
       combatResult: resolvedCombat,
+      showSnackbar: false,
     );
   }
 
@@ -448,6 +450,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       nextPlayer: result.state,
       message: result.dialogue?.text ?? GameMessages.noAvailableDialogue,
       dialogueResult: result,
+      showSnackbar: false,
     );
   }
 
@@ -507,6 +510,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     DialogueResult? dialogueResult,
     SecretEventResult? secretEventResult,
     bool persist = true,
+    bool showSnackbar = true,
   }) async {
     if (persist) {
       final saveManager = await ref.read(saveManagerProvider.future);
@@ -528,6 +532,8 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
         lastCombatResult: combatResult,
         lastDialogueResult: dialogueResult,
         lastSecretEventResult: secretEventResult,
+        actionSequence: current.actionSequence + 1,
+        shouldShowSnackbar: showSnackbar,
       ),
     );
   }

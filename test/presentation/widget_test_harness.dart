@@ -1,0 +1,277 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:miles_to_immortality/core/constants/app_theme.dart';
+import 'package:miles_to_immortality/core/services/health_step_service.dart';
+import 'package:miles_to_immortality/data/repositories/asset_data_repository.dart';
+import 'package:miles_to_immortality/data/repositories/save_manager.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
+import 'package:miles_to_immortality/presentation/providers/providers.dart';
+
+class _FakeAssetBundle extends CachingAssetBundle {
+  _FakeAssetBundle(this._files);
+
+  final Map<String, String> _files;
+
+  @override
+  Future<ByteData> load(String key) async {
+    final content = _files[key];
+    if (content == null) {
+      throw FlutterError('Unable to load asset: $key');
+    }
+    return ByteData.sublistView(utf8.encode(content));
+  }
+}
+
+class InMemorySaveManager implements SaveManager {
+  InMemorySaveManager([PlayerState? initial])
+      : _storedJson = initial == null ? null : jsonEncode(initial.toJson());
+
+  String? _storedJson;
+
+  @override
+  Future<void> save(PlayerState state) async {
+    _storedJson = jsonEncode(state.toJson());
+  }
+
+  @override
+  PlayerState? load() {
+    final raw = _storedJson;
+    if (raw == null || raw.isEmpty) {
+      return null;
+    }
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    return PlayerState.fromJson(decoded);
+  }
+
+  @override
+  PlayerState loadOrCreateDefault({required String initialDate}) {
+    return load() ?? PlayerState.initial(initialDate: initialDate);
+  }
+
+  @override
+  Future<void> clear() async {
+    _storedJson = null;
+  }
+}
+
+class FakeActivityPermissionClient implements ActivityPermissionClient {
+  FakeActivityPermissionClient({required this.granted});
+
+  final bool granted;
+
+  @override
+  Future<bool> isActivityRecognitionGranted() async => granted;
+
+  @override
+  Future<bool> requestActivityRecognition() async => granted;
+}
+
+class FakeHealthPlatformClient implements HealthPlatformClient {
+  FakeHealthPlatformClient({
+    this.available = true,
+    this.stepsPermissionGranted = true,
+    this.stepsByDay = const <String, int>{},
+    this.throwOnConfigure = false,
+  });
+
+  final bool available;
+  final bool stepsPermissionGranted;
+  final Map<String, int> stepsByDay;
+  final bool throwOnConfigure;
+  int configureCalls = 0;
+
+  @override
+  Future<void> configure() async {
+    configureCalls++;
+    if (throwOnConfigure) {
+      throw StateError('Simulated Health Connect failure');
+    }
+  }
+
+  @override
+  Future<bool> isHealthConnectAvailable() async => available;
+
+  @override
+  Future<bool> hasStepsPermission() async => stepsPermissionGranted;
+
+  @override
+  Future<bool> requestStepsPermission() async => stepsPermissionGranted;
+
+  @override
+  Future<int> getTotalStepsInInterval(DateTime start, DateTime end) async {
+    final key = HealthStepService.formatDateKey(start);
+    return stepsByDay[key] ?? 0;
+  }
+}
+
+class _FixedRandom implements Random {
+  @override
+  bool nextBool() => false;
+
+  @override
+  double nextDouble() => 0.99;
+
+  @override
+  int nextInt(int max) => 0;
+}
+
+class WidgetTestHarness {
+  WidgetTestHarness._({
+    required this.saveManager,
+    required this.healthClient,
+    required this.fixedNow,
+  });
+
+  final SaveManager saveManager;
+  final FakeHealthPlatformClient healthClient;
+  final DateTime fixedNow;
+
+  static Future<WidgetTestHarness> create({
+    bool hcAvailable = true,
+    bool activityGranted = true,
+    bool stepsPermissionGranted = true,
+    bool throwOnConfigure = false,
+    Map<String, int> stepsByDay = const <String, int>{},
+    PlayerState? seedPlayer,
+    DateTime? now,
+  }) async {
+    return WidgetTestHarness._(
+      saveManager: InMemorySaveManager(seedPlayer),
+      healthClient: FakeHealthPlatformClient(
+        available: hcAvailable,
+        stepsPermissionGranted: stepsPermissionGranted,
+        stepsByDay: stepsByDay,
+        throwOnConfigure: throwOnConfigure,
+      ),
+      fixedNow: now ?? DateTime(2026, 12, 18, 9, 30),
+    );
+  }
+
+  List<dynamic> buildOverrides({bool? activityGranted}) {
+    final permissionClient = FakeActivityPermissionClient(
+      granted: activityGranted ?? true,
+    );
+    return <dynamic>[
+      clockProvider.overrideWithValue(() => fixedNow),
+      randomProvider.overrideWithValue(_FixedRandom()),
+      assetDataRepositoryProvider.overrideWithValue(buildFakeRepository()),
+      saveManagerProvider.overrideWith((Ref ref) async => saveManager),
+      healthStepServiceProvider.overrideWithValue(
+        HealthStepService(
+          healthClient: healthClient,
+          permissionClient: permissionClient,
+        ),
+      ),
+    ];
+  }
+
+  Widget wrapWithApp(
+    Widget child, {
+    bool activityGranted = true,
+  }) {
+    return ProviderScope(
+      overrides: buildOverrides(activityGranted: activityGranted).cast(),
+      child: MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: child,
+      ),
+    );
+  }
+
+  Future<void> dispose() async {}
+
+  static AssetDataRepository buildFakeRepository() {
+    final nodes = <Map<String, dynamic>>[
+      for (var i = 0; i < region1NodeIds.length; i++)
+        <String, dynamic>{
+          'node_id': region1NodeIds[i],
+          'name': 'Điểm Nút ${i + 1}',
+          'recommended_lv': i + 1,
+          'unlock_ap_cost': i == 0 ? 0 : (i < 4 ? 1 : 2),
+          'required_flags': i == 1
+              ? <String>['flag_met_truong_thon']
+              : (i >= 2 ? <String>['flag_unlock_${i + 1}'] : <String>[]),
+          'connected_nodes': <String>[
+            if (i > 0) region1NodeIds[i - 1],
+            if (i < region1NodeIds.length - 1) region1NodeIds[i + 1],
+          ],
+          'gather_activities': const <Map<String, dynamic>>[],
+          'secret_events': const <Map<String, dynamic>>[],
+          'enemy_ids': const <String>[],
+          'npc_ids':
+              i == 0 ? const <String>['npc_truong_thon'] : const <String>[],
+          'description': 'Mô tả khu vực ${i + 1}.',
+        },
+    ];
+
+    return AssetDataRepository(
+      bundle: _FakeAssetBundle(<String, String>{
+        AssetDataRepository.statsProgressionPath: jsonEncode(<String, dynamic>{
+          'step_rewards': <String, dynamic>{
+            'milestone_1000_exp': 30,
+            'milestone_2000_exp': 50,
+            'secluded_cultivation_exp_per_ap': 25,
+          },
+          'levels': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'lv': 1,
+              'realm_name': 'Phàm Nhân',
+              'required_exp': 0,
+              'required_items': const <Map<String, dynamic>>[],
+              'base_stats': <String, dynamic>{
+                'str': 2,
+                'dex': 2,
+                'con': 2,
+                'spi': 0,
+              },
+              'free_stat_points': 0,
+            },
+            <String, dynamic>{
+              'lv': 2,
+              'realm_name': '1. Luyện Bì',
+              'required_exp': 150,
+              'required_items': const <Map<String, dynamic>>[],
+              'base_stats': <String, dynamic>{
+                'str': 3,
+                'dex': 3,
+                'con': 4,
+                'spi': 0,
+              },
+              'free_stat_points': 1,
+            },
+          ],
+        }),
+        AssetDataRepository.nodesPath: jsonEncode(nodes),
+        AssetDataRepository.questsPath:
+            jsonEncode(const <Map<String, dynamic>>[]),
+        AssetDataRepository.npcsPath: jsonEncode(<Map<String, dynamic>>[
+          <String, dynamic>{
+            'npc_id': 'npc_truong_thon',
+            'name': 'Trưởng Thôn',
+            'node_id': 'node_01_thanh_khe_thon',
+            'dialogues': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'dialogue_id': 'dlg_01',
+                'required_flags': const <String>[],
+                'forbidden_flags': const <String>[],
+                'text': 'Chào mừng tới Thanh Khê Thôn.',
+                'set_flags': const <String>['flag_met_truong_thon'],
+              },
+            ],
+          },
+        ]),
+        AssetDataRepository.itemsPath:
+            jsonEncode(const <Map<String, dynamic>>[]),
+        AssetDataRepository.recipesPath:
+            jsonEncode(const <Map<String, dynamic>>[]),
+        AssetDataRepository.enemiesPath:
+            jsonEncode(const <Map<String, dynamic>>[]),
+      }),
+    );
+  }
+}
