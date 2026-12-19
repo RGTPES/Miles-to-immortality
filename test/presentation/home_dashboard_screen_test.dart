@@ -147,5 +147,54 @@ void main() {
         expect(find.byType(SnackBar), findsNothing);
       },
     );
+
+    testWidgets(
+      'syncs 14-day offline backfill and respects 12 AP/day and 100 AP tank caps',
+      (WidgetTester tester) async {
+        final stepsByDay = <String, int>{
+          for (var day = 1; day <= 18; day++)
+            '2026-12-${day.toString().padLeft(2, '0')}': 15000,
+        };
+        final seed = PlayerState.initial(initialDate: '2026-12-01').copyWith(
+          currentAp: 95,
+          dailyApEarnedToday: 0,
+        );
+        final harness = await WidgetTestHarness.create(
+          seedPlayer: seed,
+          stepsByDay: stepsByDay,
+        );
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(const Scaffold(body: HomeDashboardScreen())),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.drag(
+          find.descendant(
+            of: find.byType(HomeDashboardScreen),
+            matching: find.byType(ListView),
+          ),
+          const Offset(0, -260),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('home_sync_steps_button')));
+        await tester.pumpAndSettle();
+
+        final saved = harness.saveManager.load()!;
+        expect(saved.currentAp, 100);
+        // 14 recent days: Dec 5..Dec 18 (each 80 EXP from 1k + 2k milestones)
+        expect(saved.currentExp, 14 * 80);
+        expect(
+          saved.claimedDailyMilestones.contains('2026-12-04_1000'),
+          isFalse,
+        );
+        expect(
+          saved.claimedDailyMilestones.contains('2026-12-05_1000'),
+          isTrue,
+        );
+        expect(saved.dailyApEarnedToday, lessThanOrEqualTo(12));
+      },
+    );
   });
 }

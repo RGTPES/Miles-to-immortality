@@ -130,12 +130,14 @@ class WidgetTestHarness {
     required this.healthClient,
     required this.fixedNow,
     required this.fixedRandomDouble,
+    required this.activityGranted,
   });
 
   final SaveManager saveManager;
   final FakeHealthPlatformClient healthClient;
   final DateTime fixedNow;
   final double fixedRandomDouble;
+  final bool activityGranted;
 
   static Future<WidgetTestHarness> create({
     bool hcAvailable = true,
@@ -157,12 +159,13 @@ class WidgetTestHarness {
       ),
       fixedNow: now ?? DateTime(2026, 12, 18, 9, 30),
       fixedRandomDouble: fixedRandomDouble,
+      activityGranted: activityGranted,
     );
   }
 
   List<dynamic> buildOverrides({bool? activityGranted}) {
     final permissionClient = FakeActivityPermissionClient(
-      granted: activityGranted ?? true,
+      granted: activityGranted ?? this.activityGranted,
     );
     return <dynamic>[
       clockProvider.overrideWithValue(() => fixedNow),
@@ -180,10 +183,12 @@ class WidgetTestHarness {
 
   Widget wrapWithApp(
     Widget child, {
-    bool activityGranted = true,
+    bool? activityGranted,
   }) {
     return ProviderScope(
-      overrides: buildOverrides(activityGranted: activityGranted).cast(),
+      overrides:
+          buildOverrides(activityGranted: activityGranted ?? this.activityGranted)
+              .cast(),
       child: MaterialApp(
         theme: AppTheme.darkTheme,
         home: child,
@@ -256,6 +261,22 @@ class WidgetTestHarness {
                               'quantity': 1,
                             },
                           ],
+                          'set_flags': const <String>['flag_event_01_done'],
+                        },
+                      },
+                      <String, dynamic>{
+                        'choice_id': 'choice_hard_str',
+                        'label': 'Phá tảng đá cổ (Cần STR >= 5)',
+                        'required_stat': <String, dynamic>{
+                          'stat': 'str',
+                          'min_value': 5,
+                        },
+                        'hp_delta': 0,
+                        'outcome_text': 'Đẩy được tảng đá.',
+                        'rewards': <String, dynamic>{
+                          'exp': 30,
+                          'silver': 20,
+                          'items': const <Map<String, dynamic>>[],
                           'set_flags': const <String>['flag_event_01_done'],
                         },
                       },
@@ -378,10 +399,37 @@ class WidgetTestHarness {
             'rewards': <String, dynamic>{
               'exp': 50,
               'silver': 20,
-              'items': const <Map<String, dynamic>>[],
+              'items': <Map<String, dynamic>>[
+                <String, dynamic>{
+                  'item_id': 'item_acc_bua_go',
+                  'quantity': 1,
+                },
+              ],
               'set_flags': const <String>['flag_quest_01_done'],
             },
             'description': 'Thu thập thảo dược và hạ mãng xà.',
+          },
+          <String, dynamic>{
+            'quest_id': 'quest_future_locked',
+            'title': 'Nhiệm Vụ Tương Lai',
+            'type': 'main',
+            'giver_npc_id': 'npc_truong_thon',
+            'required_lv': 5,
+            'required_flags': const <String>['flag_future_only'],
+            'objectives': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'type': 'kill',
+                'target_id': 'enemy_thu_vuong_bat_bai',
+                'required_count': 3,
+              },
+            ],
+            'rewards': <String, dynamic>{
+              'exp': 100,
+              'silver': 50,
+              'items': const <Map<String, dynamic>>[],
+              'set_flags': const <String>['flag_future_done'],
+            },
+            'description': 'Chưa đủ điều kiện mở.',
           },
         ]),
         AssetDataRepository.npcsPath: jsonEncode(<Map<String, dynamic>>[

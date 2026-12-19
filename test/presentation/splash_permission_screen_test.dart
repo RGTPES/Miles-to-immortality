@@ -1,6 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:miles_to_immortality/core/constants/app_theme.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
+import 'package:miles_to_immortality/data/repositories/asset_data_repository.dart';
+import 'package:miles_to_immortality/presentation/providers/providers.dart';
 import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.dart';
 import 'package:miles_to_immortality/presentation/screens/splash_permission_screen.dart';
 
@@ -123,6 +127,66 @@ void main() {
           find.text(GameMessages.debugSimulatedSteps(1000, 1, 30)),
           findsOneWidget,
         );
+
+        await tester.ensureVisible(
+          find.byKey(const Key('debug_add_5000_steps')),
+        );
+        await tester.tap(find.byKey(const Key('debug_add_5000_steps')));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(GameMessages.debugSimulatedSteps(5000, 5, 50)),
+          findsOneWidget,
+        );
+        expect(harness.saveManager.load()?.currentAp, 6);
+      },
+    );
+
+    testWidgets(
+      'handles stepsPermissionGranted: false and retry button triggers second sync',
+      (WidgetTester tester) async {
+        final harness = await WidgetTestHarness.create(
+          stepsPermissionGranted: false,
+        );
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(const SplashPermissionScreen()),
+        );
+        await tester.pumpAndSettle();
+
+        expect(harness.healthClient.configureCalls, 1);
+        expect(find.text(GameMessages.syncOfflineTitle), findsOneWidget);
+        expect(find.text(GameMessages.healthPermissionDenied), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('splash_retry_sync_button')));
+        await tester.pumpAndSettle();
+        expect(harness.healthClient.configureCalls, 2);
+      },
+    );
+
+    testWidgets(
+      'displays session load error and retry button when catalog loading fails',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              gameCatalogProvider.overrideWith(
+                (Ref ref) => Future.error(
+                  const DataLoadException('Simulated load failure'),
+                ),
+              ),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: const SplashPermissionScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(GameMessages.sessionLoadError), findsOneWidget);
+        expect(find.text(GameMessages.retryButton), findsOneWidget);
       },
     );
   });

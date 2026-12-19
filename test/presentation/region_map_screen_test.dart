@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
+import 'package:miles_to_immortality/presentation/providers/providers.dart';
 import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.dart';
 import 'package:miles_to_immortality/presentation/screens/node_action_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/region_map_screen.dart';
@@ -154,6 +156,55 @@ void main() {
           'node_02_bo_suoi_thanh_khe',
         );
         expect(harness.saveManager.load()?.currentAp, 0);
+      },
+    );
+
+    testWidgets(
+      'keeps bottom sheet open and does not switch tab if unlockNode fails after tapping confirm',
+      (WidgetTester tester) async {
+        final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
+          currentAp: 1,
+          storyFlags: const <String>['flag_met_truong_thon'],
+        );
+        final harness = await WidgetTestHarness.create(seedPlayer: seed);
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(const MainNavigationShell(initialIndex: 1)),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const Key('region_node_card_node_02_bo_suoi_thanh_khe')),
+        );
+        await tester.pumpAndSettle();
+
+        final confirmBtn = find.byKey(
+          const Key('unlock_node_confirm_node_02_bo_suoi_thanh_khe'),
+        );
+        expect(
+          tester.widget<ElevatedButton>(confirmBtn).onPressed,
+          isNotNull,
+        );
+
+        // Drain AP right before confirming so unlockNode fails at execution time
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(MainNavigationShell)),
+        );
+        await container
+            .read(gameSessionControllerProvider.notifier)
+            .secludedCultivation(1);
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.widget<ElevatedButton>(confirmBtn).onPressed,
+          isNull,
+        );
+        expect(
+          harness.saveManager.load()?.currentNodeId,
+          'node_01_thanh_khe_thon',
+        );
+        expect(find.byType(NodeActionScreen), findsNothing);
       },
     );
   });

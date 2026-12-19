@@ -181,5 +181,72 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'swaps equipment returning previous piece to bag, sells qty 1 without dialog, and stacks non-equipment vs separates equipment',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(900, 1800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
+          lv: 2,
+          bonusStr: 3, // str = 3 + 3 = 6
+          bonusDex: 0, // dex = 3
+          equippedItems: const <EquipSlot, String?>{
+            EquipSlot.weapon: 'item_wpn_dao_san_cu',
+            EquipSlot.armor: null,
+            EquipSlot.accessory: null,
+          },
+          inventory: const <InventoryEntry>[
+            InventoryEntry(
+              instanceId: 'eq_heavy',
+              itemId: 'item_wpn_trong_kiem',
+              quantity: 1,
+            ),
+            InventoryEntry(
+              instanceId: 'eq_dao_extra',
+              itemId: 'item_wpn_dao_san_cu',
+              quantity: 1,
+            ),
+            InventoryEntry(
+              instanceId: 'single_ore',
+              itemId: 'item_mat_sat_tho',
+              quantity: 1,
+            ),
+          ],
+        );
+        final harness = await WidgetTestHarness.create(seedPlayer: seed);
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(
+            const Scaffold(body: CharacterInventoryScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Equip heavy sword onto occupied weapon slot -> Dao Săn Cũ returns to bag (2 separate instances!)
+        await tester.tap(find.byKey(const Key('equip_item_eq_heavy')));
+        await tester.pumpAndSettle();
+
+        final afterSwap = harness.saveManager.load()!;
+        expect(
+          afterSwap.equippedItems[EquipSlot.weapon],
+          'item_wpn_trong_kiem',
+        );
+        final daoInstances = afterSwap.inventory
+            .where((InventoryEntry e) => e.itemId == 'item_wpn_dao_san_cu')
+            .toList();
+        expect(daoInstances.length, 2);
+
+        // Selling quantity 1 skips quantity dialog and credits silver immediately
+        await tester.tap(find.byKey(const Key('sell_item_single_ore')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('sell_qty_confirm')), findsNothing);
+        expect(harness.saveManager.load()?.silver, 6);
+      },
+    );
   });
 }

@@ -56,14 +56,71 @@ void main() {
         await tester.tap(find.byKey(const Key('dialogue_close_button')));
         await tester.pumpAndSettle();
 
-        expect(find.textContaining('Cỏ Chỉ Huyết: 2 / 2'), findsWidgets);
-        expect(find.textContaining('Trưởng Thôn: 1 / 1'), findsWidgets);
-        expect(find.textContaining('Mãng Xà Khe Suối: 0 / 1'), findsWidgets);
+        expect(find.textContaining('Cỏ Chỉ Huyết: 2 / 2'), findsOneWidget);
+        expect(find.textContaining('Trưởng Thôn: 1 / 1'), findsOneWidget);
+        expect(find.textContaining('Mãng Xà Khe Suối: 0 / 1'), findsOneWidget);
+        // Future locked quest must NOT leak onto the NPC card with 0/N progress
+        expect(find.text('Nhiệm Vụ Tương Lai'), findsNothing);
+        expect(find.textContaining('Thú Vương Bất Bại: 0 / 3'), findsNothing);
 
         final completeBtn = tester.widget<ElevatedButton>(
           find.byKey(const Key('quest_complete_quest_main_01')),
         );
         expect(completeBtn.onPressed, isNull);
+      },
+    );
+
+    testWidgets(
+      'completes quest_main_01 and grants EXP, silver, reward item, and story flag',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(900, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
+          storyFlags: const <String>['flag_met_truong_thon'],
+          inventory: const <InventoryEntry>[
+            InventoryEntry(
+              instanceId: 'stack_herb',
+              itemId: 'item_mat_co_chi_huyet',
+              quantity: 2,
+            ),
+          ],
+          activeQuests: const <String, Map<String, int>>{
+            'quest_main_01': <String, int>{
+              'kill:enemy_boss_mang_xa': 1,
+              'talk:npc_truong_thon': 1,
+            },
+          },
+        );
+        final harness = await WidgetTestHarness.create(seedPlayer: seed);
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(const Scaffold(body: NodeActionScreen())),
+        );
+        await tester.pumpAndSettle();
+
+        // Single unique key (no duplicate active quest card)
+        final completeFinder =
+            find.byKey(const Key('quest_complete_quest_main_01'));
+        expect(completeFinder, findsOneWidget);
+
+        await tester.tap(completeFinder);
+        await tester.pumpAndSettle();
+
+        final saved = harness.saveManager.load()!;
+        expect(saved.completedQuestIds, contains('quest_main_01'));
+        expect(saved.currentExp, 50);
+        expect(saved.silver, 20);
+        expect(saved.storyFlags, contains('flag_quest_01_done'));
+        expect(
+          saved.inventory.any(
+            (InventoryEntry e) => e.itemId == 'item_acc_bua_go',
+          ),
+          isTrue,
+        );
       },
     );
 
@@ -230,6 +287,55 @@ void main() {
         expect(harness.saveManager.load()?.currentAp, 0);
         expect(harness.saveManager.load()?.silver, 15);
         expect(find.text(GameMessages.secretEventCompletedBadge), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'secret events block low stat choices, block insufficient AP, and report negative hpDelta loss',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(900, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
+          currentAp: 2,
+          currentHp: 20,
+        );
+        final harness = await WidgetTestHarness.create(seedPlayer: seed);
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(
+            const Scaffold(body: NodeActionScreen(initialTabIndex: 4)),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // STR 2 < 5 => choice_hard_str disabled
+        final hardStrBtn = tester.widget<ElevatedButton>(
+          find.byKey(const Key('secret_choice_event_01_choice_hard_str')),
+        );
+        expect(hardStrBtn.onPressed, isNull);
+
+        // Choose risky option (hpDelta: -4) => shows HP loss notice in dialog & deducts HP
+        await tester.tap(
+          find.byKey(const Key('secret_choice_event_01_choice_risk')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(GameMessages.secretOutcomeHpLoss(-4)), findsOneWidget);
+        expect(harness.saveManager.load()?.currentHp, 16);
+        expect(harness.saveManager.load()?.currentAp, 0);
+
+        await tester.tap(find.byKey(const Key('secret_outcome_close_button')));
+        await tester.pumpAndSettle();
+
+        // Insufficient AP (0 < 2) & already completed => choices disabled
+        final riskAfter = tester.widget<ElevatedButton>(
+          find.byKey(const Key('secret_choice_event_01_choice_risk')),
+        );
+        expect(riskAfter.onPressed, isNull);
       },
     );
   });

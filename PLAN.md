@@ -57,6 +57,6 @@ Bám sát nguồn chân lý tại [AGENTS.md](AGENTS.md) và đặc tả tại [
   - [x] 6. Character & Inventory (cộng điểm tiềm năng, 3 ô trang bị, dùng/bán vật phẩm, đột phá cảnh giới).
 
 ## Phase 5 — Widget/Integration Tests & Kiểm Duyệt Cuối
-- [ ] Bổ sung Widget & Integration tests cho 6 màn hình và luồng chơi chính trong `test/`.
+- [x] Bổ sung Widget & Integration tests cho 6 màn hình và luồng chơi chính trong `test/`.
 - [ ] Rà soát toàn bộ thay đổi theo checklist `.agents/reviewer.md`.
-- [ ] Chạy `.\scripts\verify.ps1` đầy đủ (exit code `0`) trước khi đóng gói MVP Phase 1.
+- [x] Chạy `.\scripts\verify.ps1` đầy đủ (exit code `0`) trước khi đóng gói MVP Phase 1.

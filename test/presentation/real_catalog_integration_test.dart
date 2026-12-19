@@ -1,0 +1,218 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:miles_to_immortality/core/constants/app_theme.dart';
+import 'package:miles_to_immortality/core/constants/game_messages.dart';
+import 'package:miles_to_immortality/core/services/health_step_service.dart';
+import 'package:miles_to_immortality/data/repositories/asset_data_repository.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
+import 'package:miles_to_immortality/presentation/providers/providers.dart';
+import 'package:miles_to_immortality/presentation/screens/character_inventory_screen.dart';
+import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.dart';
+import 'package:miles_to_immortality/presentation/screens/splash_permission_screen.dart';
+import 'package:miles_to_immortality/presentation/widgets/combat_modal.dart';
+
+import 'widget_test_harness.dart';
+
+class _RealDiskAssetBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async {
+    final bytes = File(key).readAsBytesSync();
+    return ByteData.sublistView(bytes);
+  }
+}
+
+Widget _wrapRealApp({
+  required Widget child,
+  required InMemorySaveManager saveManager,
+  Map<String, int> stepsByDay = const <String, int>{},
+}) {
+  final fixedNow = DateTime(2026, 12, 19, 10, 0);
+  final repo = AssetDataRepository(bundle: _RealDiskAssetBundle());
+  final healthService = HealthStepService(
+    healthClient: FakeHealthPlatformClient(stepsByDay: stepsByDay),
+    permissionClient: FakeActivityPermissionClient(granted: true),
+  );
+
+  return ProviderScope(
+    overrides: [
+      clockProvider.overrideWithValue(() => fixedNow),
+      assetDataRepositoryProvider.overrideWithValue(repo),
+      saveManagerProvider.overrideWith((Ref ref) async => saveManager),
+      healthStepServiceProvider.overrideWithValue(healthService),
+    ],
+    child: MaterialApp(
+      theme: AppTheme.darkTheme,
+      home: child,
+    ),
+  );
+}
+
+void main() {
+  group('Real 7-JSON catalog integration tests', () {
+    testWidgets(
+      'runs early Region 1 loop against real assets/data/*.json (Splash -> Talk -> Gather -> Craft -> Unlock Node 2 -> Fight)',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(900, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final seed = PlayerState.initial(initialDate: '2026-12-19').copyWith(
+          silver: 20,
+          inventory: const <InventoryEntry>[
+            InventoryEntry(
+              instanceId: 'stack_herb',
+              itemId: 'item_mat_co_chi_huyet',
+              quantity: 2,
+            ),
+          ],
+        );
+        final saveManager = InMemorySaveManager(seed);
+
+        await tester.pumpWidget(
+          _wrapRealApp(
+            child: const SplashPermissionScreen(),
+            saveManager: saveManager,
+            stepsByDay: const <String, int>{'2026-12-19': 3000},
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(saveManager.load()?.currentAp, 3);
+
+        await tester.tap(find.byKey(const Key('splash_enter_game_button')));
+        await tester.pumpAndSettle();
+        expect(find.byType(MainNavigationShell), findsOneWidget);
+
+        // Talk to real NPC Thợ Săn A Sơn -> grants flag_met_village_hunter
+        await tester.tap(find.text(GameMessages.tabNodeAction));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('npc_talk_npc_tho_san_a_son')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('dialogue_close_button')));
+        await tester.pumpAndSettle();
+        expect(
+          saveManager.load()?.storyFlags,
+          contains('flag_met_village_hunter'),
+        );
+
+        // Gather real herbs (3 AP -> 2 AP)
+        await tester.tap(find.text(GameMessages.nodeTabGather));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('gather_btn_gather_herbs_node_01')));
+        await tester.pumpAndSettle();
+        expect(saveManager.load()?.currentAp, 2);
+
+        // Craft real recipe at Y Quán (silver 20 -> 14, AP unchanged = 2)
+        await tester.tap(find.text(GameMessages.nodeTabCrafting));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('craft_btn_recipe_med_bot_cam_mau')));
+        await tester.pumpAndSettle();
+        expect(saveManager.load()?.silver, 14);
+        expect(saveManager.load()?.currentAp, 2);
+
+        // Unlock real Node 2 (2 AP -> 1 AP)
+        await tester.tap(find.text(GameMessages.tabRegionMap));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('region_node_card_node_02_bo_suoi_thanh_khe')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(
+            const Key('unlock_node_confirm_node_02_bo_suoi_thanh_khe'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(saveManager.load()?.currentNodeId, 'node_02_bo_suoi_thanh_khe');
+        expect(saveManager.load()?.currentAp, 1);
+
+        // Fight real enemy Rắn Lục Ven Suối in CombatModal
+        await tester.tap(find.text(GameMessages.nodeTabHunt));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('hunt_challenge_enemy_ran_luc_suoi')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(CombatModal), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Lv 8 -> Lv 9 Tán Công Chuyển Tu unlocks spi=5, auto-unequips Lv 8 gear, and hides spiLockedHint',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(900, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final lv8Seed = PlayerState.initial(initialDate: '2026-12-19').copyWith(
+          lv: 8,
+          currentExp: 300,
+          currentHp: 105,
+          equippedItems: const <EquipSlot, String?>{
+            EquipSlot.weapon: null,
+            EquipSlot.armor: null,
+            EquipSlot.accessory: 'item_acc_dai_tong_su_an_boi',
+          },
+          inventory: const <InventoryEntry>[
+            InventoryEntry(
+              instanceId: 'quest_co_ngoc',
+              itemId: 'item_quest_co_ngoc_dan_linh',
+              quantity: 1,
+            ),
+          ],
+        );
+        final saveManager = InMemorySaveManager(lv8Seed);
+
+        // Verify JSON fixture still confirms real accessory requires 16/16
+        final itemsRaw =
+            jsonDecode(File('assets/data/items.json').readAsStringSync())
+                as List<dynamic>;
+        final anBoi = itemsRaw.firstWhere(
+          (dynamic e) =>
+              (e as Map<String, dynamic>)['item_id'] ==
+              'item_acc_dai_tong_su_an_boi',
+        ) as Map<String, dynamic>;
+        final req = anBoi['requirements'] as Map<String, dynamic>;
+        expect(req['req_str'], 16);
+        expect(req['req_dex'], 16);
+
+        await tester.pumpWidget(
+          _wrapRealApp(
+            child: const Scaffold(body: CharacterInventoryScreen()),
+            saveManager: saveManager,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Đại Tông Sư'), findsOneWidget);
+        expect(
+          find.text(GameMessages.breakthroughSpiUnlockNotice(0, 5)),
+          findsOneWidget,
+        );
+        expect(find.text(GameMessages.spiLockedHint), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('breakthrough_button')));
+        await tester.pumpAndSettle();
+
+        final after = saveManager.load()!;
+        expect(after.lv, 9);
+        expect(after.equippedItems[EquipSlot.accessory], isNull);
+        expect(
+          after.inventory.any(
+            (InventoryEntry e) => e.itemId == 'item_acc_dai_tong_su_an_boi',
+          ),
+          isTrue,
+        );
+        expect(find.text('Khai Linh Tầng 1'), findsOneWidget);
+        expect(find.text(GameMessages.spiLockedHint), findsNothing);
+      },
+    );
+  });
+}

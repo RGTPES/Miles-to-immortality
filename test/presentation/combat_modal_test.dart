@@ -107,5 +107,68 @@ void main() {
         expect(harness.saveManager.load()?.currentAp, 3);
       },
     );
+
+    testWidgets(
+      'shows both spd strike orders accurately and refuses stale combat result for a different enemyId',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(900, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
+          currentNodeId: 'node_02_bo_suoi_thanh_khe',
+          nodeStates: const <String, NodeStatus>{
+            'node_01_thanh_khe_thon': NodeStatus.unlocked,
+            'node_02_bo_suoi_thanh_khe': NodeStatus.unlocked,
+          },
+        );
+        final harness = await WidgetTestHarness.create(seedPlayer: seed);
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(
+            const Scaffold(body: NodeActionScreen(initialTabIndex: 2)),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Player spd 2 >= enemy_ran_luc_suoi spd 1 => player acts first
+        await tester.tap(
+          find.byKey(const Key('hunt_challenge_enemy_ran_luc_suoi')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text(GameMessages.combatFirstStrikePlayer(2, 1)),
+          findsOneWidget,
+        );
+        expect(find.text(GameMessages.combatHpRatio(0, 4)), findsOneWidget);
+        await tester.tap(find.byKey(const Key('combat_close_button')));
+        await tester.pumpAndSettle();
+
+        // Enemy boss spd 10 > player spd 2 => enemy acts first
+        await tester.tap(
+          find.byKey(const Key('hunt_challenge_enemy_boss_mang_xa')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text(GameMessages.combatFirstStrikeEnemy(10, 2)),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('combat_close_button')));
+        await tester.pumpAndSettle();
+
+        // Mounting CombatModal with mismatched enemyId must show no-result guard
+        await tester.pumpWidget(
+          harness.wrapWithApp(
+            const Scaffold(
+              body: CombatModal(enemyId: 'enemy_ran_luc_suoi'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(GameMessages.combatNoResultMessage), findsOneWidget);
+      },
+    );
   });
 }
