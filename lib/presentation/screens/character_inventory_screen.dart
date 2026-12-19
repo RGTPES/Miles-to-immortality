@@ -46,7 +46,7 @@ class _CharacterInventoryScreenState
         );
       },
     );
-    if (chosenQty == null || chosenQty <= 0) {
+    if (!mounted || chosenQty == null || chosenQty <= 0) {
       return;
     }
     await ref
@@ -434,10 +434,11 @@ class _CharacterInventoryScreenState
                           }
 
                           final req = item.requirements;
-                          final meetsEquipReqs = req == null ||
-                              (player.lv >= req.lv &&
-                                  derived.str >= req.reqStr &&
-                                  derived.dex >= req.reqDex);
+                          final meetsEquipReqs = inventoryEngine.canEquipItem(
+                            state: player,
+                            item: item,
+                            derivedStats: derived,
+                          );
                           final bonusText = item.statsBonus == null
                               ? ''
                               : GameMessages.itemStatsBonusLabel(

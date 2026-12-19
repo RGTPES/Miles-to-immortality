@@ -368,5 +368,127 @@ void main() {
       expect(clamped.state.currentHp, 1);
       expect(clamped.state.storyFlags, contains('flag_event_trap_done'));
     });
+
+    test('reports node lock reasons accurately via getNodeLockReasons', () {
+      final base = PlayerState.initial(initialDate: '2026-12-17');
+      expect(
+        engine.getNodeLockReasons(
+          state: base,
+          targetNodeId: 'node_01_thanh_khe_thon',
+          nodesById: nodesById,
+        ),
+        isEmpty,
+      );
+      expect(
+        engine.getNodeLockReasons(
+          state: base,
+          targetNodeId: 'node_02_bo_suoi_thanh_khe',
+          nodesById: nodesById,
+        ),
+        <NodeLockReason>[
+          NodeLockReason.missingStoryFlags,
+          NodeLockReason.insufficientAp,
+        ],
+      );
+      expect(
+        engine.getNodeLockReasons(
+          state: base.copyWith(currentAp: 5),
+          targetNodeId: 'node_03_rung_sau_ngoai_vi',
+          nodesById: nodesById,
+        ),
+        <NodeLockReason>[NodeLockReason.notAdjacent],
+      );
+    });
+
+    test('distinguishes secret event completion from exclusive forbiddenFlags and checks choice stats', () {
+      const exclusiveEvent = SecretEventDefinition(
+        eventId: 'event_branch',
+        title: 'Ngã Rẽ',
+        apCost: 2,
+        requiredLv: 1,
+        requiredFlags: <String>[],
+        forbiddenFlags: <String>['flag_other_branch_locked', 'flag_branch_done'],
+        repeatable: false,
+        description: 'Nhánh loại trừ.',
+        choices: <SecretEventChoice>[
+          SecretEventChoice(
+            choiceId: 'c1',
+            label: 'Chọn',
+            requiredStat: StatRequirement(stat: 'str', minValue: 5),
+            hpDelta: 0,
+            outcomeText: 'Xong.',
+            rewards: QuestRewards(
+              exp: 10,
+              silver: 5,
+              items: <ItemQuantity>[],
+              setFlags: <String>['flag_branch_done'],
+            ),
+          ),
+        ],
+      );
+
+      final blockedByOther = PlayerState.initial(initialDate: '2026-12-17')
+          .copyWith(storyFlags: const <String>['flag_other_branch_locked']);
+      expect(
+        engine.isSecretEventCompleted(
+          state: blockedByOther,
+          event: exclusiveEvent,
+        ),
+        isFalse,
+      );
+      expect(
+        engine.canTriggerSecretEvent(
+          state: blockedByOther.copyWith(currentAp: 5),
+          event: exclusiveEvent,
+        ),
+        isFalse,
+      );
+
+      final completed = PlayerState.initial(initialDate: '2026-12-17')
+          .copyWith(storyFlags: const <String>['flag_branch_done']);
+      expect(
+        engine.isSecretEventCompleted(
+          state: completed,
+          event: exclusiveEvent,
+        ),
+        isTrue,
+      );
+
+      const weakDerived = DerivedStats(
+        str: 3,
+        dex: 2,
+        con: 2,
+        spi: 0,
+        maxHp: 20,
+        atk: 3,
+        def: 1,
+        spd: 2,
+      );
+      const strongDerived = DerivedStats(
+        str: 5,
+        dex: 2,
+        con: 2,
+        spi: 0,
+        maxHp: 20,
+        atk: 5,
+        def: 1,
+        spd: 2,
+      );
+      expect(engine.getStatValue(weakDerived, 'str'), 3);
+      expect(
+        engine.meetsChoiceStatRequirement(
+          derived: weakDerived,
+          choice: exclusiveEvent.choices.first,
+        ),
+        isFalse,
+      );
+      expect(
+        engine.meetsChoiceStatRequirement(
+          derived: strongDerived,
+          choice: exclusiveEvent.choices.first,
+        ),
+        isTrue,
+      );
+    });
   });
 }

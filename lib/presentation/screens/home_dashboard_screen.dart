@@ -74,11 +74,17 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
         final isToday = player.lastSyncedDate == todayKey;
         final stepsToday = isToday ? player.syncedStepsToday : 0;
         final dailyApEarned = isToday ? player.dailyApEarnedToday : 0;
-        final claimed1k = player.claimedDailyMilestones.contains(
-          '${todayKey}_${HealthStepCalculator.milestone1000Steps}',
+        final stepCalculator = ref.read(healthStepCalculatorProvider);
+        final cultivationEngine = ref.read(cultivationEngineProvider);
+        final claimed1k = stepCalculator.isMilestoneClaimed(
+          state: player,
+          dateKey: todayKey,
+          milestoneSteps: HealthStepCalculator.milestone1000Steps,
         );
-        final claimed2k = player.claimedDailyMilestones.contains(
-          '${todayKey}_${HealthStepCalculator.milestone2000Steps}',
+        final claimed2k = stepCalculator.isMilestoneClaimed(
+          state: player,
+          dateKey: todayKey,
+          milestoneSteps: HealthStepCalculator.milestone2000Steps,
         );
 
         final currentNodeName =
@@ -94,8 +100,10 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
         final apRatio = (player.currentAp / HealthStepCalculator.maxApCapacity)
             .clamp(0.0, 1.0);
 
-        final previewExp =
-            _selectedSecludedAp * stepRewards.secludedCultivationExpPerAp;
+        final previewExp = cultivationEngine.previewSecludedExp(
+          apToSpend: _selectedSecludedAp,
+          progression: progression,
+        );
         final canSeclude = player.currentAp >= _selectedSecludedAp;
 
         return ListView(
@@ -193,17 +201,17 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                     color: AppColors.jadeAccent,
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    alignment: WrapAlignment.spaceBetween,
                     children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          GameMessages.dailyApCapLabel(
-                            dailyApEarned,
-                            HealthStepCalculator.maxDailyAp,
-                          ),
-                          style: theme.textTheme.bodySmall,
+                      Text(
+                        GameMessages.dailyApCapLabel(
+                          dailyApEarned,
+                          HealthStepCalculator.maxDailyAp,
                         ),
+                        style: theme.textTheme.bodySmall,
                       ),
                       Text(
                         GameMessages.remainderStepsLabel(

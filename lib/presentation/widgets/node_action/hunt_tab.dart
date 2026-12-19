@@ -110,18 +110,26 @@ class HuntTab extends ConsumerWidget {
                             )
                           : null,
                       onPressed: () async {
+                        final prevSequence = ref
+                                .read(gameSessionControllerProvider)
+                                .asData
+                                ?.value
+                                .actionSequence ??
+                            0;
                         await ref
                             .read(gameSessionControllerProvider.notifier)
                             .fightEnemy(enemy.enemyId);
                         if (!context.mounted) {
                           return;
                         }
-                        final combatResult = ref
+                        final after = ref
                             .read(gameSessionControllerProvider)
                             .asData
-                            ?.value
-                            .lastCombatResult;
-                        if (combatResult == null) {
+                            ?.value;
+                        if (after == null ||
+                            after.actionSequence <= prevSequence ||
+                            after.shouldShowSnackbar ||
+                            after.lastCombatResult?.enemyId != enemy.enemyId) {
                           return;
                         }
                         await showDialog<void>(

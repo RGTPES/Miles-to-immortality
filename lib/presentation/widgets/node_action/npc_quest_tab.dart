@@ -30,8 +30,42 @@ class NpcQuestTab extends ConsumerWidget {
     GameSessionState session,
     QuestEngine questEngine,
     String questId,
-    QuestObjective objective,
-  ) {
+    QuestObjective objective, {
+    required bool showProgress,
+  }) {
+    if (!showProgress) {
+      switch (objective.type) {
+        case QuestObjectiveType.gather:
+          final itemName =
+              session.catalog.itemsById[objective.targetId]?.name ??
+                  objective.targetId;
+          return GameMessages.questObjectiveRequirement(
+            itemName,
+            objective.requiredCount,
+          );
+        case QuestObjectiveType.kill:
+          final enemyName =
+              session.catalog.enemiesById[objective.targetId]?.name ??
+                  objective.targetId;
+          return GameMessages.questObjectiveRequirement(
+            enemyName,
+            objective.requiredCount,
+          );
+        case QuestObjectiveType.talk:
+          final npcName =
+              session.catalog.npcsById[objective.targetId]?.name ??
+                  objective.targetId;
+          return GameMessages.questObjectiveRequirement(
+            npcName,
+            objective.requiredCount,
+          );
+        case QuestObjectiveType.reachLv:
+          return GameMessages.questObjectiveReachLvRequirement(
+            objective.requiredCount,
+          );
+      }
+    }
+
     final current = questEngine.getObjectiveProgress(
       state: session.player,
       questId: questId,
@@ -147,7 +181,11 @@ class NpcQuestTab extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   for (final quest in catalog.quests.where(
-                    (QuestDefinition q) => q.giverNpcId == npc.npcId,
+                    (QuestDefinition q) =>
+                        q.giverNpcId == npc.npcId &&
+                        !player.activeQuests.containsKey(q.questId) &&
+                        (questEngine.canAcceptQuest(state: player, quest: q) ||
+                            player.completedQuestIds.contains(q.questId)),
                   )) ...<Widget>[
                     const Divider(height: 18),
                     _QuestEntrySection(
@@ -155,7 +193,13 @@ class NpcQuestTab extends ConsumerWidget {
                       session: session,
                       questEngine: questEngine,
                       objectiveLabelBuilder: (QuestObjective obj) =>
-                          _objectiveLabel(session, questEngine, quest.questId, obj),
+                          _objectiveLabel(
+                        session,
+                        questEngine,
+                        quest.questId,
+                        obj,
+                        showProgress: false,
+                      ),
                       rewardItemsText:
                           _formatRewardItems(quest.rewards.items, catalog.itemsById),
                     ),
@@ -186,7 +230,13 @@ class NpcQuestTab extends ConsumerWidget {
                 session: session,
                 questEngine: questEngine,
                 objectiveLabelBuilder: (QuestObjective obj) =>
-                    _objectiveLabel(session, questEngine, quest.questId, obj),
+                    _objectiveLabel(
+                  session,
+                  questEngine,
+                  quest.questId,
+                  obj,
+                  showProgress: true,
+                ),
                 rewardItemsText:
                     _formatRewardItems(quest.rewards.items, catalog.itemsById),
               ),

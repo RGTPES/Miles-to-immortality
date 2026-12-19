@@ -244,11 +244,44 @@ void main() {
       );
 
       expect(defeat.victory, isFalse);
+      expect(defeat.enemyId, 'enemy_boss');
+      expect(defeat.enemyRemainingHp, 200);
+      expect(defeat.playerActedFirst, isFalse);
       expect(defeat.state.currentHp, 8);
       expect(defeat.state.silver, 50);
       expect(defeat.state.currentAp, 3);
       expect(defeat.state.inventory.length, 1);
       expect(defeat.state.inventory.single.quantity, 2);
+    });
+
+    test('populates enemyId, enemyRemainingHp, and playerActedFirst on victory', () {
+      const engine = CombatEngine();
+      final state = PlayerState.initial(initialDate: '2026-12-17').copyWith(
+        bonusStr: 1, // atk = 3, spd = 2
+      );
+      const enemy = EnemyDefinition(
+        enemyId: 'enemy_fast_weak',
+        name: 'Rắn Nhỏ',
+        lv: 1,
+        isBoss: false,
+        stats: EnemyStats(maxHp: 3, atk: 1, def: 0, spd: 2, critRate: 0.0),
+        silverReward: 5,
+        expReward: 5,
+        lootTable: <LootDropEntry>[],
+      );
+
+      final result = engine.fight(
+        state: state,
+        enemy: enemy,
+        progression: progression,
+        itemsById: itemsById,
+        random: _FixedRandom(const <double>[0.99]),
+      );
+
+      expect(result.victory, isTrue);
+      expect(result.enemyId, 'enemy_fast_weak');
+      expect(result.enemyRemainingHp, 0);
+      expect(result.playerActedFirst, isTrue);
     });
   });
 }

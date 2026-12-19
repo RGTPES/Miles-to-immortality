@@ -230,6 +230,7 @@ class _RegionNodeCard extends StatelessWidget {
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
+                const SizedBox(width: 8),
                 StatusPill(
                   label: statusLabel,
                   color: statusColor,
@@ -301,54 +302,17 @@ class _LockedNodeBottomSheetState
     extends ConsumerState<_LockedNodeBottomSheet> {
   bool _isUnlocking = false;
 
-  bool _isAdjacentToUnlocked({
-    required PlayerState player,
-    required NodeDefinition target,
-    required Map<String, NodeDefinition> nodesById,
-  }) {
-    for (final neighborId in target.connectedNodes) {
-      final status = player.nodeStates[neighborId] ?? NodeStatus.locked;
-      if (status != NodeStatus.locked) {
-        return true;
-      }
-    }
-    for (final entry in player.nodeStates.entries) {
-      if (entry.value == NodeStatus.locked) {
-        continue;
-      }
-      final neighbor = nodesById[entry.key];
-      if (neighbor != null && neighbor.connectedNodes.contains(target.nodeId)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  List<String> _buildLockReasons({
-    required PlayerState player,
-    required NodeDefinition node,
-    required Map<String, NodeDefinition> nodesById,
-  }) {
-    final reasons = <String>[];
-    if (!_isAdjacentToUnlocked(
-      player: player,
-      target: node,
-      nodesById: nodesById,
-    )) {
-      reasons.add(GameMessages.nodeLockedReasonAdjacent);
-    }
-    final hasStoryFlags = node.requiredFlags.every(
-      (String flag) => player.storyFlags.contains(flag),
-    );
-    if (!hasStoryFlags) {
-      reasons.add(GameMessages.nodeLockedReasonStory);
-    }
-    if (player.currentAp < node.unlockApCost) {
-      reasons.add(
+  String _lockReasonMessage(
+    NodeLockReason reason,
+    NodeDefinition node,
+    PlayerState player,
+  ) {
+    return switch (reason) {
+      NodeLockReason.notAdjacent => GameMessages.nodeLockedReasonAdjacent,
+      NodeLockReason.missingStoryFlags => GameMessages.nodeLockedReasonStory,
+      NodeLockReason.insufficientAp =>
         GameMessages.nodeLockedReasonAp(node.unlockApCost, player.currentAp),
-      );
-    }
-    return reasons;
+    };
   }
 
   @override
@@ -369,15 +333,18 @@ class _LockedNodeBottomSheetState
       targetNodeId: node.nodeId,
       nodesById: session.catalog.nodesById,
     );
-    final lockReasons = _buildLockReasons(
-      player: player,
-      node: node,
-      nodesById: session.catalog.nodesById,
-    );
+    final lockReasons = explorationEngine
+        .getNodeLockReasons(
+          state: player,
+          targetNodeId: node.nodeId,
+          nodesById: session.catalog.nodesById,
+        )
+        .map((NodeLockReason reason) => _lockReasonMessage(reason, node, player))
+        .toList();
     final theme = Theme.of(context);
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -388,6 +355,7 @@ class _LockedNodeBottomSheetState
                 Expanded(
                   child: Text(node.name, style: theme.textTheme.titleLarge),
                 ),
+                const SizedBox(width: 8),
                 const StatusPill(
                   label: GameMessages.nodeStatusLocked,
                   color: AppColors.bronzeBorder,
@@ -435,6 +403,9 @@ class _LockedNodeBottomSheetState
                       await ref
                           .read(gameSessionControllerProvider.notifier)
                           .unlockNode(node.nodeId);
+                      if (!mounted) {
+                        return;
+                      }
                       final updatedPlayer = ref
                           .read(gameSessionControllerProvider)
                           .asData
@@ -444,11 +415,9 @@ class _LockedNodeBottomSheetState
                         widget.onUnlockedAndEntered();
                         return;
                       }
-                      if (mounted) {
-                        setState(() {
-                          _isUnlocking = false;
-                        });
-                      }
+                      setState(() {
+                        _isUnlocking = false;
+                      });
                     }
                   : null,
               child: Text(GameMessages.unlockFogButton(node.unlockApCost)),

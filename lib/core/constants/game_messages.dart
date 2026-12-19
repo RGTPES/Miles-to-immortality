@@ -217,6 +217,14 @@ class GameMessages {
     return 'Đạt Lv $targetLv (hiện Lv $currentLv)';
   }
 
+  static String questObjectiveRequirement(String targetName, int required) {
+    return '$targetName x$required';
+  }
+
+  static String questObjectiveReachLvRequirement(int targetLv) {
+    return 'Đạt Lv $targetLv';
+  }
+
   static String rewardsSummary(int exp, int silver, String itemsText) {
     final parts = <String>[
       if (exp > 0) '+$exp Tu Vi',
@@ -253,8 +261,7 @@ class GameMessages {
   // Crafting Sub-tab (0 AP strictly)
   static const String stationYQuan = 'Y Quán';
   static const String stationTiemRen = 'Tiệm Rèn';
-  static const String craftingZeroApBanner =
-      '0 AP — Chỉ tốn Bạc & Nguyên liệu';
+  static const String craftingZeroApBanner = 'Chỉ tốn Bạc & Nguyên liệu';
   static const String noRecipesAtStation =
       'Chưa có công thức khả dụng tại trạm này.';
   static const String craftActionButton = 'Chế tác';
@@ -296,6 +303,14 @@ class GameMessages {
     return 'Nguy cơ mất ${hpDelta.abs()} HP';
   }
 
+  static String secretChoiceActionButton(int apCost) {
+    return 'Khám phá (-$apCost AP)';
+  }
+
+  static String secretOutcomeHpLoss(int hpDelta) {
+    return 'Mất ${hpDelta.abs()} Sinh Lực trong quá trình khám phá.';
+  }
+
   static String secretOutcomeDialogTitle(String title) => title;
 
   // Combat Modal (Màn 5)
@@ -316,6 +331,12 @@ class GameMessages {
 
   static String combatFirstStrikeEnemy(int enemySpd, int playerSpd) {
     return 'Thứ tự ra đòn: Địch đi trước (SPD $enemySpd > $playerSpd)';
+  }
+
+  static String combatHpRatio(int current, int max) => 'HP: $current / $max';
+
+  static String combatStatsLine(int atk, int def, int spd) {
+    return 'ATK: $atk • DEF: $def • SPD: $spd';
   }
 
   static String combatTurnEntry({

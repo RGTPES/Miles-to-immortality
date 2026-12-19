@@ -28,20 +28,26 @@ class CombatTurnLog {
 /// Final outcome of a turn-based fight (0 AP).
 class CombatResult {
   const CombatResult({
+    required this.enemyId,
     required this.victory,
     required this.state,
     required this.logs,
     required this.silverGained,
     required this.expGained,
     required this.droppedItems,
+    required this.enemyRemainingHp,
+    required this.playerActedFirst,
   });
 
+  final String enemyId;
   final bool victory;
   final PlayerState state;
   final List<CombatTurnLog> logs;
   final int silverGained;
   final int expGained;
   final List<ItemQuantity> droppedItems;
+  final int enemyRemainingHp;
+  final bool playerActedFirst;
 }
 
 /// Pure-Dart turn-based combat engine per SRS v1.1 (0 AP cost).
@@ -153,23 +159,29 @@ class CombatEngine {
       }
 
       return CombatResult(
+        enemyId: enemy.enemyId,
         victory: true,
         state: nextState,
         logs: logs,
         silverGained: enemy.silverReward,
         expGained: enemy.expReward,
         droppedItems: loot.droppedItems,
+        enemyRemainingHp: 0,
+        playerActedFirst: playerGoesFirst,
       );
     }
 
     final recoveredHp = max(1, (playerStats.maxHp * 0.3).ceil());
     return CombatResult(
+      enemyId: enemy.enemyId,
       victory: false,
       state: state.copyWith(currentHp: recoveredHp),
       logs: logs,
       silverGained: 0,
       expGained: 0,
       droppedItems: const <ItemQuantity>[],
+      enemyRemainingHp: max(0, enemyHp),
+      playerActedFirst: playerGoesFirst,
     );
   }
 

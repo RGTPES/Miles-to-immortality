@@ -212,5 +212,27 @@ void main() {
       expect(result.state.savedRemainderSteps, 400);
       expect(result.state.currentExp, 30);
     });
+
+    test('checks claimed milestone via isMilestoneClaimed helper', () {
+      final state = PlayerState.initial(initialDate: '2026-12-17').copyWith(
+        claimedDailyMilestones: const <String>['2026-12-17_1000'],
+      );
+      expect(
+        calculator.isMilestoneClaimed(
+          state: state,
+          dateKey: '2026-12-17',
+          milestoneSteps: 1000,
+        ),
+        isTrue,
+      );
+      expect(
+        calculator.isMilestoneClaimed(
+          state: state,
+          dateKey: '2026-12-17',
+          milestoneSteps: 2000,
+        ),
+        isFalse,
+      );
+    });
   });
 }

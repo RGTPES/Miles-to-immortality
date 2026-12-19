@@ -217,6 +217,24 @@ class InventoryEngine {
     );
   }
 
+  /// Returns true when [item] is equippable and [state]/[derivedStats] satisfy its requirements.
+  bool canEquipItem({
+    required PlayerState state,
+    required ItemDefinition item,
+    required DerivedStats derivedStats,
+  }) {
+    if (item.category != ItemCategory.equipment || item.equipSlot == null) {
+      return false;
+    }
+    final req = item.requirements;
+    if (req == null) {
+      return true;
+    }
+    return state.lv >= req.lv &&
+        derivedStats.str >= req.reqStr &&
+        derivedStats.dex >= req.reqDex;
+  }
+
   /// Equips an item if `lv`, `req_str`, and `req_dex` are satisfied, swapping any previous piece back to inventory.
   InventoryActionResult equipItem({
     required PlayerState state,
@@ -252,17 +270,12 @@ class InventoryEngine {
       progression: progression,
       itemsById: itemsById,
     );
-    final req = item.requirements;
-    if (req != null) {
-      if (state.lv < req.lv ||
-          derived.str < req.reqStr ||
-          derived.dex < req.reqDex) {
-        return InventoryActionResult(
-          success: false,
-          state: state,
-          message: 'Chưa đủ cấp độ hoặc thuộc tính để trang bị ${item.name}.',
-        );
-      }
+    if (!canEquipItem(state: state, item: item, derivedStats: derived)) {
+      return InventoryActionResult(
+        success: false,
+        state: state,
+        message: 'Chưa đủ cấp độ hoặc thuộc tính để trang bị ${item.name}.',
+      );
     }
 
     final slot = item.equipSlot!;

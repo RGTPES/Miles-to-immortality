@@ -16,37 +16,6 @@ class SecretEventsTab extends ConsumerWidget {
 
   final NodeDefinition node;
 
-  int _statValue(DerivedStats derived, String statKey) {
-    switch (statKey) {
-      case 'str':
-        return derived.str;
-      case 'dex':
-        return derived.dex;
-      case 'con':
-        return derived.con;
-      case 'spi':
-        return derived.spi;
-      default:
-        return 0;
-    }
-  }
-
-  bool _isCompleted(PlayerState player, SecretEventDefinition event) {
-    if (event.repeatable) {
-      return false;
-    }
-    for (final flag in event.forbiddenFlags) {
-      if (player.storyFlags.contains(flag)) {
-        return true;
-      }
-    }
-    if (event.forbiddenFlags.isEmpty &&
-        player.storyFlags.contains('flag_${event.eventId}_done')) {
-      return true;
-    }
-    return false;
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(gameSessionControllerProvider).asData?.value;
@@ -76,7 +45,10 @@ class SecretEventsTab extends ConsumerWidget {
           Builder(
             builder: (BuildContext context) {
               final event = node.secretEvents[i];
-              final completed = _isCompleted(player, event);
+              final completed = explorationEngine.isSecretEventCompleted(
+                state: player,
+                event: event,
+              );
               final canTrigger = explorationEngine.canTriggerSecretEvent(
                 state: player,
                 event: event,
@@ -138,9 +110,15 @@ class SecretEventsTab extends ConsumerWidget {
                           final reqStat = choice.requiredStat;
                           final actualStat = reqStat == null
                               ? 0
-                              : _statValue(derived, reqStat.stat);
-                          final meetsStat = reqStat == null ||
-                              actualStat >= reqStat.minValue;
+                              : explorationEngine.getStatValue(
+                                  derived,
+                                  reqStat.stat,
+                                );
+                          final meetsStat =
+                              explorationEngine.meetsChoiceStatRequirement(
+                            derived: derived,
+                            choice: choice,
+                          );
 
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
@@ -252,6 +230,26 @@ class SecretEventsTab extends ConsumerWidget {
                                                             .start,
                                                     children: <Widget>[
                                                       Text(outcome.outcomeText),
+                                                      if (choice.hpDelta <
+                                                          0) ...<Widget>[
+                                                        const SizedBox(
+                                                          height: 8,
+                                                        ),
+                                                        Text(
+                                                          GameMessages
+                                                              .secretOutcomeHpLoss(
+                                                            choice.hpDelta,
+                                                          ),
+                                                          style: theme.textTheme
+                                                              .bodySmall
+                                                              ?.copyWith(
+                                                            color: AppColors
+                                                                .cinnabarAccent,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                      ],
                                                       const SizedBox(height: 10),
                                                       Text(
                                                         GameMessages
@@ -290,7 +288,7 @@ class SecretEventsTab extends ConsumerWidget {
                                           }
                                         : null,
                                     child: Text(
-                                      GameMessages.secretEventCostBadge(
+                                      GameMessages.secretChoiceActionButton(
                                         event.apCost,
                                       ),
                                     ),

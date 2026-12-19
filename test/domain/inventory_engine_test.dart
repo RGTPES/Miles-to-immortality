@@ -331,5 +331,62 @@ void main() {
         isTrue,
       );
     });
+
+    test('evaluates canEquipItem accurately across category, lv, str, and dex', () {
+      final state = PlayerState.initial(initialDate: '2026-12-17').copyWith(lv: 3);
+      const okStats = DerivedStats(
+        str: 6,
+        dex: 5,
+        con: 5,
+        spi: 0,
+        maxHp: 35,
+        atk: 6,
+        def: 2,
+        spd: 5,
+      );
+      const lowStrStats = DerivedStats(
+        str: 5,
+        dex: 5,
+        con: 5,
+        spi: 0,
+        maxHp: 35,
+        atk: 5,
+        def: 2,
+        spd: 5,
+      );
+
+      expect(
+        engine.canEquipItem(
+          state: state,
+          item: itemsById['item_mat_sat_tho']!,
+          derivedStats: okStats,
+        ),
+        isFalse,
+      );
+      expect(
+        engine.canEquipItem(
+          state: state,
+          item: itemsById['item_wpn_hac_thiet_kiem']!,
+          derivedStats: lowStrStats,
+        ),
+        isFalse,
+      );
+      expect(
+        engine.canEquipItem(
+          state: state.copyWith(lv: 2),
+          item: itemsById['item_wpn_hac_thiet_kiem']!,
+          derivedStats: okStats,
+        ),
+        isFalse,
+      );
+      expect(
+        engine.canEquipItem(
+          state: state,
+          item: itemsById['item_wpn_hac_thiet_kiem']!,
+          derivedStats: okStats,
+        ),
+        isTrue,
+      );
+    });
   });
 }

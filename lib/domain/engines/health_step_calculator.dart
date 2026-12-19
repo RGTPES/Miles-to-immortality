@@ -39,6 +39,15 @@ class HealthStepCalculator {
   static const int maxApCapacity = 100;
   static const int maxOfflineBackfillDays = 14;
 
+  /// Returns true if the daily step milestone for [dateKey] and [milestoneSteps] was already claimed.
+  bool isMilestoneClaimed({
+    required PlayerState state,
+    required String dateKey,
+    required int milestoneSteps,
+  }) {
+    return state.claimedDailyMilestones.contains('${dateKey}_$milestoneSteps');
+  }
+
   /// Processes daily step records (up to 14 most recent days ending at [todayDateKey]).
   StepSyncResult syncDailySteps({
     required PlayerState state,

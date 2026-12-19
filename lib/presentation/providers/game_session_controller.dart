@@ -234,12 +234,15 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     }
 
     final resolvedCombat = CombatResult(
+      enemyId: combatResult.enemyId,
       victory: combatResult.victory,
       state: nextPlayer,
       logs: combatResult.logs,
       silverGained: combatResult.silverGained,
       expGained: combatResult.expGained,
       droppedItems: combatResult.droppedItems,
+      enemyRemainingHp: combatResult.enemyRemainingHp,
+      playerActedFirst: combatResult.playerActedFirst,
     );
 
     await _commitPlayerState(

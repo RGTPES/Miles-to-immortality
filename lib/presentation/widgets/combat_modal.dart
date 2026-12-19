@@ -36,7 +36,7 @@ class CombatModal extends ConsumerWidget {
     final derived = session.derivedStats;
     final itemsById = session.catalog.itemsById;
 
-    if (enemy == null || result == null) {
+    if (enemy == null || result == null || result.enemyId != enemyId) {
       return Dialog(
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -60,7 +60,6 @@ class CombatModal extends ConsumerWidget {
       );
     }
 
-    final playerFirst = derived.spd >= enemy.stats.spd;
     final lootSummary = result.droppedItems
         .map((ItemQuantity drop) {
           final name = itemsById[drop.itemId]?.name ?? drop.itemId;
@@ -71,14 +70,19 @@ class CombatModal extends ConsumerWidget {
             ?.enemyIds
             .contains(enemyId) ??
         false;
+    final maxDialogHeight = MediaQuery.sizeOf(context).height * 0.85;
 
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 500, maxHeight: 620),
-        child: Padding(
+        constraints: BoxConstraints(
+          maxWidth: 500,
+          maxHeight: maxDialogHeight,
+        ),
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Row(
@@ -98,24 +102,32 @@ class CombatModal extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  if (enemy.isBoss)
+                  if (enemy.isBoss) ...<Widget>[
+                    const SizedBox(width: 8),
                     const StatusPill(
                       label: GameMessages.bossBadge,
                       color: AppColors.cinnabarAccent,
                       filled: true,
                     ),
+                  ],
                 ],
               ),
               const SizedBox(height: 10),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Expanded(
                     child: _CombatantStatsCard(
                       title: GameMessages.combatPlayerLabel,
-                      hp: '${result.state.currentHp}/${derived.maxHp}',
-                      atk: derived.atk,
-                      def: derived.def,
-                      spd: derived.spd,
+                      hpLine: GameMessages.combatHpRatio(
+                        result.state.currentHp,
+                        derived.maxHp,
+                      ),
+                      statsLine: GameMessages.combatStatsLine(
+                        derived.atk,
+                        derived.def,
+                        derived.spd,
+                      ),
                       accentColor: AppColors.jadeAccent,
                     ),
                   ),
@@ -124,10 +136,15 @@ class CombatModal extends ConsumerWidget {
                     child: _CombatantStatsCard(
                       title:
                           '${enemy.name} (${GameMessages.enemyLevelBadge(enemy.lv)})',
-                      hp: '${enemy.stats.maxHp}',
-                      atk: enemy.stats.atk,
-                      def: enemy.stats.def,
-                      spd: enemy.stats.spd,
+                      hpLine: GameMessages.combatHpRatio(
+                        result.enemyRemainingHp,
+                        enemy.stats.maxHp,
+                      ),
+                      statsLine: GameMessages.combatStatsLine(
+                        enemy.stats.atk,
+                        enemy.stats.def,
+                        enemy.stats.spd,
+                      ),
                       accentColor: AppColors.cinnabarAccent,
                     ),
                   ),
@@ -135,7 +152,7 @@ class CombatModal extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               StatusPill(
-                label: playerFirst
+                label: result.playerActedFirst
                     ? GameMessages.combatFirstStrikePlayer(
                         derived.spd,
                         enemy.stats.spd,
@@ -145,7 +162,7 @@ class CombatModal extends ConsumerWidget {
                         derived.spd,
                       ),
                 icon: Icons.speed,
-                color: playerFirst
+                color: result.playerActedFirst
                     ? AppColors.jadeAccent
                     : AppColors.cinnabarAccent,
               ),
@@ -155,59 +172,59 @@ class CombatModal extends ConsumerWidget {
                 style: theme.textTheme.titleSmall,
               ),
               const SizedBox(height: 6),
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.inkBackground,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: AppColors.bronzeBorder.withValues(alpha: 0.6),
-                    ),
+              Container(
+                constraints: const BoxConstraints(maxHeight: 180),
+                decoration: BoxDecoration(
+                  color: AppColors.inkBackground,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: AppColors.bronzeBorder.withValues(alpha: 0.6),
                   ),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.all(10),
-                    itemCount: result.logs.length,
-                    separatorBuilder: (BuildContext context, int index) =>
-                        const Divider(height: 10),
-                    itemBuilder: (BuildContext context, int index) {
-                      final log = result.logs[index];
-                      final actorName = log.actor == CombatActor.player
-                          ? GameMessages.combatPlayerLabel
-                          : enemy.name;
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              GameMessages.combatTurnEntry(
-                                turn: log.turn,
-                                actorName: actorName,
-                                damage: log.damage,
-                                isCrit: log.isCrit,
-                                remainingHp: log.targetRemainingHp,
-                              ),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: log.isCrit
-                                    ? AppColors.cinnabarAccent
-                                    : AppColors.parchmentText,
-                                fontWeight: log.isCrit
-                                    ? FontWeight.w700
-                                    : FontWeight.w400,
-                              ),
+                ),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.all(10),
+                  itemCount: result.logs.length,
+                  separatorBuilder: (BuildContext context, int index) =>
+                      const Divider(height: 10),
+                  itemBuilder: (BuildContext context, int index) {
+                    final log = result.logs[index];
+                    final actorName = log.actor == CombatActor.player
+                        ? GameMessages.combatPlayerLabel
+                        : enemy.name;
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            GameMessages.combatTurnEntry(
+                              turn: log.turn,
+                              actorName: actorName,
+                              damage: log.damage,
+                              isCrit: log.isCrit,
+                              remainingHp: log.targetRemainingHp,
+                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: log.isCrit
+                                  ? AppColors.cinnabarAccent
+                                  : AppColors.parchmentText,
+                              fontWeight: log.isCrit
+                                  ? FontWeight.w700
+                                  : FontWeight.w400,
                             ),
                           ),
-                          if (log.isCrit) ...<Widget>[
-                            const SizedBox(width: 6),
-                            const StatusPill(
-                              label: GameMessages.combatCritTag,
-                              color: AppColors.cinnabarAccent,
-                              filled: true,
-                            ),
-                          ],
+                        ),
+                        if (log.isCrit) ...<Widget>[
+                          const SizedBox(width: 6),
+                          const StatusPill(
+                            label: GameMessages.combatCritTag,
+                            color: AppColors.cinnabarAccent,
+                            filled: true,
+                          ),
                         ],
-                      );
-                    },
-                  ),
+                      ],
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 12),
@@ -277,28 +294,26 @@ class CombatModal extends ConsumerWidget {
                       ),
               ),
               const SizedBox(height: 12),
-              Row(
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
                 children: <Widget>[
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const Key('combat_rematch_button'),
-                      onPressed: canRematch
-                          ? () async {
-                              await ref
-                                  .read(gameSessionControllerProvider.notifier)
-                                  .fightEnemy(enemyId);
-                            }
-                          : null,
-                      child: const Text(GameMessages.combatRematchButton),
-                    ),
+                  OutlinedButton(
+                    key: const Key('combat_rematch_button'),
+                    onPressed: canRematch
+                        ? () async {
+                            await ref
+                                .read(gameSessionControllerProvider.notifier)
+                                .fightEnemy(enemyId);
+                          }
+                        : null,
+                    child: const Text(GameMessages.combatRematchButton),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ElevatedButton(
-                      key: const Key('combat_close_button'),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text(GameMessages.closeButton),
-                    ),
+                  ElevatedButton(
+                    key: const Key('combat_close_button'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text(GameMessages.closeButton),
                   ),
                 ],
               ),
@@ -313,18 +328,14 @@ class CombatModal extends ConsumerWidget {
 class _CombatantStatsCard extends StatelessWidget {
   const _CombatantStatsCard({
     required this.title,
-    required this.hp,
-    required this.atk,
-    required this.def,
-    required this.spd,
+    required this.hpLine,
+    required this.statsLine,
     required this.accentColor,
   });
 
   final String title;
-  final String hp;
-  final int atk;
-  final int def;
-  final int spd;
+  final String hpLine;
+  final String statsLine;
   final Color accentColor;
 
   @override
@@ -343,16 +354,16 @@ class _CombatantStatsCard extends StatelessWidget {
           Text(
             title,
             style: theme.textTheme.labelLarge?.copyWith(color: accentColor),
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 4),
           Text(
-            'HP: $hp',
+            hpLine,
             style: theme.textTheme.bodySmall,
           ),
           Text(
-            'ATK: $atk  DEF: $def  SPD: $spd',
+            statsLine,
             style: theme.textTheme.bodySmall,
           ),
         ],

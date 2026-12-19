@@ -37,12 +37,50 @@ class SecretEventResult {
   final List<ItemQuantity> grantedItems;
 }
 
+/// Reason why a locked map node cannot currently be unlocked.
+enum NodeLockReason {
+  notAdjacent,
+  missingStoryFlags,
+  insufficientAp,
+}
+
 /// Pure-Dart engine managing the 9-node map, gathering (1 AP), and secret events (2-3 AP).
 class ExplorationEngine {
   const ExplorationEngine();
 
   static const CultivationEngine _cultivationEngine = CultivationEngine();
   static const InventoryEngine _inventoryEngine = InventoryEngine();
+
+  /// Returns all reasons preventing [targetNodeId] from being unlocked right now.
+  List<NodeLockReason> getNodeLockReasons({
+    required PlayerState state,
+    required String targetNodeId,
+    required Map<String, NodeDefinition> nodesById,
+  }) {
+    final target = nodesById[targetNodeId];
+    if (target == null) {
+      return const <NodeLockReason>[];
+    }
+    final status = state.nodeStates[targetNodeId] ?? NodeStatus.locked;
+    if (status != NodeStatus.locked) {
+      return const <NodeLockReason>[];
+    }
+    final reasons = <NodeLockReason>[];
+    if (!_isAdjacentToUnlocked(
+      state: state,
+      target: target,
+      nodesById: nodesById,
+    )) {
+      reasons.add(NodeLockReason.notAdjacent);
+    }
+    if (!target.requiredFlags.every(state.storyFlags.contains)) {
+      reasons.add(NodeLockReason.missingStoryFlags);
+    }
+    if (state.currentAp < target.unlockApCost) {
+      reasons.add(NodeLockReason.insufficientAp);
+    }
+    return reasons;
+  }
 
   /// Checks whether [targetNodeId] can be unlocked from an already-unlocked connected node.
   bool canUnlockNode({
@@ -58,19 +96,11 @@ class ExplorationEngine {
     if (status != NodeStatus.locked) {
       return false;
     }
-    if (state.currentAp < target.unlockApCost) {
-      return false;
-    }
-    for (final flag in target.requiredFlags) {
-      if (!state.storyFlags.contains(flag)) {
-        return false;
-      }
-    }
-    return _isAdjacentToUnlocked(
+    return getNodeLockReasons(
       state: state,
-      target: target,
+      targetNodeId: targetNodeId,
       nodesById: nodesById,
-    );
+    ).isEmpty;
   }
 
   /// Unlocks a connected locked node by spending `unlock_ap_cost` (1-2 AP).
@@ -239,6 +269,45 @@ class ExplorationEngine {
     );
   }
 
+  /// Returns the integer value of a stat key (`str`, `dex`, `con`, `spi`) from [derived].
+  int getStatValue(DerivedStats derived, String statKey) {
+    return switch (statKey) {
+      'str' => derived.str,
+      'dex' => derived.dex,
+      'con' => derived.con,
+      'spi' => derived.spi,
+      _ => 0,
+    };
+  }
+
+  /// Checks whether [derived] satisfies the optional stat requirement on [choice].
+  bool meetsChoiceStatRequirement({
+    required DerivedStats derived,
+    required SecretEventChoice choice,
+  }) {
+    final reqStat = choice.requiredStat;
+    if (reqStat == null) {
+      return true;
+    }
+    return getStatValue(derived, reqStat.stat) >= reqStat.minValue;
+  }
+
+  /// Returns true when a non-repeatable secret event has already been completed by one of its choices.
+  /// Distinguishes genuine completion from events merely blocked by exclusive `forbiddenFlags`.
+  bool isSecretEventCompleted({
+    required PlayerState state,
+    required SecretEventDefinition event,
+  }) {
+    if (event.repeatable) {
+      return false;
+    }
+    final completionFlags = <String>{
+      for (final choice in event.choices) ...choice.rewards.setFlags,
+      if (event.forbiddenFlags.isEmpty) 'flag_${event.eventId}_done',
+    };
+    return completionFlags.any(state.storyFlags.contains);
+  }
+
   /// Checks whether [event] is currently eligible to trigger.
   bool canTriggerSecretEvent({
     required PlayerState state,
@@ -316,22 +385,12 @@ class ExplorationEngine {
       progression: progression,
       itemsById: itemsById,
     );
-    final reqStat = choice.requiredStat;
-    if (reqStat != null) {
-      final actual = switch (reqStat.stat) {
-        'str' => derived.str,
-        'dex' => derived.dex,
-        'con' => derived.con,
-        'spi' => derived.spi,
-        _ => 0,
-      };
-      if (actual < reqStat.minValue) {
-        return SecretEventResult(
-          success: false,
-          state: state,
-          message: 'Thuộc tính chưa đạt mức yêu cầu.',
-        );
-      }
+    if (!meetsChoiceStatRequirement(derived: derived, choice: choice)) {
+      return SecretEventResult(
+        success: false,
+        state: state,
+        message: 'Thuộc tính chưa đạt mức yêu cầu.',
+      );
     }
 
     final nextFlags = List<String>.from(state.storyFlags);

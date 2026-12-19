@@ -258,5 +258,20 @@ void main() {
       expect(lv9Stats.maxHp, 10 + 16 * 5);
       expect(lv9.state.currentHp, 90);
     });
+
+    test('previewSecludedExp returns configured EXP for 1..5 AP and 0 otherwise', () {
+      expect(
+        engine.previewSecludedExp(apToSpend: 0, progression: progression),
+        0,
+      );
+      expect(
+        engine.previewSecludedExp(apToSpend: 6, progression: progression),
+        0,
+      );
+      expect(
+        engine.previewSecludedExp(apToSpend: 3, progression: progression),
+        75,
+      );
+    });
   });
 }

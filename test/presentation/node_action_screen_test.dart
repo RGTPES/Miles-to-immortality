@@ -61,7 +61,7 @@ void main() {
         expect(find.textContaining('Mãng Xà Khe Suối: 0 / 1'), findsWidgets);
 
         final completeBtn = tester.widget<ElevatedButton>(
-          find.byKey(const Key('quest_complete_quest_main_01')).first,
+          find.byKey(const Key('quest_complete_quest_main_01')),
         );
         expect(completeBtn.onPressed, isNull);
       },

@@ -23,6 +23,18 @@ class CultivationEngine {
   static const int minSecludedAp = 1;
   static const int maxSecludedAp = 5;
 
+  /// Previews cultivation EXP gained when spending [apToSpend] AP in secluded cultivation.
+  /// Returns `0` if [apToSpend] is outside `[minSecludedAp, maxSecludedAp]`.
+  int previewSecludedExp({
+    required int apToSpend,
+    required StatsProgressionConfig progression,
+  }) {
+    if (apToSpend < minSecludedAp || apToSpend > maxSecludedAp) {
+      return 0;
+    }
+    return apToSpend * progression.stepRewards.secludedCultivationExpPerAp;
+  }
+
   /// Computes integer derived stats from base level stats, free bonuses, and equipped items.
   DerivedStats computeDerivedStats({
     required PlayerState state,
