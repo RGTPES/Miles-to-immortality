@@ -58,5 +58,5 @@ Bám sát nguồn chân lý tại [AGENTS.md](AGENTS.md) và đặc tả tại [
 
 ## Phase 5 — Widget/Integration Tests & Kiểm Duyệt Cuối
 - [x] Bổ sung Widget & Integration tests cho 6 màn hình và luồng chơi chính trong `test/`.
-- [ ] Rà soát toàn bộ thay đổi theo checklist `.agents/reviewer.md`.
+- [x] Rà soát toàn bộ thay đổi theo checklist `.agents/reviewer.md`.
 - [x] Chạy `.\scripts\verify.ps1` đầy đủ (exit code `0`) trước khi đóng gói MVP Phase 1.
