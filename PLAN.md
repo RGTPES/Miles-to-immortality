@@ -47,14 +47,14 @@ Bám sát nguồn chân lý tại [AGENTS.md](AGENTS.md) và đặc tả tại [
 - [x] Chạy kiểm tra đầy đủ `.\scripts\verify.ps1` (không `-CodeOnly`) vượt qua sạch lỗi.
 
 ## Phase 4 — Giao Diện Thủy Mặc Cổ Phong (`lib/presentation/`)
-- [ ] Thiết lập bảng màu & Typography thống nhất (`#121417`, `#1E1C1A`, `#8C734B`, `#3AAFA9`, `#C84B31`, `#EAE0D5`), 0 hardcode text/chỉ số gameplay trong `presentation/`.
-- [ ] Hoàn thiện 6 màn hình MVP:
-  - [ ] 1. Splash & Permission Gate (kèm Debug Step Simulator chỉ hiện khi `kDebugMode`).
-  - [ ] 2. Home Dashboard / Động Phủ (mốc 1k/2k bước, bình `AP/100`, Bạc, Bế quan tu luyện).
-  - [ ] 3. Region Map (sơ đồ 9 điểm nút Vùng 1: `locked` / `unlocked` / `cleared`).
-  - [ ] 4. Node Action View (NPC, Thu thập, Săn thú, Chế tác Y Quán / Tiệm Rèn, Kỳ ngộ).
-  - [ ] 5. Turn-based Combat Modal (hiển thị lượt đánh theo `spd`, log chi tiết, thưởng/thua).
-  - [ ] 6. Character & Inventory (cộng điểm tiềm năng, 3 ô trang bị, dùng/bán vật phẩm, đột phá cảnh giới).
+- [x] Thiết lập bảng màu & Typography thống nhất (`#121417`, `#1E1C1A`, `#8C734B`, `#3AAFA9`, `#C84B31`, `#EAE0D5`), 0 hardcode text/chỉ số gameplay trong `presentation/`.
+- [x] Hoàn thiện 6 màn hình MVP:
+  - [x] 1. Splash & Permission Gate (kèm Debug Step Simulator chỉ hiện khi `kDebugMode`).
+  - [x] 2. Home Dashboard / Động Phủ (mốc 1k/2k bước, bình `AP/100`, Bạc, Bế quan tu luyện).
+  - [x] 3. Region Map (sơ đồ 9 điểm nút Vùng 1: `locked` / `unlocked` / `cleared`).
+  - [x] 4. Node Action View (NPC, Thu thập, Săn thú, Chế tác Y Quán / Tiệm Rèn, Kỳ ngộ).
+  - [x] 5. Turn-based Combat Modal (hiển thị lượt đánh theo `spd`, log chi tiết, thưởng/thua).
+  - [x] 6. Character & Inventory (cộng điểm tiềm năng, 3 ô trang bị, dùng/bán vật phẩm, đột phá cảnh giới).
 
 ## Phase 5 — Widget/Integration Tests & Kiểm Duyệt Cuối
 - [ ] Bổ sung Widget & Integration tests cho 6 màn hình và luồng chơi chính trong `test/`.

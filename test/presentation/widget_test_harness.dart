@@ -110,11 +110,15 @@ class FakeHealthPlatformClient implements HealthPlatformClient {
 }
 
 class _FixedRandom implements Random {
-  @override
-  bool nextBool() => false;
+  const _FixedRandom(this._value);
+
+  final double _value;
 
   @override
-  double nextDouble() => 0.99;
+  bool nextBool() => _value < 0.5;
+
+  @override
+  double nextDouble() => _value;
 
   @override
   int nextInt(int max) => 0;
@@ -125,11 +129,13 @@ class WidgetTestHarness {
     required this.saveManager,
     required this.healthClient,
     required this.fixedNow,
+    required this.fixedRandomDouble,
   });
 
   final SaveManager saveManager;
   final FakeHealthPlatformClient healthClient;
   final DateTime fixedNow;
+  final double fixedRandomDouble;
 
   static Future<WidgetTestHarness> create({
     bool hcAvailable = true,
@@ -139,6 +145,7 @@ class WidgetTestHarness {
     Map<String, int> stepsByDay = const <String, int>{},
     PlayerState? seedPlayer,
     DateTime? now,
+    double fixedRandomDouble = 0.99,
   }) async {
     return WidgetTestHarness._(
       saveManager: InMemorySaveManager(seedPlayer),
@@ -149,6 +156,7 @@ class WidgetTestHarness {
         throwOnConfigure: throwOnConfigure,
       ),
       fixedNow: now ?? DateTime(2026, 12, 18, 9, 30),
+      fixedRandomDouble: fixedRandomDouble,
     );
   }
 
@@ -158,7 +166,7 @@ class WidgetTestHarness {
     );
     return <dynamic>[
       clockProvider.overrideWithValue(() => fixedNow),
-      randomProvider.overrideWithValue(_FixedRandom()),
+      randomProvider.overrideWithValue(_FixedRandom(fixedRandomDouble)),
       assetDataRepositoryProvider.overrideWithValue(buildFakeRepository()),
       saveManagerProvider.overrideWith((Ref ref) async => saveManager),
       healthStepServiceProvider.overrideWithValue(
@@ -200,9 +208,81 @@ class WidgetTestHarness {
             if (i > 0) region1NodeIds[i - 1],
             if (i < region1NodeIds.length - 1) region1NodeIds[i + 1],
           ],
-          'gather_activities': const <Map<String, dynamic>>[],
-          'secret_events': const <Map<String, dynamic>>[],
-          'enemy_ids': const <String>[],
+          'gather_activities': i == 0
+              ? <Map<String, dynamic>>[
+                  <String, dynamic>{
+                    'activity_id': 'gather_herbs_node_01',
+                    'name': 'Hái cỏ rìa thôn',
+                    'ap_cost': 1,
+                    'loot_table': <Map<String, dynamic>>[
+                      <String, dynamic>{
+                        'item_id': 'item_mat_co_chi_huyet',
+                        'drop_rate': 1.0,
+                        'min_qty': 2,
+                        'max_qty': 2,
+                        'pity_limit': 1,
+                      },
+                    ],
+                  },
+                ]
+              : const <Map<String, dynamic>>[],
+          'secret_events': i == 0
+              ? <Map<String, dynamic>>[
+                  <String, dynamic>{
+                    'event_id': 'event_01',
+                    'title': 'Bụi Lau Rìa Thôn',
+                    'ap_cost': 2,
+                    'required_lv': 1,
+                    'required_flags': const <String>[],
+                    'forbidden_flags': const <String>[],
+                    'repeatable': false,
+                    'description': 'Bụi lau lạnh lẽo sát bức tường sương.',
+                    'choices': <Map<String, dynamic>>[
+                      <String, dynamic>{
+                        'choice_id': 'choice_con',
+                        'label': 'Tiến sâu dò tìm (Cần CON >= 2)',
+                        'required_stat': <String, dynamic>{
+                          'stat': 'con',
+                          'min_value': 2,
+                        },
+                        'hp_delta': 0,
+                        'outcome_text': 'Tìm thấy bạc vụn và dược thảo.',
+                        'rewards': <String, dynamic>{
+                          'exp': 20,
+                          'silver': 15,
+                          'items': <Map<String, dynamic>>[
+                            <String, dynamic>{
+                              'item_id': 'item_mat_co_chi_huyet',
+                              'quantity': 1,
+                            },
+                          ],
+                          'set_flags': const <String>['flag_event_01_done'],
+                        },
+                      },
+                      <String, dynamic>{
+                        'choice_id': 'choice_risk',
+                        'label': 'Liều mình luồn bụi gai',
+                        'required_stat': null,
+                        'hp_delta': -4,
+                        'outcome_text': 'Bị gai cào nhưng nhặt được bạc.',
+                        'rewards': <String, dynamic>{
+                          'exp': 10,
+                          'silver': 8,
+                          'items': const <Map<String, dynamic>>[],
+                          'set_flags': const <String>['flag_event_01_done'],
+                        },
+                      },
+                    ],
+                  },
+                ]
+              : const <Map<String, dynamic>>[],
+          'enemy_ids': i == 1
+              ? const <String>[
+                  'enemy_ran_luc_suoi',
+                  'enemy_boss_mang_xa',
+                  'enemy_thu_vuong_bat_bai',
+                ]
+              : const <String>[],
           'npc_ids':
               i == 0 ? const <String>['npc_truong_thon'] : const <String>[],
           'description': 'Mô tả khu vực ${i + 1}.',
@@ -235,7 +315,12 @@ class WidgetTestHarness {
               'lv': 2,
               'realm_name': '1. Luyện Bì',
               'required_exp': 150,
-              'required_items': const <Map<String, dynamic>>[],
+              'required_items': <Map<String, dynamic>>[
+                <String, dynamic>{
+                  'item_id': 'item_med_thang_duoc_luyen_bi',
+                  'quantity': 1,
+                },
+              ],
               'base_stats': <String, dynamic>{
                 'str': 3,
                 'dex': 3,
@@ -244,11 +329,61 @@ class WidgetTestHarness {
               },
               'free_stat_points': 1,
             },
+            <String, dynamic>{
+              'lv': 3,
+              'realm_name': 'Khai Linh',
+              'required_exp': 200,
+              'required_items': const <Map<String, dynamic>>[],
+              'base_stats': <String, dynamic>{
+                'str': 5,
+                'dex': 5,
+                'con': 6,
+                'spi': 5,
+              },
+              'free_stat_points': 2,
+            },
           ],
         }),
         AssetDataRepository.nodesPath: jsonEncode(nodes),
-        AssetDataRepository.questsPath:
-            jsonEncode(const <Map<String, dynamic>>[]),
+        AssetDataRepository.questsPath: jsonEncode(<Map<String, dynamic>>[
+          <String, dynamic>{
+            'quest_id': 'quest_main_01',
+            'title': 'Dọn Rắn Ven Suối',
+            'type': 'main',
+            'giver_npc_id': 'npc_truong_thon',
+            'required_lv': 1,
+            'required_flags': const <String>['flag_met_truong_thon'],
+            'objectives': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'type': 'gather',
+                'target_id': 'item_mat_co_chi_huyet',
+                'required_count': 2,
+              },
+              <String, dynamic>{
+                'type': 'kill',
+                'target_id': 'enemy_boss_mang_xa',
+                'required_count': 1,
+              },
+              <String, dynamic>{
+                'type': 'talk',
+                'target_id': 'npc_truong_thon',
+                'required_count': 1,
+              },
+              <String, dynamic>{
+                'type': 'reach_lv',
+                'target_id': 'lv_1',
+                'required_count': 1,
+              },
+            ],
+            'rewards': <String, dynamic>{
+              'exp': 50,
+              'silver': 20,
+              'items': const <Map<String, dynamic>>[],
+              'set_flags': const <String>['flag_quest_01_done'],
+            },
+            'description': 'Thu thập thảo dược và hạ mãng xà.',
+          },
+        ]),
         AssetDataRepository.npcsPath: jsonEncode(<Map<String, dynamic>>[
           <String, dynamic>{
             'npc_id': 'npc_truong_thon',
@@ -265,12 +400,232 @@ class WidgetTestHarness {
             ],
           },
         ]),
-        AssetDataRepository.itemsPath:
-            jsonEncode(const <Map<String, dynamic>>[]),
-        AssetDataRepository.recipesPath:
-            jsonEncode(const <Map<String, dynamic>>[]),
-        AssetDataRepository.enemiesPath:
-            jsonEncode(const <Map<String, dynamic>>[]),
+        AssetDataRepository.itemsPath: jsonEncode(<Map<String, dynamic>>[
+          <String, dynamic>{
+            'item_id': 'item_mat_co_chi_huyet',
+            'name': 'Cỏ Chỉ Huyết',
+            'category': 'material',
+            'equip_slot': null,
+            'requirements': null,
+            'stats_bonus': null,
+            'consumable_effect': null,
+            'sell_price': 5,
+            'description': 'Thảo dược cầm máu.',
+          },
+          <String, dynamic>{
+            'item_id': 'item_mat_sat_tho',
+            'name': 'Sắt Thô',
+            'category': 'material',
+            'equip_slot': null,
+            'requirements': null,
+            'stats_bonus': null,
+            'consumable_effect': null,
+            'sell_price': 6,
+            'description': 'Quặng sắt thô.',
+          },
+          <String, dynamic>{
+            'item_id': 'item_med_thang_duoc_luyen_bi',
+            'name': 'Thang Dược Luyện Bì',
+            'category': 'consumable',
+            'equip_slot': null,
+            'requirements': null,
+            'stats_bonus': null,
+            'consumable_effect': <String, dynamic>{
+              'heal_hp': 10,
+              'grant_exp': 20,
+              'grant_stat_points': 1,
+            },
+            'sell_price': 15,
+            'description': 'Thuốc rèn bì.',
+          },
+          <String, dynamic>{
+            'item_id': 'item_wpn_dao_san_cu',
+            'name': 'Dao Săn Cũ',
+            'category': 'equipment',
+            'equip_slot': 'weapon',
+            'requirements': <String, dynamic>{
+              'lv': 1,
+              'req_str': 2,
+              'req_dex': 2,
+            },
+            'stats_bonus': <String, dynamic>{
+              'atk': 3,
+              'def': 0,
+              'max_hp': 0,
+              'spd': 1,
+            },
+            'consumable_effect': null,
+            'sell_price': 10,
+            'description': 'Dao săn quen tay.',
+          },
+          <String, dynamic>{
+            'item_id': 'item_wpn_trong_kiem',
+            'name': 'Trọng Kiếm',
+            'category': 'equipment',
+            'equip_slot': 'weapon',
+            'requirements': <String, dynamic>{
+              'lv': 2,
+              'req_str': 6,
+              'req_dex': 3,
+            },
+            'stats_bonus': <String, dynamic>{
+              'atk': 6,
+              'def': 1,
+              'max_hp': 0,
+              'spd': -1,
+            },
+            'consumable_effect': null,
+            'sell_price': 35,
+            'description': 'Kiếm nặng khó cầm.',
+          },
+          <String, dynamic>{
+            'item_id': 'item_arm_ao_vai',
+            'name': 'Áo Vải Dày',
+            'category': 'equipment',
+            'equip_slot': 'armor',
+            'requirements': <String, dynamic>{
+              'lv': 1,
+              'req_str': 1,
+              'req_dex': 1,
+            },
+            'stats_bonus': <String, dynamic>{
+              'atk': 0,
+              'def': 2,
+              'max_hp': 5,
+              'spd': 0,
+            },
+            'consumable_effect': null,
+            'sell_price': 8,
+            'description': 'Áo vải bảo hộ.',
+          },
+          <String, dynamic>{
+            'item_id': 'item_acc_bua_go',
+            'name': 'Bùa Gỗ',
+            'category': 'equipment',
+            'equip_slot': 'accessory',
+            'requirements': <String, dynamic>{
+              'lv': 1,
+              'req_str': 1,
+              'req_dex': 1,
+            },
+            'stats_bonus': <String, dynamic>{
+              'atk': 1,
+              'def': 1,
+              'max_hp': 0,
+              'spd': 1,
+            },
+            'consumable_effect': null,
+            'sell_price': 12,
+            'description': 'Bùa hộ thân.',
+          },
+          <String, dynamic>{
+            'item_id': 'item_quest_huyet_thu',
+            'name': 'Huyết Thư Cổ',
+            'category': 'quest_item',
+            'equip_slot': null,
+            'requirements': null,
+            'stats_bonus': null,
+            'consumable_effect': null,
+            'sell_price': 0,
+            'description': 'Di vật nhiệm vụ quan trọng.',
+          },
+        ]),
+        AssetDataRepository.recipesPath: jsonEncode(<Map<String, dynamic>>[
+          <String, dynamic>{
+            'recipe_id': 'recipe_thang_duoc',
+            'name': 'Sắc Thang Dược Luyện Bì',
+            'station': 'y_quan',
+            'silver_cost': 10,
+            'ingredients': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'item_id': 'item_mat_co_chi_huyet',
+                'quantity': 2,
+              },
+            ],
+            'result_item_id': 'item_med_thang_duoc_luyen_bi',
+            'result_quantity': 1,
+          },
+          <String, dynamic>{
+            'recipe_id': 'recipe_dao_san',
+            'name': 'Rèn Dao Săn Cũ',
+            'station': 'tiem_ren',
+            'silver_cost': 12,
+            'ingredients': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'item_id': 'item_mat_sat_tho',
+                'quantity': 2,
+              },
+            ],
+            'result_item_id': 'item_wpn_dao_san_cu',
+            'result_quantity': 1,
+          },
+        ]),
+        AssetDataRepository.enemiesPath: jsonEncode(<Map<String, dynamic>>[
+          <String, dynamic>{
+            'enemy_id': 'enemy_ran_luc_suoi',
+            'name': 'Rắn Lục Ven Suối',
+            'lv': 1,
+            'is_boss': false,
+            'stats': <String, dynamic>{
+              'max_hp': 4,
+              'atk': 1,
+              'def': 0,
+              'spd': 1,
+              'crit_rate': 0.0,
+            },
+            'silver_reward': 8,
+            'exp_reward': 12,
+            'loot_table': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'item_id': 'item_mat_co_chi_huyet',
+                'drop_rate': 1.0,
+                'min_qty': 1,
+                'max_qty': 1,
+                'pity_limit': 1,
+              },
+            ],
+          },
+          <String, dynamic>{
+            'enemy_id': 'enemy_boss_mang_xa',
+            'name': 'Mãng Xà Khe Suối',
+            'lv': 1,
+            'is_boss': true,
+            'stats': <String, dynamic>{
+              'max_hp': 4,
+              'atk': 1,
+              'def': 0,
+              'spd': 10,
+              'crit_rate': 0.0,
+            },
+            'silver_reward': 15,
+            'exp_reward': 25,
+            'loot_table': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'item_id': 'item_mat_sat_tho',
+                'drop_rate': 1.0,
+                'min_qty': 1,
+                'max_qty': 1,
+                'pity_limit': 1,
+              },
+            ],
+          },
+          <String, dynamic>{
+            'enemy_id': 'enemy_thu_vuong_bat_bai',
+            'name': 'Thú Vương Bất Bại',
+            'lv': 8,
+            'is_boss': true,
+            'stats': <String, dynamic>{
+              'max_hp': 500,
+              'atk': 50,
+              'def': 20,
+              'spd': 20,
+              'crit_rate': 0.0,
+            },
+            'silver_reward': 100,
+            'exp_reward': 100,
+            'loot_table': const <Map<String, dynamic>>[],
+          },
+        ]),
       }),
     );
   }

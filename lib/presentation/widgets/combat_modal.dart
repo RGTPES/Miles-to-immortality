@@ -1,0 +1,362 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:miles_to_immortality/core/constants/app_theme.dart';
+import 'package:miles_to_immortality/core/constants/game_messages.dart';
+import 'package:miles_to_immortality/domain/engines/engines.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
+import 'package:miles_to_immortality/presentation/providers/providers.dart';
+import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
+import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
+
+/// Màn 5: Reactive turn-based Combat Modal reading live state from [gameSessionControllerProvider].
+class CombatModal extends ConsumerWidget {
+  const CombatModal({
+    super.key,
+    required this.enemyId,
+  });
+
+  final String enemyId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(gameSessionControllerProvider).asData?.value;
+    final theme = Theme.of(context);
+
+    if (session == null) {
+      return const Dialog(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+
+    final enemy = session.catalog.enemiesById[enemyId];
+    final result = session.lastCombatResult;
+    final derived = session.derivedStats;
+    final itemsById = session.catalog.itemsById;
+
+    if (enemy == null || result == null) {
+      return Dialog(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                GameMessages.combatNoResultMessage,
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                key: const Key('combat_close_button'),
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text(GameMessages.closeButton),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final playerFirst = derived.spd >= enemy.stats.spd;
+    final lootSummary = result.droppedItems
+        .map((ItemQuantity drop) {
+          final name = itemsById[drop.itemId]?.name ?? drop.itemId;
+          return '$name x${drop.quantity}';
+        })
+        .join(', ');
+    final canRematch = session.catalog.nodesById[session.player.currentNodeId]
+            ?.enemyIds
+            .contains(enemyId) ??
+        false;
+
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 500, maxHeight: 620),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          GameMessages.combatModalTitle,
+                          style: theme.textTheme.labelMedium,
+                        ),
+                        Text(
+                          enemy.name,
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (enemy.isBoss)
+                    const StatusPill(
+                      label: GameMessages.bossBadge,
+                      color: AppColors.cinnabarAccent,
+                      filled: true,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: _CombatantStatsCard(
+                      title: GameMessages.combatPlayerLabel,
+                      hp: '${result.state.currentHp}/${derived.maxHp}',
+                      atk: derived.atk,
+                      def: derived.def,
+                      spd: derived.spd,
+                      accentColor: AppColors.jadeAccent,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _CombatantStatsCard(
+                      title:
+                          '${enemy.name} (${GameMessages.enemyLevelBadge(enemy.lv)})',
+                      hp: '${enemy.stats.maxHp}',
+                      atk: enemy.stats.atk,
+                      def: enemy.stats.def,
+                      spd: enemy.stats.spd,
+                      accentColor: AppColors.cinnabarAccent,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              StatusPill(
+                label: playerFirst
+                    ? GameMessages.combatFirstStrikePlayer(
+                        derived.spd,
+                        enemy.stats.spd,
+                      )
+                    : GameMessages.combatFirstStrikeEnemy(
+                        enemy.stats.spd,
+                        derived.spd,
+                      ),
+                icon: Icons.speed,
+                color: playerFirst
+                    ? AppColors.jadeAccent
+                    : AppColors.cinnabarAccent,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                GameMessages.combatLogSectionTitle,
+                style: theme.textTheme.titleSmall,
+              ),
+              const SizedBox(height: 6),
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.inkBackground,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: AppColors.bronzeBorder.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(10),
+                    itemCount: result.logs.length,
+                    separatorBuilder: (BuildContext context, int index) =>
+                        const Divider(height: 10),
+                    itemBuilder: (BuildContext context, int index) {
+                      final log = result.logs[index];
+                      final actorName = log.actor == CombatActor.player
+                          ? GameMessages.combatPlayerLabel
+                          : enemy.name;
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              GameMessages.combatTurnEntry(
+                                turn: log.turn,
+                                actorName: actorName,
+                                damage: log.damage,
+                                isCrit: log.isCrit,
+                                remainingHp: log.targetRemainingHp,
+                              ),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: log.isCrit
+                                    ? AppColors.cinnabarAccent
+                                    : AppColors.parchmentText,
+                                fontWeight: log.isCrit
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
+                              ),
+                            ),
+                          ),
+                          if (log.isCrit) ...<Widget>[
+                            const SizedBox(width: 6),
+                            const StatusPill(
+                              label: GameMessages.combatCritTag,
+                              color: AppColors.cinnabarAccent,
+                              filled: true,
+                            ),
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              InkCard(
+                padding: const EdgeInsets.all(12),
+                borderColor: result.victory
+                    ? AppColors.jadeAccent
+                    : AppColors.cinnabarAccent,
+                child: result.victory
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            GameMessages.combatVictoryTitle,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: AppColors.jadeAccent,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            GameMessages.enemyRewardsLine(
+                              result.silverGained,
+                              result.expGained,
+                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.parchmentText,
+                            ),
+                          ),
+                          if (lootSummary.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: 2),
+                            Text(
+                              GameMessages.combatLootLabel(lootSummary),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                          if (enemy.isBoss) ...<Widget>[
+                            const SizedBox(height: 4),
+                            Text(
+                              GameMessages.combatBossClearedNote,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.jadeAccent,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            GameMessages.combatDefeatTitle,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: AppColors.cinnabarAccent,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            GameMessages.combatDefeatRecoveryNote(
+                              result.state.currentHp,
+                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.parchmentText,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const Key('combat_rematch_button'),
+                      onPressed: canRematch
+                          ? () async {
+                              await ref
+                                  .read(gameSessionControllerProvider.notifier)
+                                  .fightEnemy(enemyId);
+                            }
+                          : null,
+                      child: const Text(GameMessages.combatRematchButton),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      key: const Key('combat_close_button'),
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text(GameMessages.closeButton),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CombatantStatsCard extends StatelessWidget {
+  const _CombatantStatsCard({
+    required this.title,
+    required this.hp,
+    required this.atk,
+    required this.def,
+    required this.spd,
+    required this.accentColor,
+  });
+
+  final String title;
+  final String hp;
+  final int atk;
+  final int def;
+  final int spd;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.inkBackground,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: accentColor, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            title,
+            style: theme.textTheme.labelLarge?.copyWith(color: accentColor),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'HP: $hp',
+            style: theme.textTheme.bodySmall,
+          ),
+          Text(
+            'ATK: $atk  DEF: $def  SPD: $spd',
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+}

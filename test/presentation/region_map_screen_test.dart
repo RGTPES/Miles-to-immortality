@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.dart';
+import 'package:miles_to_immortality/presentation/screens/node_action_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/region_map_screen.dart';
 
 import 'widget_test_harness.dart';
@@ -74,12 +75,10 @@ void main() {
         await tester.tap(confirmBtn);
         await tester.pumpAndSettle();
 
-        // Bottom sheet closed and Tab 2 (Khu Vực placeholder) is now visible
+        // Bottom sheet closed and Tab 2 (NodeActionScreen) is now visible
         expect(confirmBtn, findsNothing);
-        expect(
-          find.text(GameMessages.tabBatch4bPlaceholderTitle),
-          findsOneWidget,
-        );
+        expect(find.byType(NodeActionScreen), findsOneWidget);
+        expect(find.text('Điểm Nút 2'), findsWidgets);
         expect(
           harness.saveManager.load()?.currentNodeId,
           'node_02_bo_suoi_thanh_khe',
@@ -148,10 +147,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(
-          find.text(GameMessages.tabBatch4bPlaceholderTitle),
-          findsOneWidget,
-        );
+        expect(find.byType(NodeActionScreen), findsOneWidget);
+        expect(find.text('Điểm Nút 2'), findsWidgets);
         expect(
           harness.saveManager.load()?.currentNodeId,
           'node_02_bo_suoi_thanh_khe',

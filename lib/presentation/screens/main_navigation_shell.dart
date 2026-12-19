@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:miles_to_immortality/core/constants/app_theme.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
+import 'package:miles_to_immortality/presentation/screens/character_inventory_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/home_dashboard_screen.dart';
+import 'package:miles_to_immortality/presentation/screens/node_action_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/region_map_screen.dart';
-import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 
 /// Root 4-tab navigation shell listening to [GameSessionState.actionSequence] for SnackBars.
 class MainNavigationShell extends ConsumerStatefulWidget {
@@ -75,10 +75,8 @@ class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
     final pages = <Widget>[
       const HomeDashboardScreen(),
       RegionMapScreen(onEnterNode: _openNodeActionTab),
-      widget.nodeActionTab ??
-          const _Batch4bPlaceholderTab(title: GameMessages.tabNodeAction),
-      widget.characterTab ??
-          const _Batch4bPlaceholderTab(title: GameMessages.tabCharacter),
+      widget.nodeActionTab ?? const NodeActionScreen(),
+      widget.characterTab ?? const CharacterInventoryScreen(),
     ];
 
     return Scaffold(
@@ -117,41 +115,6 @@ class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
             label: GameMessages.tabCharacter,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Batch4bPlaceholderTab extends StatelessWidget {
-  const _Batch4bPlaceholderTab({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: InkCard(
-          title: title,
-          borderColor: AppColors.bronzeBorder,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                GameMessages.tabBatch4bPlaceholderTitle,
-                style: theme.textTheme.titleSmall,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                GameMessages.tabBatch4bPlaceholderBody,
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

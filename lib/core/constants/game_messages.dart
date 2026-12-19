@@ -1,4 +1,5 @@
 import 'package:miles_to_immortality/core/services/health_step_service.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
 
 /// Centralized system feedback messages used by core services and controllers.
 class GameMessages {
@@ -81,9 +82,6 @@ class GameMessages {
   static const String tabRegionMap = 'Bản Đồ';
   static const String tabNodeAction = 'Khu Vực';
   static const String tabCharacter = 'Nhân Vật';
-  static const String tabBatch4bPlaceholderTitle = 'Đang hoàn thiện ở Đợt 4B';
-  static const String tabBatch4bPlaceholderBody =
-      'Màn hình này sẽ được kết nối đầy đủ ở Đợt 4B.';
 
   // Debug Step Simulator (kDebugMode only)
   static const String debugSimulatorTitle = 'Giả lập bước chân (Debug)';
@@ -175,4 +173,281 @@ class GameMessages {
   static String connectedNodesLabel(String names) => 'Thông với: $names';
 
   static String nodeOrderLabel(int index) => 'Nút $index';
+
+  // Node Action Screen (Màn 4)
+  static const String nodeTabNpcQuest = 'NPC & Nhiệm vụ';
+  static const String nodeTabGather = 'Thu thập';
+  static const String nodeTabHunt = 'Săn thú';
+  static const String nodeTabCrafting = 'Chế tác';
+  static const String nodeTabSecretEvents = 'Kỳ ngộ';
+
+  static const String npcSectionTitle = 'Nhân vật tại khu vực';
+  static const String activeQuestsSectionTitle = 'Nhiệm vụ đang thực hiện';
+  static const String noNpcsHere = 'Không có nhân vật nào tại khu vực này.';
+  static const String noActiveQuests = 'Hiện chưa có nhiệm vụ nào đang theo dõi.';
+  static const String talkNpcButton = 'Đối thoại (0 AP)';
+  static const String acceptQuestButton = 'Nhận nhiệm vụ (0 AP)';
+  static const String completeQuestButton = 'Trả nhiệm vụ (0 AP)';
+  static const String questCompletedBadge = 'Đã hoàn thành';
+  static const String questInProgressBadge = 'Đang làm';
+  static const String questReadyBadge = 'Có thể trả';
+
+  static String dialogueDialogTitle(String npcName) => npcName;
+
+  static String questTypeLabel(QuestType type) {
+    switch (type) {
+      case QuestType.main:
+        return 'Chính tuyến';
+      case QuestType.side:
+        return 'Phụ tuyến';
+      case QuestType.kyNgo:
+        return 'Kỳ ngộ';
+    }
+  }
+
+  static String questObjectiveLabel(
+    String targetName,
+    int current,
+    int required,
+  ) {
+    return '$targetName: $current / $required';
+  }
+
+  static String questObjectiveReachLv(int currentLv, int targetLv) {
+    return 'Đạt Lv $targetLv (hiện Lv $currentLv)';
+  }
+
+  static String rewardsSummary(int exp, int silver, String itemsText) {
+    final parts = <String>[
+      if (exp > 0) '+$exp Tu Vi',
+      if (silver > 0) '+$silver Bạc',
+      if (itemsText.isNotEmpty) itemsText,
+    ];
+    return parts.isEmpty ? 'Không có phần thưởng' : 'Thưởng: ${parts.join(', ')}';
+  }
+
+  // Gather Sub-tab
+  static const String noGatherActivities =
+      'Khu vực này không có điểm thu thập nguyên liệu.';
+
+  static String gatherDropsLabel(String itemNames) => 'Có thể thu: $itemNames';
+
+  static String gatherActionButton(int apCost) => 'Thu thập (-$apCost AP)';
+
+  // Hunt Sub-tab
+  static const String safeZoneNoEnemies =
+      'Khu vực an toàn — không có dã thú hay kẻ địch rình rập.';
+  static const String bossBadge = 'Boss';
+  static const String challengeEnemyButton = 'Khiêu chiến (0 AP)';
+
+  static String enemyLevelBadge(int lv) => 'Lv $lv';
+
+  static String enemyStatsLine(int hp, int atk, int def, int spd) {
+    return 'HP: $hp  •  ATK: $atk  •  DEF: $def  •  SPD: $spd';
+  }
+
+  static String enemyRewardsLine(int silver, int exp) {
+    return 'Thưởng: +$silver Bạc, +$exp Tu Vi';
+  }
+
+  // Crafting Sub-tab (0 AP strictly)
+  static const String stationYQuan = 'Y Quán';
+  static const String stationTiemRen = 'Tiệm Rèn';
+  static const String craftingZeroApBanner =
+      '0 AP — Chỉ tốn Bạc & Nguyên liệu';
+  static const String noRecipesAtStation =
+      'Chưa có công thức khả dụng tại trạm này.';
+  static const String craftActionButton = 'Chế tác';
+
+  static String craftResultLabel(String itemName, int qty) {
+    return 'Thành phẩm: $itemName x$qty';
+  }
+
+  static String craftSilverCostLabel(int silver) => 'Chi phí: $silver Bạc';
+
+  static String craftIngredientProgress(
+    String itemName,
+    int owned,
+    int required,
+  ) {
+    return '$itemName: $owned / $required';
+  }
+
+  // Secret Events Sub-tab
+  static const String noSecretEvents =
+      'Hiện chưa phát hiện bí cảnh hay kỳ ngộ tại khu vực này.';
+  static const String secretEventCompletedBadge = 'Đã khám phá';
+  static const String secretEventUnavailableBadge = 'Chưa đủ điều kiện';
+  static const String secretEventReadyBadge = 'Có thể khám phá';
+
+  static String secretEventCostBadge(int apCost) => 'Chi phí: $apCost AP';
+
+  static String secretEventRequiredLvBadge(int lv) => 'Cần Lv $lv';
+
+  static String secretChoiceStatReq(
+    String statLabel,
+    int minValue,
+    int currentValue,
+  ) {
+    return 'Cần $statLabel >= $minValue (hiện $currentValue)';
+  }
+
+  static String secretChoiceHpWarning(int hpDelta) {
+    return 'Nguy cơ mất ${hpDelta.abs()} HP';
+  }
+
+  static String secretOutcomeDialogTitle(String title) => title;
+
+  // Combat Modal (Màn 5)
+  static const String combatModalTitle = 'Giao Chiến Theo Lượt';
+  static const String combatPlayerLabel = 'Nhân Vật';
+  static const String combatLogSectionTitle = 'Nhật ký giao chiến';
+  static const String combatCritTag = 'Bạo kích';
+  static const String combatVictoryTitle = 'Chiến Thắng';
+  static const String combatDefeatTitle = 'Thất Bại';
+  static const String combatBossClearedNote =
+      'Đã đánh bại thủ lĩnh — khu vực này được đánh dấu đã thông quan!';
+  static const String combatRematchButton = 'Tái chiến (0 AP)';
+  static const String combatNoResultMessage = 'Chưa có dữ liệu trận đấu.';
+
+  static String combatFirstStrikePlayer(int playerSpd, int enemySpd) {
+    return 'Thứ tự ra đòn: Bạn đi trước (SPD $playerSpd ≥ $enemySpd)';
+  }
+
+  static String combatFirstStrikeEnemy(int enemySpd, int playerSpd) {
+    return 'Thứ tự ra đòn: Địch đi trước (SPD $enemySpd > $playerSpd)';
+  }
+
+  static String combatTurnEntry({
+    required int turn,
+    required String actorName,
+    required int damage,
+    required bool isCrit,
+    required int remainingHp,
+  }) {
+    final critSuffix = isCrit ? ' ($combatCritTag)' : '';
+    return 'Lượt $turn • $actorName gây $damage sát thương$critSuffix (mục tiêu còn $remainingHp HP)';
+  }
+
+  static String combatDefeatRecoveryNote(int recoveredHp) {
+    return 'Giữ nguyên bản đồ, nhiệm vụ, Bạc và vật phẩm. Đã hồi phục về $recoveredHp Sinh Lực.';
+  }
+
+  static String combatLootLabel(String itemsText) => 'Chiến lợi phẩm: $itemsText';
+
+  // Character & Inventory Screen (Màn 6)
+  static const String breakthroughSectionTitle = 'Cảnh Giới & Đột Phá';
+  static const String breakthroughRequirementsTitle = 'Điều kiện đột phá kế tiếp';
+  static const String breakthroughButton = 'Đột Phá Cảnh Giới';
+  static const String attributesSectionTitle = 'Thuộc Tính Gốc & Tiềm Năng';
+  static const String derivedStatsSectionTitle = 'Chỉ Số Thực Chiến';
+  static const String spiLockedHint = 'Khóa ở phàm cảnh — tự động mở khi chuyển tu';
+  static const String derivedHpLabel = 'Sinh Lực tối đa';
+  static const String derivedAtkLabel = 'Công Kích';
+  static const String derivedDefLabel = 'Phòng Thủ';
+  static const String derivedSpdLabel = 'Tốc Độ';
+  static const String equipmentSectionTitle = 'Trang Bị (3 Ô Cố Định)';
+  static const String emptySlotLabel = 'Trống';
+  static const String unequipButton = 'Tháo';
+  static const String inventorySectionTitle = 'Túi Đồ';
+  static const String inventoryEmptyLabel = 'Túi đồ hiện đang trống.';
+  static const String inventoryFilterAll = 'Tất cả';
+  static const String equipButton = 'Mặc';
+  static const String useItemButton = 'Dùng';
+  static const String sellItemButton = 'Bán';
+  static const String questItemSellLockedLabel =
+      'Vật phẩm nhiệm vụ (Không thể bán)';
+  static const String sellConfirmButton = 'Xác nhận bán';
+
+  static String breakthroughExpCheck(int current, int required) {
+    return 'Tu Vi: $current / $required';
+  }
+
+  static String breakthroughItemCheck(
+    String itemName,
+    int owned,
+    int required,
+  ) {
+    return '$itemName: $owned / $required';
+  }
+
+  static String breakthroughSpiUnlockNotice(int fromSpi, int toSpi) {
+    return 'Mở khóa Linh Lực (SPI): $fromSpi → $toSpi';
+  }
+
+  static String unspentStatPointsLabel(int points) {
+    return 'Điểm tiềm năng chưa cộng: $points';
+  }
+
+  static String attributeLabel(String key) {
+    switch (key) {
+      case 'str':
+        return 'Sức Mạnh (STR)';
+      case 'dex':
+        return 'Thân Pháp (DEX)';
+      case 'con':
+        return 'Căn Cốt (CON)';
+      case 'spi':
+        return 'Linh Lực (SPI)';
+      default:
+        return key.toUpperCase();
+    }
+  }
+
+  static String equipSlotLabel(EquipSlot slot) {
+    switch (slot) {
+      case EquipSlot.weapon:
+        return 'Vũ Khí';
+      case EquipSlot.armor:
+        return 'Giáp Trụ';
+      case EquipSlot.accessory:
+        return 'Phụ Kiện';
+    }
+  }
+
+  static String itemCategoryLabel(ItemCategory category) {
+    switch (category) {
+      case ItemCategory.equipment:
+        return 'Trang bị';
+      case ItemCategory.consumable:
+        return 'Tiêu hao';
+      case ItemCategory.material:
+        return 'Nguyên liệu';
+      case ItemCategory.questItem:
+        return 'Nhiệm vụ';
+    }
+  }
+
+  static String itemQuantityBadge(int qty) => 'x$qty';
+
+  static String itemSellPriceLabel(int silver) => 'Giá bán: $silver Bạc/món';
+
+  static String itemEquipReqsLabel(int lv, int reqStr, int reqDex) {
+    return 'Yêu cầu: Lv $lv • STR $reqStr • DEX $reqDex';
+  }
+
+  static String itemStatsBonusLabel(StatsBonus bonus) {
+    final parts = <String>[
+      if (bonus.atk != 0) 'ATK ${bonus.atk > 0 ? '+' : ''}${bonus.atk}',
+      if (bonus.def != 0) 'DEF ${bonus.def > 0 ? '+' : ''}${bonus.def}',
+      if (bonus.maxHp != 0) 'HP ${bonus.maxHp > 0 ? '+' : ''}${bonus.maxHp}',
+      if (bonus.spd != 0) 'SPD ${bonus.spd > 0 ? '+' : ''}${bonus.spd}',
+    ];
+    return parts.isEmpty ? '' : parts.join(' • ');
+  }
+
+  static String itemConsumableEffectLabel(ConsumableEffect effect) {
+    final parts = <String>[
+      if (effect.healHp > 0) 'Hồi +${effect.healHp} HP',
+      if (effect.grantExp > 0) '+${effect.grantExp} Tu Vi',
+      if (effect.grantStatPoints > 0) '+${effect.grantStatPoints} Điểm tiềm năng',
+    ];
+    return parts.join(' • ');
+  }
+
+  static String sellDialogTitle(String itemName) => 'Bán $itemName';
+
+  static String sellDialogQuantityLabel(int qty, int totalSilver) {
+    return 'Số lượng: $qty (nhận $totalSilver Bạc)';
+  }
 }

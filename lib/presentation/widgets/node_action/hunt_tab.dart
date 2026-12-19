@@ -1,0 +1,145 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:miles_to_immortality/core/constants/app_theme.dart';
+import 'package:miles_to_immortality/core/constants/game_messages.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
+import 'package:miles_to_immortality/presentation/providers/providers.dart';
+import 'package:miles_to_immortality/presentation/widgets/combat_modal.dart';
+import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
+import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
+
+/// Sub-tab 3: Hunt enemies and Bosses at the current node (0 AP).
+class HuntTab extends ConsumerWidget {
+  const HuntTab({
+    super.key,
+    required this.node,
+  });
+
+  final NodeDefinition node;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(gameSessionControllerProvider).asData?.value;
+    if (session == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final enemiesById = session.catalog.enemiesById;
+    final theme = Theme.of(context);
+    final enemies = <EnemyDefinition>[
+      for (final enemyId in node.enemyIds)
+        if (enemiesById[enemyId] != null) enemiesById[enemyId]!,
+    ];
+
+    if (enemies.isEmpty) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: const <Widget>[
+          InkCard(
+            borderColor: AppColors.jadeAccent,
+            child: Row(
+              children: <Widget>[
+                Icon(Icons.shield_outlined, color: AppColors.jadeAccent),
+                SizedBox(width: 10),
+                Expanded(child: Text(GameMessages.safeZoneNoEnemies)),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: <Widget>[
+        for (var i = 0; i < enemies.length; i++) ...<Widget>[
+          Builder(
+            builder: (BuildContext context) {
+              final enemy = enemies[i];
+              return InkCard(
+                title: enemy.name,
+                borderColor: enemy.isBoss
+                    ? AppColors.cinnabarAccent
+                    : AppColors.bronzeBorder,
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (enemy.isBoss) ...<Widget>[
+                      const StatusPill(
+                        label: GameMessages.bossBadge,
+                        color: AppColors.cinnabarAccent,
+                        filled: true,
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    StatusPill(
+                      label: GameMessages.enemyLevelBadge(enemy.lv),
+                      color: AppColors.bronzeBorder,
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      GameMessages.enemyStatsLine(
+                        enemy.stats.maxHp,
+                        enemy.stats.atk,
+                        enemy.stats.def,
+                        enemy.stats.spd,
+                      ),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      GameMessages.enemyRewardsLine(
+                        enemy.silverReward,
+                        enemy.expReward,
+                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.jadeAccent,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
+                      key: Key('hunt_challenge_${enemy.enemyId}'),
+                      style: enemy.isBoss
+                          ? ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.cinnabarAccent,
+                              foregroundColor: AppColors.parchmentText,
+                            )
+                          : null,
+                      onPressed: () async {
+                        await ref
+                            .read(gameSessionControllerProvider.notifier)
+                            .fightEnemy(enemy.enemyId);
+                        if (!context.mounted) {
+                          return;
+                        }
+                        final combatResult = ref
+                            .read(gameSessionControllerProvider)
+                            .asData
+                            ?.value
+                            .lastCombatResult;
+                        if (combatResult == null) {
+                          return;
+                        }
+                        await showDialog<void>(
+                          context: context,
+                          builder: (_) => CombatModal(enemyId: enemy.enemyId),
+                        );
+                      },
+                      icon: const Icon(Icons.sports_kabaddi, size: 18),
+                      label: const Text(GameMessages.challengeEnemyButton),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          if (i < enemies.length - 1) const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
+}
