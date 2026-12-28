@@ -1,4 +1,4 @@
-# SRS — Software Requirements Specification (MVP Phase 1 - v1.1)
+# SRS — Software Requirements Specification (MVP Phase 1 - v1.2)
 **Tên dự án:** Miles to Immortality (Walking RPG Tu Tiên Offline)  
 **Phạm vi phiên bản:** MVP 1.0 — Trọn vẹn Vùng 1 (Biên Hoang Chi Địa)  
 **Nền tảng mục tiêu:** Android Mobile (`minSdk = 26`, `targetSdk = 34+`), phát triển bằng Flutter / Dart.
@@ -25,7 +25,10 @@
 ### FR-02: Khám phá Bản đồ Điểm nút (`ExplorationEngine`)
 - **FR-02.1 (Cấu trúc bản đồ):** Hiển thị 9 điểm nút (`node_01` đến `node_09`) của Vùng 1 theo dạng sơ đồ phân nhánh phủ sương mù với 3 trạng thái: `locked`, `unlocked`, `cleared`.
 - **FR-02.2 (Di chuyển & Mở sương mù):** Người chơi tiêu hao `1 - 2 AP` để mở khóa điểm nút kế cận khi thỏa mãn điều kiện cấp độ (`lv`) hoặc cờ cốt truyện (`story_flags`).
-- **FR-02.3 (Bí cảnh & Kỳ ngộ):** Tại các nút có sự kiện ẩn (`secret_events`), người chơi tiêu hao `2 - 3 AP` để kích hoạt giải đố/nhận cơ duyên.
+- **FR-02.3 (Kỳ ngộ đột hiện & Bí cảnh ẩn):** `secret_events` được chia thành 2 chế độ (`trigger_mode`):
+  - `encounter` (**Kỳ ngộ đột hiện**): Ẩn khỏi tab cố định của điểm nút; chỉ bất ngờ kích hoạt ngẫu nhiên sau khi Thu thập (`gather`) hoặc Thắng trận (`combat`) theo xác suất `trigger_chance` và bộ đếm chống xui `pity_limit` (`pity_counters`), mở ngay hộp thoại *"Cơ Duyên Đột Hiện!"*. Sự kiện có `ap_cost: 0` ở cấp sự kiện; từng lựa chọn có `choice.ap_cost` trong `0..3` và bắt buộc có ít nhất 1 lựa chọn an toàn `0 AP`.
+  - `hidden_site` (**Bí cảnh ẩn**): Chỉ đặt chọn lọc ở một số điểm nút trọng yếu (không rải đều cả 9 nút), ẩn hoàn toàn khỏi giao diện cho tới khi đạt điều kiện (`required_lv`, `required_flags`) hoặc đã hoàn thành, tiêu hao `2 - 3 AP`.
+  - Giao diện `NodeActionScreen` tự động **ẩn tab Bí cảnh / Kỳ ngộ** khi điểm nút hiện tại không có `hidden_site` nào đang hiển thị.
 
 ### FR-03: Phát triển Nhân vật & Đột phá (`CultivationEngine`)
 - **FR-03.1 (Thuộc tính gốc & Chỉ số thực chiến):**
@@ -50,7 +53,8 @@
 
 ### FR-05: Thu thập, Chế tác, Túi đồ & Trang bị (`Crafting & Equipment`)
 - **FR-05.1 (Thu thập):** Thực hiện hái thuốc, khai khoáng, câu cá tại các nút tương ứng với chi phí `1 AP / lượt`.
-- **FR-05.2 (Chế tác):** Tiêu hao nguyên liệu + Bạc (`silver_cost`) tại Y Quán (`y_quan`) hoặc Tiệm Rèn (`tiem_ren`) để tạo thuốc hồi phục, thuốc rèn thân và trang bị. Chế tác tốn **`0 AP`**.
+- **FR-05.2 (Chế tác theo Hub & Bậc công thức):** Tiêu hao nguyên liệu + Bạc (`silver_cost`) tại Y Quán (`y_quan`) hoặc Tiệm Rèn (`tiem_ren`) để tạo thuốc hồi phục, thuốc rèn thân và trang bị. Chế tác luôn tốn **`0 AP`**.
+  - Chỉ các điểm nút Hub có khai báo `available_stations` mới mở trạm chế tác tương ứng và chỉ hiển thị công thức có `required_tier <= node.max_craft_tier`: `node_01` (`y_quan`, bậc `2`), `node_04` (`y_quan` + `tiem_ren`, bậc `4`), `node_06` (`y_quan` + `tiem_ren`, bậc `6`), `node_07` (`y_quan` + `tiem_ren`, bậc `8`). Các nút hoang dã/chiến địa (`node_02`, `03`, `05`, `08`, `09`) không có trạm chế tác (`available_stations: []`, `max_craft_tier: 0`) và ẩn tab Chế tác.
 - **FR-05.3 (Quy tắc Túi đồ & Mua/Bán):**
   - Vật phẩm thuộc nhóm `material` và `consumable` tự động cộng dồn `quantity` trong cùng một ô túi đồ. Vật phẩm `equipment` lưu từng món riêng biệt.
   - Người chơi có thể sử dụng vật phẩm `consumable` ngoài trận đánh để hồi `HP`, nhận `EXP` hoặc nhận điểm tiềm năng.
@@ -58,7 +62,7 @@
 - **FR-05.4 (3 Ô trang bị cố định):** `weapon`, `armor`, `accessory`. Chỉ cho phép mặc khi thỏa đồng thời `player.lv >= req.lv`, `player.str >= req.req_str` và `player.dex >= req.req_dex`. Khi mặc trang bị mới vào ô đã có đồ, trang bị cũ tự động tháo trả về túi đồ.
 
 ### FR-06: Nhiệm vụ, NPC & Lưu trữ Offline (`Quest & SaveManager`)
-- **FR-06.1 (Tương tác NPC):** Đối thoại, nhận và trả nhiệm vụ tốn `0 AP`, hỗ trợ hội thoại phân nhánh dựa trên `story_flags`.
+- **FR-06.1 (Tương tác NPC động & Nhiệm vụ liên nút):** Đối thoại, nhận và trả nhiệm vụ tốn `0 AP`, hỗ trợ hội thoại phân nhánh dựa trên `story_flags`. NPC có thể khai báo `required_flags` / `forbidden_flags` để xuất hiện động theo tiến trình cốt truyện (ví dụ: Tiêu Sư bị giam chỉ lộ diện sau khi hạ Boss Trại Sơn Tặc qua `on_defeat_flags`), và nhiệm vụ chính/phụ có thể gom về các Hub rồi giao mục tiêu liên nút.
 - **FR-06.2 (Auto-Save):** Tự động ghi toàn bộ `PlayerState` xuống bộ nhớ cục bộ (`Hive` / `SharedPreferences`) ngay sau mỗi thao tác thay đổi tài nguyên, chỉ số, trang bị hoặc nhiệm vụ.
 
 ---
@@ -114,6 +118,7 @@
     "recipe_id": "recipe_wpn_hac_thiet_kiem",
     "name": "Rèn Hắc Thiết Trọng Kiếm",
     "station": "tiem_ren",
+    "required_tier": 3,
     "silver_cost": 30,
     "ingredients": [
       { "item_id": "item_mat_sat_tho", "quantity": 3 },
@@ -124,6 +129,7 @@
   }
 ]
 ```
+*(Ghi chú: `required_tier` nhận giá trị `1..8`, tuyệt đối cấm trường `ap_cost`.)*
 
 ### 3.3. `stats_progression.json` (Cấu hình Tu Vi & Bảng Lv 1 – Lv 9)
 ```json
@@ -179,16 +185,22 @@
     "secret_events": [],
     "enemy_ids": ["enemy_ran_luc_suoi"],
     "npc_ids": ["npc_lao_ngu_phu"],
+    "available_stations": [],
+    "max_craft_tier": 0,
     "description": "Dòng suối trong vắt chảy dọc chân núi, ven bờ mọc nhiều thảo dược cầm máu."
   }
 ]
 ```
 
-Mẫu phần tử trong `secret_events` (Bí cảnh / Kỳ ngộ, tốn `2 - 3 AP`):
+Mẫu phần tử trong `secret_events` (`trigger_mode`: `hidden_site` tốn `2 - 3 AP`, hoặc `encounter` kích hoạt ngẫu nhiên sau `gather`/`combat`):
 ```json
 {
   "event_id": "event_bi_canh_hang_da_03",
   "title": "Huyệt Đá Cổ Sau Thác",
+  "trigger_mode": "hidden_site",
+  "trigger_sources": [],
+  "trigger_chance": 0.0,
+  "pity_limit": 0,
   "ap_cost": 2,
   "required_lv": 2,
   "required_flags": ["flag_met_ngu_phu"],
@@ -199,6 +211,7 @@ Mẫu phần tử trong `secret_events` (Bí cảnh / Kỳ ngộ, tốn `2 - 3 A
     {
       "choice_id": "choice_tham_do_vach_da",
       "label": "Quan sát vết đao trên vách (Cần Thân Pháp >= 4)",
+      "ap_cost": 0,
       "required_stat": { "stat": "dex", "min_value": 4 },
       "hp_delta": 0,
       "outcome_text": "Ngươi nhận ra quỹ đạo xuất đao, gân cốt chợt thông thoáng.",
@@ -212,7 +225,7 @@ Mẫu phần tử trong `secret_events` (Bí cảnh / Kỳ ngộ, tốn `2 - 3 A
   ]
 }
 ```
-*(Ghi chú: `ap_cost` thuộc `[2, 3]`; `required_stat` có thể `null`; `hp_delta` mặc định `0` và có thể âm khi gặp bẫy, clamp tối thiểu `1 HP`.)*
+*(Ghi chú: với `hidden_site`, `ap_cost` thuộc `[2, 3]`. Với `encounter`, `ap_cost == 0`, `trigger_sources` là tập con khác rỗng của `["gather", "combat"]`, `trigger_chance` thuộc `(0, 1.0]`, `pity_limit >= 1`, mỗi `choice.ap_cost` thuộc `[0, 3]` và phải có ít nhất 1 lựa chọn `ap_cost == 0`. `required_stat` có thể `null`; `hp_delta` mặc định `0` và có thể âm khi gặp bẫy, clamp tối thiểu `1 HP`.)*
 
 ### 3.5. `enemies.json` (Quái vật & Boss)
 ```json
@@ -233,7 +246,8 @@ Mẫu phần tử trong `secret_events` (Bí cảnh / Kỳ ngộ, tốn `2 - 3 A
     "exp_reward": 12,
     "loot_table": [
       { "item_id": "item_mat_mat_ran", "drop_rate": 0.4, "min_qty": 1, "max_qty": 1, "pity_limit": 4 }
-    ]
+    ],
+    "on_defeat_flags": []
   }
 ]
 ```
@@ -245,6 +259,8 @@ Mẫu phần tử trong `secret_events` (Bí cảnh / Kỳ ngộ, tốn `2 - 3 A
     "npc_id": "npc_lao_ngu_phu",
     "name": "Lão Ngư Phủ",
     "node_id": "node_02_bo_suoi_thanh_khe",
+    "required_flags": [],
+    "forbidden_flags": [],
     "dialogues": [
       {
         "dialogue_id": "dlg_ngu_phu_01",
