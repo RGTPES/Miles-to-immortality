@@ -42,8 +42,12 @@
       {
         "event_id": "event_01_ria_suong_mu",
         "title": "Dấu Vết Rìa Sương",
+        "trigger_mode": "hidden_site",
+        "trigger_sources": [],
+        "trigger_chance": 0.0,
+        "pity_limit": 0,
         "ap_cost": 2,
-        "required_lv": 1,
+        "required_lv": 2,
         "required_flags": [
           "flag_hint_event_01"
         ],
@@ -104,6 +108,10 @@
       "npc_truong_thon_thanh_khe",
       "npc_tho_san_a_son"
     ],
+    "available_stations": [
+      "y_quan"
+    ],
+    "max_craft_tier": 2,
     "description": "Ngôi làng nhỏ nép mình nơi chân núi vắng, phía bắc quanh năm bị vách sương trắng dày đặc bít kín lối đi."
   },
   {
@@ -173,20 +181,26 @@
       {
         "event_id": "event_02_hang_da_ha_luu",
         "title": "Hang Đá Hạ Lưu",
-        "ap_cost": 2,
-        "required_lv": 1,
-        "required_flags": [
-          "flag_hint_event_02"
+        "trigger_mode": "encounter",
+        "trigger_sources": [
+          "gather",
+          "combat"
         ],
+        "trigger_chance": 0.25,
+        "pity_limit": 4,
+        "ap_cost": 0,
+        "required_lv": 1,
+        "required_flags": [],
         "forbidden_flags": [
           "flag_event_02_done"
         ],
         "repeatable": false,
-        "description": "Phía hạ lưu dòng suối có một hốc đá rêu phủ khuất sau ghềnh nước xiết, tương truyền từng là nơi ẩn cư của một vị lang trung hành y vùng biên.",
+        "description": "Phía hạ lưu dòng suối bất ngờ lộ ra một hốc đá rêu phủ khuất sau ghềnh nước xiết, tương truyền từng là nơi ẩn cư của một vị lang trung hành y vùng biên.",
         "choices": [
           {
             "choice_id": "choice_02_lach_khe_reu",
-            "label": "Bám rìa đá trơn lách gọn vào hốc hang (Cần Thân Pháp >= 3)",
+            "label": "Bám rìa đá trơn lách sâu vào hốc hang tìm dược thang (Cần Thân Pháp >= 3)",
+            "ap_cost": 2,
             "required_stat": {
               "stat": "dex",
               "min_value": 3
@@ -213,16 +227,17 @@
           },
           {
             "choice_id": "choice_02_be_da_lay_thuoc",
-            "label": "Lội thẳng qua ghềnh nước để vào hang",
+            "label": "Chỉ nhặt nhanh túi bạc và cỏ thuốc ngoài cửa hang",
+            "ap_cost": 0,
             "required_stat": null,
             "hp_delta": -4,
-            "outcome_text": "Dòng nước xiết đẩy ngươi va nhẹ vào cạnh đá sắc trước khi vào được hang, may mắn vẫn thu được bình thang dược còn nguyên vẹn.",
+            "outcome_text": "Dòng nước xiết đẩy ngươi va nhẹ vào cạnh đá sắc trước cửa hang, may mắn vẫn kịp thu được ít bạc lẻ và thuốc cầm máu.",
             "rewards": {
-              "exp": 30,
+              "exp": 25,
               "silver": 15,
               "items": [
                 {
-                  "item_id": "item_med_thang_duoc_luyen_bi",
+                  "item_id": "item_med_bot_cam_mau",
                   "quantity": 1
                 }
               ],
@@ -240,9 +255,10 @@
       "enemy_boss_mang_xa_suoi"
     ],
     "npc_ids": [
-      "npc_lao_ngu_phu",
-      "npc_thao_duoc_dong"
+      "npc_lao_ngu_phu"
     ],
+    "available_stations": [],
+    "max_craft_tier": 0,
     "description": "Dòng suối trong vắt chảy dọc chân núi, ven bờ mọc nhiều thảo dược cầm máu nhưng cũng ẩn náu lắm rắn độc và thú hoang."
   },
   {
@@ -319,20 +335,26 @@
       {
         "event_id": "event_03_vet_kiem_thiet_moc",
         "title": "Kiếm Ngân Thiết Mộc",
-        "ap_cost": 2,
-        "required_lv": 2,
-        "required_flags": [
-          "flag_hint_event_03"
+        "trigger_mode": "encounter",
+        "trigger_sources": [
+          "gather",
+          "combat"
         ],
+        "trigger_chance": 0.22,
+        "pity_limit": 5,
+        "ap_cost": 0,
+        "required_lv": 2,
+        "required_flags": [],
         "forbidden_flags": [
           "flag_event_03_done"
         ],
         "repeatable": false,
-        "description": "Giữa khoảng rừng thưa sừng sững một gốc thiết mộc trăm năm, thân gỗ cứng như sắt vẫn hằn sâu một nhát kiếm sắc lẹm lưu lại từ đời nào.",
+        "description": "Giữa khoảng rừng thưa bất chợt hiện ra một gốc thiết mộc trăm năm, thân gỗ cứng như sắt vẫn hằn sâu một nhát kiếm sắc lẹm lưu lại từ đời nào.",
         "choices": [
           {
             "choice_id": "choice_03_quan_sat_kiem_ngan",
             "label": "Mô phỏng quỹ đạo xuất kiếm khắc trên thân gỗ (Cần Thân Pháp >= 4)",
+            "ap_cost": 2,
             "required_stat": {
               "stat": "dex",
               "min_value": 4
@@ -355,12 +377,13 @@
           },
           {
             "choice_id": "choice_03_tim_hoc_cay",
-            "label": "Lục tìm quanh gốc thiết mộc",
+            "label": "Lục nhanh dưới lớp lá mục quanh gốc cây",
+            "ap_cost": 0,
             "required_stat": null,
             "hp_delta": 0,
-            "outcome_text": "Tuy chưa thấu hết kiếm ý trên thân gỗ, ngươi vẫn tìm thấy hũ cao tắm thuốc và ít bạc lẻ người đi trước bỏ lại dưới lớp lá mục.",
+            "outcome_text": "Tuy chưa dừng chân nghiền ngẫm kiếm ý trên thân gỗ, ngươi vẫn nhặt được ít bạc lẻ và hũ thuốc người đi trước bỏ lại.",
             "rewards": {
-              "exp": 45,
+              "exp": 35,
               "silver": 20,
               "items": [
                 {
@@ -382,9 +405,10 @@
       "enemy_boss_huyet_lang_vuong"
     ],
     "npc_ids": [
-      "npc_lao_tieu_phu_rung_sau",
-      "npc_thuong_nhan_lac_duong"
+      "npc_lao_tieu_phu_rung_sau"
     ],
+    "available_stations": [],
+    "max_craft_tier": 0,
     "description": "Rừng già âm u che kín ánh nắng, đường mòn lầy lội luôn rình rập lợn rừng, báo gấm và bầy sói dữ chặn lối sang trấn."
   },
   {
@@ -443,71 +467,7 @@
         ]
       }
     ],
-    "secret_events": [
-      {
-        "event_id": "event_04_phe_tich_xuong_ren",
-        "title": "Phế Tích Xưởng Rèn",
-        "ap_cost": 2,
-        "required_lv": 3,
-        "required_flags": [
-          "flag_hint_event_04"
-        ],
-        "forbidden_flags": [
-          "flag_event_04_done"
-        ],
-        "repeatable": false,
-        "description": "Phía tây Hắc Thạch Trấn là phế tích một xưởng rèn quân biên ải đã sập mái, dưới đống gạch vỡ còn vùi lấp mấy tảng đá nặng và rương đồ cũ.",
-        "choices": [
-          {
-            "choice_id": "choice_04_nhac_phien_sat_den",
-            "label": "Dồn sức nhấc bổng phiến đá sập tìm rương rèn (Cần Sức Mạnh >= 5)",
-            "required_stat": {
-              "stat": "str",
-              "min_value": 5
-            },
-            "hp_delta": 0,
-            "outcome_text": "Ngươi gồng tay hất tung phiến đá nặng, lấy ra được ba khối hắc thiết tinh lọc cùng đôi hộ uyển da thú khâu rất chắc tay.",
-            "rewards": {
-              "exp": 85,
-              "silver": 45,
-              "items": [
-                {
-                  "item_id": "item_mat_hac_thiet",
-                  "quantity": 3
-                },
-                {
-                  "item_id": "item_acc_ho_uyen_da_thu",
-                  "quantity": 1
-                }
-              ],
-              "set_flags": [
-                "flag_event_04_done"
-              ]
-            }
-          },
-          {
-            "choice_id": "choice_04_thu_nhat_quanh_xuong",
-            "label": "Thu nhặt quặng sắt lộ thiên quanh đống tro",
-            "required_stat": null,
-            "hp_delta": 0,
-            "outcome_text": "Ngươi thu gom được hai khối hắc thiết còn sót lại bên đống than nguội cùng một túi bạc rỉ sét.",
-            "rewards": {
-              "exp": 55,
-              "silver": 30,
-              "items": [
-                {
-                  "item_id": "item_mat_hac_thiet",
-                  "quantity": 2
-                }
-              ],
-              "set_flags": [
-                "flag_event_04_done"
-              ]
-            }
-          }
-        ]
-      }
-    ],
+    "secret_events": [],
     "enemy_ids": [
       "enemy_thiet_sa_bang_do",
       "enemy_boss_thiet_sa_dau_muc"
@@ -515,8 +475,14 @@
     "npc_ids": [
       "npc_vo_su_hac_thach",
       "npc_tho_ren_vuong_thiet",
-      "npc_lang_trung_ton_y"
+      "npc_lang_trung_ton_y",
+      "npc_thuong_nhan_lac_duong"
     ],
+    "available_stations": [
+      "y_quan",
+      "tiem_ren"
+    ],
+    "max_craft_tier": 4,
     "description": "Thị trấn vùng biên náo nhiệt tiếng búa đe và mùi thuốc sắc, quy tụ võ quán, Tiệm Rèn thép đen cùng Y Quán danh tiếng."
   },
   {
@@ -579,20 +545,25 @@
       {
         "event_id": "event_05_ham_ngam_son_tac",
         "title": "Hầm Ngầm Sảnh Chính",
-        "ap_cost": 3,
-        "required_lv": 4,
-        "required_flags": [
-          "flag_hint_event_05"
+        "trigger_mode": "encounter",
+        "trigger_sources": [
+          "combat"
         ],
+        "trigger_chance": 0.25,
+        "pity_limit": 4,
+        "ap_cost": 0,
+        "required_lv": 4,
+        "required_flags": [],
         "forbidden_flags": [
           "flag_event_05_done"
         ],
         "repeatable": false,
-        "description": "Dưới chân đài gỗ sảnh chính sơn trại giấu một cửa hầm khóa đồng gắn dây bẫy tinh vi, bên trong cất giữ chiến lợi phẩm cướp từ các tiêu cục.",
+        "description": "Sau hồi giao tranh, dưới chân đài gỗ sảnh chính sơn trại bất ngờ lộ ra một cửa hầm khóa đồng gắn dây bẫy tinh vi, bên trong cất giữ chiến lợi phẩm cướp từ các tiêu cục.",
         "choices": [
           {
             "choice_id": "choice_05_pha_khoa_co_quan",
             "label": "Gỡ chốt dây bẫy rồi mở khóa hầm ngầm (Cần Thân Pháp >= 7)",
+            "ap_cost": 2,
             "required_stat": {
               "stat": "dex",
               "min_value": 7
@@ -619,16 +590,17 @@
           },
           {
             "choice_id": "choice_05_pha_cua_manh_luc",
-            "label": "Đạp tung cửa hầm lấy nhanh rồi rút ra",
+            "label": "Giật vội túi bạc treo ngoài then hầm rồi lùi ra",
+            "ap_cost": 0,
             "required_stat": null,
             "hp_delta": -10,
-            "outcome_text": "Mũi tên bẫy sượt qua vai gây vết thương rớm máu, nhưng ngươi vẫn kịp ôm vò Hổ Cốt Dược Tửu thoát ra ngoài.",
+            "outcome_text": "Mũi tên bẫy sượt qua vai gây vết thương rớm máu, nhưng ngươi vẫn kịp vơ lấy túi bạc của sơn tặc thoát ra ngoài.",
             "rewards": {
-              "exp": 80,
+              "exp": 50,
               "silver": 55,
               "items": [
                 {
-                  "item_id": "item_med_ho_cot_duoc_tuu",
+                  "item_id": "item_med_hoat_huyet_cao",
                   "quantity": 1
                 }
               ],
@@ -646,9 +618,10 @@
       "enemy_boss_hac_phong_trai_chu"
     ],
     "npc_ids": [
-      "npc_tieu_su_bi_giam",
-      "npc_son_tac_hang_phuc"
+      "npc_tieu_su_bi_giam"
     ],
+    "available_stations": [],
+    "max_craft_tier": 0,
     "description": "Sào huyệt dựng bằng gỗ lim trên sườn đèo hiểm trở, nơi đám sơn tặc Thanh Phong chặn đường cướp bóc thương đoàn qua lại."
   },
   {
@@ -718,6 +691,10 @@
       {
         "event_id": "event_06_chuong_an_thach_bich",
         "title": "Chưởng Ấn Đỉnh Lạc Nhật",
+        "trigger_mode": "hidden_site",
+        "trigger_sources": [],
+        "trigger_chance": 0.0,
+        "pity_limit": 0,
         "ap_cost": 3,
         "required_lv": 5,
         "required_flags": [
@@ -787,6 +764,11 @@
       "npc_phu_chu_lac_nhat",
       "npc_truong_lao_tang_kinh"
     ],
+    "available_stations": [
+      "y_quan",
+      "tiem_ren"
+    ],
+    "max_craft_tier": 6,
     "description": "Đại võ phủ uy chấn vùng biên, mái ngói sẫm phủ rêu cổ kính, nơi các cao thủ Hậu Thiên tụ hội để tôi luyện nội công bước vào Tiên Thiên."
   },
   {
@@ -856,20 +838,26 @@
       {
         "event_id": "event_07_tiem_sach_co_pho_tay",
         "title": "Tiệm Sách Cổ Phố Tây",
-        "ap_cost": 3,
-        "required_lv": 6,
-        "required_flags": [
-          "flag_hint_event_07"
+        "trigger_mode": "encounter",
+        "trigger_sources": [
+          "gather",
+          "combat"
         ],
+        "trigger_chance": 0.2,
+        "pity_limit": 5,
+        "ap_cost": 0,
+        "required_lv": 6,
+        "required_flags": [],
         "forbidden_flags": [
           "flag_event_07_done"
         ],
         "repeatable": false,
-        "description": "Cuối phố tây Hoàng Đô có một tiệm sách cũ đóng cửa im ỉm nhiều năm, giữa đống giấy mục thoảng mùi mực cổ và hương dược cao lạ.",
+        "description": "Cuối phố tây Hoàng Đô, cánh cửa gỗ mục của một tiệm sách cũ bất ngờ hé mở, thoảng mùi mực cổ và hương dược cao lạ.",
         "choices": [
           {
             "choice_id": "choice_07_tim_ngan_bi_mat",
             "label": "Dò tìm khe ghép bí mật dưới ván sàn mục (Cần Thân Pháp >= 11)",
+            "ap_cost": 2,
             "required_stat": {
               "stat": "dex",
               "min_value": 11
@@ -896,16 +884,17 @@
           },
           {
             "choice_id": "choice_07_doc_da_su_tren_ke",
-            "label": "Lật xem nhanh các tập dã sử còn nguyên trên giá gỗ",
+            "label": "Lật xem nhanh các tập dã sử trên giá gỗ ngoài cửa",
+            "ap_cost": 0,
             "required_stat": null,
             "hp_delta": 0,
-            "outcome_text": "Ngươi đọc được nhiều lời ghi chép mờ ám về những cao thủ biến mất sau cổng hoàng cung và nhặt được một hũ dược cao trong ngăn kéo.",
+            "outcome_text": "Ngươi đọc được nhiều lời ghi chép mờ ám về những cao thủ biến mất sau cổng hoàng cung và nhặt được ít bạc lẻ kẹp trong ngăn kéo.",
             "rewards": {
-              "exp": 120,
+              "exp": 80,
               "silver": 65,
               "items": [
                 {
-                  "item_id": "item_med_tinh_huyet_tong_su_cao",
+                  "item_id": "item_mat_vo_hoc_tan_quyen",
                   "quantity": 1
                 }
               ],
@@ -925,6 +914,11 @@
       "npc_mat_tham_cam_y",
       "npc_chu_tra_lau_kinh_do"
     ],
+    "available_stations": [
+      "y_quan",
+      "tiem_ren"
+    ],
+    "max_craft_tier": 8,
     "description": "Kinh thành tường cao hào sâu hoa lệ bậc nhất vương triều, nhưng dưới ánh đèn lồng phố thị lại cuộn chảy những lời đồn quỷ dị về thuật trường sinh."
   },
   {
@@ -987,6 +981,10 @@
       {
         "event_id": "event_08_bia_vo_y_khai_quoc",
         "title": "Bia Võ Ý Khai Quốc",
+        "trigger_mode": "hidden_site",
+        "trigger_sources": [],
+        "trigger_chance": 0.0,
+        "pity_limit": 0,
         "ap_cost": 3,
         "required_lv": 7,
         "required_flags": [
@@ -1051,6 +1049,8 @@
     "npc_ids": [
       "npc_thu_lang_phe_nhan"
     ],
+    "available_stations": [],
+    "max_craft_tier": 0,
     "description": "Lăng tẩm âm trầm nằm sâu trong núi đá, hành lang mộ đạo dài hun hút đầy tượng giáp sắt canh gác qua hàng trăm năm gió sương."
   },
   {
@@ -1064,33 +1064,15 @@
     "connected_nodes": [
       "node_08_hoang_lang_cam_dia"
     ],
-    "gather_activities": [
-      {
-        "activity_id": "gather_herbs_node_09",
-        "name": "Thu gom dược thảo cổ rìa thạch thất",
-        "ap_cost": 1,
-        "loot_table": [
-          {
-            "item_id": "item_mat_that_diep_lau",
-            "drop_rate": 0.7,
-            "min_qty": 1,
-            "max_qty": 2,
-            "pity_limit": 2
-          },
-          {
-            "item_id": "item_mat_huyet_ly_ngu",
-            "drop_rate": 0.55,
-            "min_qty": 1,
-            "max_qty": 1,
-            "pity_limit": 3
-          }
-        ]
-      }
-    ],
+    "gather_activities": [],
     "secret_events": [
       {
         "event_id": "event_09_tang_thu_mat_that",
         "title": "Ngăn Cơ Quan Tế Đàn",
+        "trigger_mode": "hidden_site",
+        "trigger_sources": [],
+        "trigger_chance": 0.0,
+        "pity_limit": 0,
         "ap_cost": 3,
         "required_lv": 8,
         "required_flags": [
@@ -1155,6 +1137,8 @@
       "npc_thu_lang_lao_to",
       "npc_bia_huyet_thu_tien_de"
     ],
+    "available_stations": [],
+    "max_craft_tier": 0,
     "description": "Mật thất sâu nhất dưới đáy hoàng lăng, chính giữa đặt tế đàn cổ khắc trận văn tắt lịm cùng án đá lưu giữ huyết thư của các đời Tiên Đế."
   }
 ]

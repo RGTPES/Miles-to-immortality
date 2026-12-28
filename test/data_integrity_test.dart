@@ -151,6 +151,9 @@ void main() {
       }
       for (final enemy in enemies) {
         _expectSnakeCase(enemy.enemyId, 'enemies.json');
+        for (final flag in enemy.onDefeatFlags) {
+          _expectSnakeCase(flag, 'enemies.json (${enemy.enemyId})');
+        }
       }
       for (final node in nodes) {
         _expectSnakeCase(node.nodeId, 'nodes.json');
@@ -178,6 +181,12 @@ void main() {
       }
       for (final npc in npcs) {
         _expectSnakeCase(npc.npcId, 'npcs.json');
+        for (final flag in <String>[
+          ...npc.requiredFlags,
+          ...npc.forbiddenFlags,
+        ]) {
+          _expectSnakeCase(flag, 'npcs.json (${npc.npcId})');
+        }
         for (final dlg in npc.dialogues) {
           _expectSnakeCase(dlg.dialogueId, 'npcs.json (${npc.npcId})');
           for (final flag in <String>[
@@ -216,8 +225,20 @@ void main() {
           isTrue,
         );
         expect(recipe.silverCost, greaterThanOrEqualTo(0));
+        expect(recipe.requiredTier, inInclusiveRange(1, 8));
         expect(recipe.resultQuantity, greaterThanOrEqualTo(1));
         expect(recipe.ingredients, isNotEmpty);
+        final reachableAtHub = nodes.any(
+          (NodeDefinition node) =>
+              node.availableStations.contains(recipe.station) &&
+              recipe.requiredTier <= node.maxCraftTier,
+        );
+        expect(
+          reachableAtHub,
+          isTrue,
+          reason:
+              'Recipe ${recipe.recipeId} (${recipe.station.jsonValue} tier ${recipe.requiredTier}) is not craftable at any Region 1 hub',
+        );
         expect(
           catalog.itemsById.containsKey(recipe.resultItemId),
           isTrue,
@@ -330,14 +351,97 @@ void main() {
           }
         }
 
-        for (final ev in node.secretEvents) {
+        if (node.availableStations.isEmpty) {
           expect(
-            ev.apCost,
-            inInclusiveRange(2, 3),
-            reason: 'Secret event ${ev.eventId} ap_cost must be 2..3',
+            node.maxCraftTier,
+            0,
+            reason: 'Node ${node.nodeId} without stations must have max_craft_tier == 0',
           );
+        } else {
+          expect(
+            node.maxCraftTier,
+            inInclusiveRange(1, 8),
+            reason: 'Node ${node.nodeId} with stations must have max_craft_tier in 1..8',
+          );
+        }
+
+        for (final ev in node.secretEvents) {
           expect(ev.choices, isNotEmpty);
+          if (ev.triggerMode == SecretEventTriggerMode.hiddenSite) {
+            expect(
+              ev.apCost,
+              inInclusiveRange(2, 3),
+              reason: 'Hidden site ${ev.eventId} ap_cost must be 2..3',
+            );
+          } else {
+            expect(
+              ev.apCost,
+              0,
+              reason: 'Encounter ${ev.eventId} event-level ap_cost must be 0',
+            );
+            expect(
+              ev.triggerSources,
+              isNotEmpty,
+              reason: 'Encounter ${ev.eventId} must declare trigger_sources',
+            );
+            for (final source in ev.triggerSources) {
+              expect(
+                <String>{'gather', 'combat'},
+                contains(source),
+                reason: 'Invalid trigger_source "$source" in ${ev.eventId}',
+              );
+              if (source == 'gather') {
+                expect(
+                  node.gatherActivities,
+                  isNotEmpty,
+                  reason:
+                      'Encounter ${ev.eventId} has trigger_source "gather" but ${node.nodeId} has no gather_activities',
+                );
+              }
+              if (source == 'combat') {
+                expect(
+                  node.enemyIds,
+                  isNotEmpty,
+                  reason:
+                      'Encounter ${ev.eventId} has trigger_source "combat" but ${node.nodeId} has no enemy_ids',
+                );
+              }
+            }
+            expect(
+              ev.triggerChance,
+              greaterThan(0.0),
+              reason: 'Encounter ${ev.eventId} trigger_chance must be > 0',
+            );
+            expect(
+              ev.triggerChance,
+              lessThanOrEqualTo(1.0),
+              reason: 'Encounter ${ev.eventId} trigger_chance must be <= 1.0',
+            );
+            expect(
+              ev.pityLimit,
+              greaterThanOrEqualTo(1),
+              reason: 'Encounter ${ev.eventId} pity_limit must be >= 1',
+            );
+            expect(
+              ev.choices.any((SecretEventChoice c) => c.apCost == 0),
+              isTrue,
+              reason: 'Encounter ${ev.eventId} must include at least one 0 AP choice',
+            );
+          }
           for (final choice in ev.choices) {
+            if (ev.triggerMode == SecretEventTriggerMode.hiddenSite) {
+              expect(
+                choice.apCost,
+                0,
+                reason:
+                    'Hidden site choice ${choice.choiceId} must keep ap_cost == 0',
+              );
+            }
+            expect(
+              choice.apCost,
+              inInclusiveRange(0, 3),
+              reason: 'Choice ${choice.choiceId} ap_cost must be 0..3',
+            );
             if (choice.requiredStat != null) {
               expect(
                 <String>{'str', 'dex', 'con', 'spi'},
@@ -615,6 +719,7 @@ void main() {
         for (final npc in npcs)
           for (final dlg in npc.dialogues) ...dlg.setFlags,
         for (final quest in quests) ...quest.rewards.setFlags,
+        for (final enemy in enemies) ...enemy.onDefeatFlags,
         for (final node in nodes)
           for (final ev in node.secretEvents)
             for (final choice in ev.choices) ...choice.rewards.setFlags,
@@ -639,6 +744,13 @@ void main() {
         }
       }
       for (final npc in npcs) {
+        for (final flag in npc.requiredFlags) {
+          expect(
+            producedFlags.contains(flag),
+            isTrue,
+            reason: 'Orphan required_flag "$flag" on ${npc.npcId}',
+          );
+        }
         for (final dlg in npc.dialogues) {
           for (final flag in dlg.requiredFlags) {
             expect(

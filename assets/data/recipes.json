@@ -3,6 +3,7 @@
     "recipe_id": "recipe_med_bot_cam_mau",
     "name": "Bào chế Bột Cầm Máu",
     "station": "y_quan",
+    "required_tier": 1,
     "silver_cost": 6,
     "ingredients": [
       {
@@ -17,6 +18,7 @@
     "recipe_id": "recipe_med_ca_suoi_nuong",
     "name": "Chế biến Cá Suối Nướng",
     "station": "y_quan",
+    "required_tier": 1,
     "silver_cost": 8,
     "ingredients": [
       {
@@ -31,6 +33,7 @@
     "recipe_id": "recipe_med_hoat_huyet_cao",
     "name": "Bào chế Hoạt Huyết Cao",
     "station": "y_quan",
+    "required_tier": 3,
     "silver_cost": 18,
     "ingredients": [
       {
@@ -49,6 +52,7 @@
     "recipe_id": "recipe_med_canh_luon_sam",
     "name": "Nấu Canh Lươn Nhân Sâm",
     "station": "y_quan",
+    "required_tier": 4,
     "silver_cost": 24,
     "ingredients": [
       {
@@ -67,6 +71,7 @@
     "recipe_id": "recipe_med_dai_hoan_thao_duoc",
     "name": "Sắc Đại Hoàn Thảo Dược",
     "station": "y_quan",
+    "required_tier": 5,
     "silver_cost": 45,
     "ingredients": [
       {
@@ -85,6 +90,7 @@
     "recipe_id": "recipe_med_canh_ngan_ngu",
     "name": "Nấu Canh Ngân Ngư Bồi Nguyên",
     "station": "y_quan",
+    "required_tier": 6,
     "silver_cost": 55,
     "ingredients": [
       {
@@ -103,6 +109,7 @@
     "recipe_id": "recipe_med_thang_duoc_luyen_bi",
     "name": "Sắc Thang Dược Luyện Bì",
     "station": "y_quan",
+    "required_tier": 2,
     "silver_cost": 12,
     "ingredients": [
       {
@@ -121,6 +128,7 @@
     "recipe_id": "recipe_med_cao_tam_luyen_nhuc",
     "name": "Nấu Cao Tắm Luyện Nhục",
     "station": "y_quan",
+    "required_tier": 3,
     "silver_cost": 22,
     "ingredients": [
       {
@@ -143,6 +151,7 @@
     "recipe_id": "recipe_med_duoc_thang_luyen_can",
     "name": "Sắc Dược Thang Luyện Cân",
     "station": "y_quan",
+    "required_tier": 4,
     "silver_cost": 36,
     "ingredients": [
       {
@@ -161,6 +170,7 @@
     "recipe_id": "recipe_med_ho_cot_duoc_tuu",
     "name": "Ngâm Hổ Cốt Dược Tửu",
     "station": "y_quan",
+    "required_tier": 5,
     "silver_cost": 55,
     "ingredients": [
       {
@@ -183,6 +193,7 @@
     "recipe_id": "recipe_med_ngu_tang_boi_nguyen_thang",
     "name": "Sắc Ngũ Tạng Bồi Nguyên Thang",
     "station": "y_quan",
+    "required_tier": 6,
     "silver_cost": 80,
     "ingredients": [
       {
@@ -205,6 +216,7 @@
     "recipe_id": "recipe_med_tinh_huyet_tong_su_cao",
     "name": "Luyện Tinh Huyết Tông Sư Cao",
     "station": "y_quan",
+    "required_tier": 7,
     "silver_cost": 115,
     "ingredients": [
       {
@@ -227,6 +239,7 @@
     "recipe_id": "recipe_med_dai_tong_su_trung_mach_thang",
     "name": "Sắc Đại Tông Sư Trùng Mạch Thang",
     "station": "y_quan",
+    "required_tier": 8,
     "silver_cost": 160,
     "ingredients": [
       {
@@ -249,6 +262,7 @@
     "recipe_id": "recipe_wpn_thiet_con",
     "name": "Rèn Thiết Côn",
     "station": "tiem_ren",
+    "required_tier": 2,
     "silver_cost": 16,
     "ingredients": [
       {
@@ -263,6 +277,7 @@
     "recipe_id": "recipe_wpn_doan_dao_thanh_khe",
     "name": "Rèn Đoản Đao Thanh Khê",
     "station": "tiem_ren",
+    "required_tier": 2,
     "silver_cost": 16,
     "ingredients": [
       {
@@ -277,6 +292,7 @@
     "recipe_id": "recipe_arm_bi_giap_soi",
     "name": "Chế Bì Giáp Sói",
     "station": "tiem_ren",
+    "required_tier": 2,
     "silver_cost": 18,
     "ingredients": [
       {
@@ -295,6 +311,7 @@
     "recipe_id": "recipe_arm_da_hanh_y",
     "name": "May Dạ Hành Y",
     "station": "tiem_ren",
+    "required_tier": 2,
     "silver_cost": 18,
     "ingredients": [
       {
@@ -309,6 +326,7 @@
     "recipe_id": "recipe_acc_ho_uyen_da_thu",
     "name": "Chế Hộ Uyển Da Thú",
     "station": "tiem_ren",
+    "required_tier": 2,
     "silver_cost": 16,
     "ingredients": [
       {
@@ -323,6 +341,7 @@
     "recipe_id": "recipe_wpn_hac_thiet_kiem",
     "name": "Rèn Hắc Thiết Trọng Kiếm",
     "station": "tiem_ren",
+    "required_tier": 3,
     "silver_cost": 30,
     "ingredients": [
       {
@@ -341,6 +360,7 @@
     "recipe_id": "recipe_wpn_thanh_phong_kiem",
     "name": "Rèn Thanh Phong Kiếm",
     "station": "tiem_ren",
+    "required_tier": 3,
     "silver_cost": 32,
     "ingredients": [
       {
@@ -359,6 +379,7 @@
     "recipe_id": "recipe_arm_hac_thiet_khai",
     "name": "Rèn Hắc Thiết Khải",
     "station": "tiem_ren",
+    "required_tier": 3,
     "silver_cost": 35,
     "ingredients": [
       {
@@ -377,6 +398,7 @@
     "recipe_id": "recipe_arm_bao_bi_trang",
     "name": "May Báo Bì Kình Trang",
     "station": "tiem_ren",
+    "required_tier": 3,
     "silver_cost": 35,
     "ingredients": [
       {
@@ -395,6 +417,7 @@
     "recipe_id": "recipe_acc_vong_nanh_thu",
     "name": "Chế Vòng Nanh Thú",
     "station": "tiem_ren",
+    "required_tier": 3,
     "silver_cost": 28,
     "ingredients": [
       {
@@ -413,6 +436,7 @@
     "recipe_id": "recipe_wpn_hac_thach_trong_dao",
     "name": "Rèn Hắc Thạch Trọng Đao",
     "station": "tiem_ren",
+    "required_tier": 4,
     "silver_cost": 55,
     "ingredients": [
       {
@@ -431,6 +455,7 @@
     "recipe_id": "recipe_wpn_hac_thiet_song_chuy",
     "name": "Rèn Hắc Thiết Song Chủy",
     "station": "tiem_ren",
+    "required_tier": 4,
     "silver_cost": 55,
     "ingredients": [
       {
@@ -449,6 +474,7 @@
     "recipe_id": "recipe_arm_lan_bi_giap",
     "name": "Rèn Lân Bì Hộ Giáp",
     "station": "tiem_ren",
+    "required_tier": 4,
     "silver_cost": 58,
     "ingredients": [
       {
@@ -467,6 +493,7 @@
     "recipe_id": "recipe_arm_khinh_y_hac_thach",
     "name": "May Khinh Y Hắc Thạch",
     "station": "tiem_ren",
+    "required_tier": 4,
     "silver_cost": 58,
     "ingredients": [
       {
@@ -485,6 +512,7 @@
     "recipe_id": "recipe_acc_bo_phap_tan_quyen",
     "name": "Đóng Bộ Pháp Tàn Quyển",
     "station": "tiem_ren",
+    "required_tier": 4,
     "silver_cost": 50,
     "ingredients": [
       {
@@ -503,6 +531,7 @@
     "recipe_id": "recipe_wpn_hac_dong_pha_son_dao",
     "name": "Rèn Hắc Đồng Phá Sơn Đao",
     "station": "tiem_ren",
+    "required_tier": 5,
     "silver_cost": 85,
     "ingredients": [
       {
@@ -521,6 +550,7 @@
     "recipe_id": "recipe_wpn_ho_nha_khinh_kiem",
     "name": "Rèn Hổ Nha Khinh Kiếm",
     "station": "tiem_ren",
+    "required_tier": 5,
     "silver_cost": 85,
     "ingredients": [
       {
@@ -539,6 +569,7 @@
     "recipe_id": "recipe_arm_hac_dong_ho_tam_giap",
     "name": "Rèn Hắc Đồng Hộ Tâm Giáp",
     "station": "tiem_ren",
+    "required_tier": 5,
     "silver_cost": 90,
     "ingredients": [
       {
@@ -557,6 +588,7 @@
     "recipe_id": "recipe_arm_ho_bi_chien_y",
     "name": "May Hổ Bì Chiến Y",
     "station": "tiem_ren",
+    "required_tier": 5,
     "silver_cost": 90,
     "ingredients": [
       {
@@ -575,6 +607,7 @@
     "recipe_id": "recipe_acc_ho_cot_ho_phu",
     "name": "Chế Hổ Cốt Hộ Phù",
     "station": "tiem_ren",
+    "required_tier": 5,
     "silver_cost": 78,
     "ingredients": [
       {
@@ -593,6 +626,7 @@
     "recipe_id": "recipe_wpn_tinh_thiet_trong_kich",
     "name": "Rèn Tinh Thiết Trọng Kích",
     "station": "tiem_ren",
+    "required_tier": 6,
     "silver_cost": 125,
     "ingredients": [
       {
@@ -611,6 +645,7 @@
     "recipe_id": "recipe_wpn_lac_nhat_te_kiem",
     "name": "Rèn Lạc Nhật Tế Kiếm",
     "station": "tiem_ren",
+    "required_tier": 6,
     "silver_cost": 125,
     "ingredients": [
       {
@@ -629,6 +664,7 @@
     "recipe_id": "recipe_arm_tinh_thiet_minh_quang",
     "name": "Rèn Tinh Thiết Minh Quang Giáp",
     "station": "tiem_ren",
+    "required_tier": 6,
     "silver_cost": 130,
     "ingredients": [
       {
@@ -647,6 +683,7 @@
     "recipe_id": "recipe_arm_lac_nhat_vo_bao",
     "name": "May Lạc Nhật Võ Bào",
     "station": "tiem_ren",
+    "required_tier": 6,
     "silver_cost": 130,
     "ingredients": [
       {
@@ -665,6 +702,7 @@
     "recipe_id": "recipe_acc_ngung_khi_tam_quyen",
     "name": "Sao Chép Ngưng Khí Tâm Quyển",
     "station": "tiem_ren",
+    "required_tier": 6,
     "silver_cost": 115,
     "ingredients": [
       {
@@ -679,6 +717,7 @@
     "recipe_id": "recipe_wpn_huyen_cuong_ba_dao",
     "name": "Rèn Huyền Cương Bá Đao",
     "station": "tiem_ren",
+    "required_tier": 7,
     "silver_cost": 180,
     "ingredients": [
       {
@@ -697,6 +736,7 @@
     "recipe_id": "recipe_wpn_thien_khai_luu_van_kiem",
     "name": "Rèn Thiên Khai Lưu Vân Kiếm",
     "station": "tiem_ren",
+    "required_tier": 7,
     "silver_cost": 180,
     "ingredients": [
       {
@@ -715,6 +755,7 @@
     "recipe_id": "recipe_arm_huyen_cuong_tong_su_khai",
     "name": "Rèn Huyền Cương Tông Sư Khải",
     "station": "tiem_ren",
+    "required_tier": 7,
     "silver_cost": 190,
     "ingredients": [
       {
@@ -733,6 +774,7 @@
     "recipe_id": "recipe_arm_thien_khai_vo_bao",
     "name": "May Thiên Khai Võ Bào",
     "station": "tiem_ren",
+    "required_tier": 7,
     "silver_cost": 190,
     "ingredients": [
       {
@@ -755,6 +797,7 @@
     "recipe_id": "recipe_acc_tong_su_ngoc_boi",
     "name": "Chạm Tông Sư Ngọc Bội",
     "station": "tiem_ren",
+    "required_tier": 7,
     "silver_cost": 165,
     "ingredients": [
       {
@@ -773,6 +816,7 @@
     "recipe_id": "recipe_wpn_hoang_lang_huyen_dao",
     "name": "Rèn Hoàng Lăng Huyền Đao",
     "station": "tiem_ren",
+    "required_tier": 8,
     "silver_cost": 250,
     "ingredients": [
       {
@@ -791,6 +835,7 @@
     "recipe_id": "recipe_wpn_tuyet_anh_huyen_kiem",
     "name": "Rèn Tuyệt Ảnh Huyền Kiếm",
     "station": "tiem_ren",
+    "required_tier": 8,
     "silver_cost": 250,
     "ingredients": [
       {
@@ -809,6 +854,7 @@
     "recipe_id": "recipe_arm_kim_ti_huyen_giap",
     "name": "Rèn Kim Ti Huyền Giáp",
     "station": "tiem_ren",
+    "required_tier": 8,
     "silver_cost": 260,
     "ingredients": [
       {
@@ -827,6 +873,7 @@
     "recipe_id": "recipe_arm_dai_tong_su_chien_y",
     "name": "May Đại Tông Sư Chiến Y",
     "station": "tiem_ren",
+    "required_tier": 8,
     "silver_cost": 260,
     "ingredients": [
       {
@@ -845,6 +892,7 @@
     "recipe_id": "recipe_acc_dai_tong_su_an_boi",
     "name": "Chạm Đại Tông Sư Ấn Bội",
     "station": "tiem_ren",
+    "required_tier": 8,
     "silver_cost": 230,
     "ingredients": [
       {

@@ -155,10 +155,8 @@
         "forbidden_flags": [
           "flag_quest_main_02_done"
         ],
-        "text": "Có dao săn phòng thân rồi hả? Người mới nhập môn giang hồ phải bắt đầu từ Luyện Bì, ngâm mình trong thang dược cho da thịt dẻo dai chịu đòn. Nghe đồn phía hạ lưu có một hang đá rêu phủ từng là chỗ ở của một vị lang trung ẩn dật, rảnh bước thì ghé thử xem.",
-        "set_flags": [
-          "flag_hint_event_02"
-        ]
+        "text": "Có dao săn phòng thân rồi hả? Người mới nhập môn giang hồ phải bắt đầu từ Luyện Bì, ngâm mình trong thang dược cho da thịt dẻo dai chịu đòn. Nếu muốn thử sức, hãy tiến sâu hơn để dẹp Mãng Xà Khe Suối cho yên bờ.",
+        "set_flags": []
       },
       {
         "dialogue_id": "dlg_ngu_phu_04",
@@ -167,45 +165,6 @@
         ],
         "forbidden_flags": [],
         "text": "Da thịt đã cứng cáp đạt chuẩn Tam Lưu rồi đấy. Men theo con đường mòn bên kia suối là tới Rừng Sâu Ngoại Vi, vào đó nhớ hỏi thăm Lão Tiều Phu Chu Bá.",
-        "set_flags": []
-      }
-    ]
-  },
-  {
-    "npc_id": "npc_thao_duoc_dong",
-    "name": "Dược Đồng Tiểu Thanh",
-    "node_id": "node_02_bo_suoi_thanh_khe",
-    "dialogues": [
-      {
-        "dialogue_id": "dlg_tieu_thanh_01",
-        "required_flags": [],
-        "forbidden_flags": [
-          "flag_met_tieu_thanh",
-          "flag_quest_side_02_done"
-        ],
-        "text": "Tiểu đệ là học trò của Tôn Lang Trung ở Y Quán Hắc Thạch Trấn. Đường rừng dạo này nhiều rắn độc quá, nếu huynh thuận tay diệt rắn ven suối thì gom giúp tiểu đệ ít mật rắn và cỏ chỉ huyết nhé.",
-        "set_flags": [
-          "flag_met_tieu_thanh"
-        ]
-      },
-      {
-        "dialogue_id": "dlg_tieu_thanh_02",
-        "required_flags": [
-          "flag_met_tieu_thanh"
-        ],
-        "forbidden_flags": [
-          "flag_quest_side_02_done"
-        ],
-        "text": "Sư phụ bảo mật rắn phối cùng cỏ chỉ huyết sắc lên thành cao bôi ngoài da rất công hiệu với người luyện võ. Huynh gom đủ thì báo cho tiểu đệ một tiếng.",
-        "set_flags": []
-      },
-      {
-        "dialogue_id": "dlg_tieu_thanh_03",
-        "required_flags": [
-          "flag_quest_side_02_done"
-        ],
-        "forbidden_flags": [],
-        "text": "Số mật rắn này đủ để Y Quán dùng cả tháng rồi. Sau này huynh đặt chân tới Hắc Thạch Trấn nhớ ghé Y Quán tìm sư phụ tiểu đệ xem mạch nhé.",
         "set_flags": []
       }
     ]
@@ -222,10 +181,9 @@
           "flag_met_chu_ba",
           "flag_quest_main_03_done"
         ],
-        "text": "Luyện Bì mới chỉ giữ được mạng trước nanh vuốt vặt thôi. Muốn sang tới Hắc Thạch Trấn, ngươi phải bước vào Luyện Nhục, lấy chém giết thật sự mà tôi luyện khí huyết. Trong rừng sâu có gốc thiết mộc cổ vẫn hằn một vết kiếm chém từ đời nào, người luyện võ nhìn qua cũng mở mang được ít nhiều.",
+        "text": "Luyện Bì mới chỉ giữ được mạng trước nanh vuốt vặt thôi. Muốn sang tới Hắc Thạch Trấn, ngươi phải bước vào Luyện Nhục, lấy chém giết thật sự mà tôi luyện khí huyết.",
         "set_flags": [
-          "flag_met_chu_ba",
-          "flag_hint_event_03"
+          "flag_met_chu_ba"
         ]
       },
       {
@@ -253,7 +211,7 @@
   {
     "npc_id": "npc_thuong_nhan_lac_duong",
     "name": "Thương Nhân Trần Mậu",
-    "node_id": "node_03_rung_sau_ngoai_vi",
+    "node_id": "node_04_hac_thach_tran",
     "dialogues": [
       {
         "dialogue_id": "dlg_tran_mau_01",
@@ -353,10 +311,9 @@
           "flag_met_tho_ren",
           "flag_quest_side_04_done"
         ],
-        "text": "Chào khách quan, tới tiệm rèn Hắc Thạch thì chỉ cần mang quặng tốt và đủ bạc, ta đánh cho binh khí sắc bén không tốn một bước chân nào. Nếu ngươi thích đồ cổ, phía tây trấn có khu mỏ sắt bỏ hoang còn sót lại di tích xưởng rèn quân biên ải năm xưa.",
+        "text": "Chào khách quan, tới tiệm rèn Hắc Thạch thì chỉ cần mang quặng tốt và đủ bạc, ta đánh cho binh khí sắc bén không tốn một bước chân nào.",
         "set_flags": [
-          "flag_met_tho_ren",
-          "flag_hint_event_04"
+          "flag_met_tho_ren"
         ]
       },
       {
@@ -424,18 +381,21 @@
     "npc_id": "npc_tieu_su_bi_giam",
     "name": "Tiêu Sư Lâm Phong",
     "node_id": "node_05_trai_son_tac",
+    "required_flags": [
+      "flag_boss_hac_phong_defeated"
+    ],
+    "forbidden_flags": [],
     "dialogues": [
       {
         "dialogue_id": "dlg_lam_phong_01",
         "required_flags": [],
         "forbidden_flags": [
           "flag_met_tieu_su",
-          "flag_quest_main_05_done"
+          "flag_quest_side_06_done"
         ],
-        "text": "Khẽ thôi thiếu hiệp! Ta là tiêu sư áp hàng qua đèo bị chúng bắt giữ. Tên Hắc Phong Trại Chủ đã luyện thành Luyện Cốt Hậu Thiên, đang giữ cuốn bí kíp của Võ Sư Triệu ở đại sảnh. Dưới chân đài gỗ sảnh chính còn có một cửa hầm bí mật cất giấu đồ cướp được.",
+        "text": "Đa tạ thiếu hiệp hạ gục Hắc Phong Trại Chủ cứu ta thoát khỏi ngục gỗ! Ta nghe đám canh ngục lẩm bẩm người mặc áo gấm từ Hoàng Đô từng lén lên trại mua đồng đen và sổ sách mật thư; chứng cứ còn nằm trong tay đám đao thủ tuần tra.",
         "set_flags": [
-          "flag_met_tieu_su",
-          "flag_hint_event_05"
+          "flag_met_tieu_su"
         ]
       },
       {
@@ -444,57 +404,18 @@
           "flag_met_tieu_su"
         ],
         "forbidden_flags": [
-          "flag_quest_main_05_done"
+          "flag_quest_side_06_done"
         ],
-        "text": "Hắc Phong Trại Chủ ra đòn nặng như búa tạ, thiếu hiệp phải dọn sạch bọn lâu la và vững bước vào Luyện Cốt mới nên đối mặt trực diện với hắn.",
+        "text": "Mật thư đóng ấn son đỏ chót của người kinh thành, đám đao thủ giữ kỹ lắm. Thiếu hiệp thuận tay thu hồi thì báo lại cho ta biết một tiếng.",
         "set_flags": []
       },
       {
         "dialogue_id": "dlg_lam_phong_03",
         "required_flags": [
-          "flag_quest_main_05_done"
-        ],
-        "forbidden_flags": [],
-        "text": "Đa tạ ơn cứu mạng của thiếu hiệp! Với thực lực Hậu Thiên Luyện Cốt hiện giờ, thiếu hiệp hoàn toàn đủ tư cách tới bái phỏng Lạc Nhật Võ Phủ ở phía đông.",
-        "set_flags": []
-      }
-    ]
-  },
-  {
-    "npc_id": "npc_son_tac_hang_phuc",
-    "name": "Sơn Tặc Hối Cải Nhị Cẩu",
-    "node_id": "node_05_trai_son_tac",
-    "dialogues": [
-      {
-        "dialogue_id": "dlg_nhi_cau_01",
-        "required_flags": [],
-        "forbidden_flags": [
-          "flag_met_nhi_cau",
-          "flag_quest_side_06_done"
-        ],
-        "text": "Xin đại hiệp tha mạng! Tiểu nhân chỉ là kẻ gác kho, từng tận mắt thấy người mặc áo gấm từ Hoàng Đô lén lên trại hỏi mua đá lạ và cổ vật cướp từ mộ cổ. Nếu đại hiệp cần chứng cứ, sổ sách mật thư vẫn nằm trong tay tên đầu mục tuần tra.",
-        "set_flags": [
-          "flag_met_nhi_cau"
-        ]
-      },
-      {
-        "dialogue_id": "dlg_nhi_cau_02",
-        "required_flags": [
-          "flag_met_nhi_cau"
-        ],
-        "forbidden_flags": [
-          "flag_quest_side_06_done"
-        ],
-        "text": "Mật thư đóng ấn son đỏ chót của người kinh thành, bọn đầu mục giữ kỹ lắm. Đại hiệp đánh gục chúng là đoạt lại được ngay.",
-        "set_flags": []
-      },
-      {
-        "dialogue_id": "dlg_nhi_cau_03",
-        "required_flags": [
           "flag_quest_side_06_done"
         ],
         "forbidden_flags": [],
-        "text": "Tiểu nhân xin cởi áo sơn tặc về quê cày ruộng. Sau này đại hiệp có đặt chân tới Hoàng Đô Thiên Khải thì ngàn vạn lần cẩn trọng với đám quyền quý trong triều.",
+        "text": "Đa tạ ơn cứu mạng và nghĩa hiệp của thiếu hiệp! Với thực lực hiện giờ, thiếu hiệp hoàn toàn đủ tư cách tới bái phỏng Lạc Nhật Võ Phủ ở phía đông, nhưng khi vào Hoàng Đô nhớ cẩn trọng đám quyền quý.",
         "set_flags": []
       }
     ]
@@ -655,10 +576,9 @@
           "flag_met_ba_chu_lieu",
           "flag_quest_side_08_done"
         ],
-        "text": "Khách quan uống chén trà nóng rồi nghe chuyện cũ kinh thành. Sử sách chép mấy đời Tiên Đế đều đóng cửa mật thất tìm cách vượt phàm, rồi đều đột ngột băng hà giữa lúc tráng niên. Tiệm sách cổ bỏ hoang cuối phố tây vẫn còn sót vài quyển dã sử ghi chuyện ấy, chỉ tiếc dạo này đêm xuống hay có thích khách áo đen lảng vảng.",
+        "text": "Khách quan uống chén trà nóng rồi nghe chuyện cũ kinh thành. Sử sách chép mấy đời Tiên Đế đều đóng cửa mật thất tìm cách vượt phàm, rồi đều đột ngột băng hà giữa lúc tráng niên; dạo này đêm xuống quanh phố tây hay có thích khách áo đen lảng vảng.",
         "set_flags": [
-          "flag_met_ba_chu_lieu",
-          "flag_hint_event_07"
+          "flag_met_ba_chu_lieu"
         ]
       },
       {

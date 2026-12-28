@@ -303,6 +303,9 @@
         "max_qty": 1,
         "pity_limit": 1
       }
+    ],
+    "on_defeat_flags": [
+      "flag_boss_hac_phong_defeated"
     ]
   },
   {

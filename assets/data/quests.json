@@ -43,7 +43,7 @@
     "quest_id": "quest_main_02_ren_bi_bo_suoi",
     "title": "Rèn Bì Bờ Suối",
     "type": "main",
-    "giver_npc_id": "npc_lao_ngu_phu",
+    "giver_npc_id": "npc_truong_thon_thanh_khe",
     "required_lv": 1,
     "required_flags": [
       "flag_quest_main_01_done"
@@ -161,7 +161,7 @@
     "quest_id": "quest_main_05_pha_trai_thanh_phong",
     "title": "Phá Trại Thanh Phong",
     "type": "main",
-    "giver_npc_id": "npc_tieu_su_bi_giam",
+    "giver_npc_id": "npc_vo_su_hac_thach",
     "required_lv": 4,
     "required_flags": [
       "flag_quest_main_04_done"
@@ -403,10 +403,10 @@
     "quest_id": "quest_side_02_tui_thuoc_ven_suoi",
     "title": "Túi Thuốc Ven Suối",
     "type": "side",
-    "giver_npc_id": "npc_thao_duoc_dong",
+    "giver_npc_id": "npc_truong_thon_thanh_khe",
     "required_lv": 1,
     "required_flags": [
-      "flag_met_tieu_thanh"
+      "flag_quest_main_01_done"
     ],
     "objectives": [
       {
@@ -433,7 +433,7 @@
         "flag_quest_side_02_done"
       ]
     },
-    "description": "Thu gom mật rắn lục và cỏ chỉ huyết giúp Dược Đồng Tiểu Thanh mang về Y Quán Hắc Thạch Trấn bào chế cao trị thương."
+    "description": "Thu gom mật rắn lục và cỏ chỉ huyết mang về giúp Trưởng Thôn Thanh Khê bào chế cao trị thương phòng thân."
   },
   {
     "quest_id": "quest_side_03_hang_hoa_that_lac",
@@ -547,10 +547,10 @@
     "quest_id": "quest_side_06_so_sach_buon_lau",
     "title": "Mật Thư Kinh Thành",
     "type": "side",
-    "giver_npc_id": "npc_son_tac_hang_phuc",
+    "giver_npc_id": "npc_tieu_su_bi_giam",
     "required_lv": 4,
     "required_flags": [
-      "flag_met_nhi_cau"
+      "flag_boss_hac_phong_defeated"
     ],
     "objectives": [
       {
@@ -577,7 +577,7 @@
         "flag_quest_side_06_done"
       ]
     },
-    "description": "Đánh dẹp đám sơn tặc đao thủ giữ sổ sách mật thư và thu hồi đồng đen theo chỉ điểm của Nhị Cẩu."
+    "description": "Đánh dẹp đám sơn tặc đao thủ giữ sổ sách mật thư và thu hồi đồng đen theo manh mối của Tiêu Sư Lâm Phong sau khi được giải cứu."
   },
   {
     "quest_id": "quest_side_07_tan_quyen_vo_hoc",
