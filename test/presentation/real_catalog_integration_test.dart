@@ -16,6 +16,8 @@ import 'package:miles_to_immortality/presentation/screens/character_inventory_sc
 import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.dart';
 import 'package:miles_to_immortality/presentation/screens/splash_permission_screen.dart';
 import 'package:miles_to_immortality/presentation/widgets/combat_modal.dart';
+import 'package:miles_to_immortality/presentation/widgets/encounter_modal.dart';
+import 'package:miles_to_immortality/presentation/widgets/node_action/hunt_tab.dart';
 
 import 'widget_test_harness.dart';
 
@@ -28,13 +30,15 @@ class _RealDiskAssetBundle extends CachingAssetBundle {
 }
 
 class _FixedRandom implements Random {
-  const _FixedRandom();
+  const _FixedRandom([this._value = 0.99]);
+
+  final double _value;
 
   @override
-  bool nextBool() => false;
+  bool nextBool() => _value < 0.5;
 
   @override
-  double nextDouble() => 0.99;
+  double nextDouble() => _value;
 
   @override
   int nextInt(int max) => 0;
@@ -44,6 +48,7 @@ Widget _wrapRealApp({
   required Widget child,
   required InMemorySaveManager saveManager,
   Map<String, int> stepsByDay = const <String, int>{},
+  double randomValue = 0.99,
 }) {
   final fixedNow = DateTime(2026, 12, 19, 10, 0);
   final repo = AssetDataRepository(bundle: _RealDiskAssetBundle());
@@ -55,7 +60,7 @@ Widget _wrapRealApp({
   return ProviderScope(
     overrides: [
       clockProvider.overrideWithValue(() => fixedNow),
-      randomProvider.overrideWithValue(const _FixedRandom()),
+      randomProvider.overrideWithValue(_FixedRandom(randomValue)),
       assetDataRepositoryProvider.overrideWithValue(repo),
       saveManagerProvider.overrideWith((Ref ref) async => saveManager),
       healthStepServiceProvider.overrideWithValue(healthService),
@@ -104,9 +109,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(MainNavigationShell), findsOneWidget);
 
-        // Talk to real NPC Thợ Săn A Sơn -> grants flag_met_village_hunter
+        // Node 1 has NO Hunt tab and only Y Quán (no Tiệm Rèn)
         await tester.tap(find.text(GameMessages.tabNodeAction));
         await tester.pumpAndSettle();
+        expect(find.text(GameMessages.nodeTabHunt), findsNothing);
+        expect(find.text(GameMessages.nodeTabSecretEvents), findsNothing);
+
         await tester.tap(find.byKey(const Key('npc_talk_npc_tho_san_a_son')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('dialogue_close_button')));
@@ -123,9 +131,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(saveManager.load()?.currentAp, 2);
 
-        // Craft real recipe at Y Quán (silver 20 -> 14, AP unchanged = 2)
+        // Craft real recipe at Y Quán (Node 1 has Y Quán only, tier 2 -> 3 recipes)
         await tester.tap(find.text(GameMessages.nodeTabCrafting));
         await tester.pumpAndSettle();
+        expect(find.byKey(const Key('station_chip_tiem_ren')), findsNothing);
         await tester.tap(find.byKey(const Key('craft_btn_recipe_med_bot_cam_mau')));
         await tester.pumpAndSettle();
         expect(saveManager.load()?.silver, 14);
@@ -146,6 +155,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(saveManager.load()?.currentNodeId, 'node_02_bo_suoi_thanh_khe');
         expect(saveManager.load()?.currentAp, 1);
+
+        // Node 2 is wilderness: NO Crafting tab, NO fixed Secret Events tab
+        expect(find.text(GameMessages.nodeTabCrafting), findsNothing);
+        expect(find.text(GameMessages.nodeTabSecretEvents), findsNothing);
 
         // Fight real enemy Rắn Lục Ven Suối in CombatModal (unarmed Lv 1 wins reliably, 0 AP)
         await tester.tap(find.text(GameMessages.nodeTabHunt));
@@ -247,6 +260,145 @@ void main() {
         );
         expect(find.text('Khai Linh Tầng 1'), findsOneWidget);
         expect(find.text(GameMessages.spiLockedHint), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Node 2 random encounter triggers modal on gather with 0 AP choice at 360x800 and 800x360',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final node2Seed = PlayerState.initial(initialDate: '2026-12-19').copyWith(
+          currentNodeId: 'node_02_bo_suoi_thanh_khe',
+          currentAp: 2,
+          nodeStates: const <String, NodeStatus>{
+            'node_01_thanh_khe_thon': NodeStatus.unlocked,
+            'node_02_bo_suoi_thanh_khe': NodeStatus.unlocked,
+          },
+        );
+        final saveManager = InMemorySaveManager(node2Seed);
+
+        await tester.pumpWidget(
+          _wrapRealApp(
+            child: const MainNavigationShell(initialIndex: 2),
+            saveManager: saveManager,
+            randomValue: 0.01,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text(GameMessages.nodeTabGather));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('gather_btn_gather_herbs_node_02')));
+        await tester.pumpAndSettle();
+
+        // EncounterModal appears cleanly without overflow at 360x800 and 800x360
+        expect(find.byType(EncounterModal), findsOneWidget);
+        expect(find.text('Hang Đá Hạ Lưu'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        tester.view.physicalSize = const Size(800, 360);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        tester.view.physicalSize = const Size(360, 800);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        final choiceBtn = find.byKey(
+          const Key(
+            'encounter_choice_event_02_hang_da_ha_luu_choice_02_be_da_lay_thuoc',
+          ),
+        );
+        await tester.ensureVisible(choiceBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(choiceBtn);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final closeBtn = find.byKey(const Key('encounter_outcome_close_button'));
+        await tester.ensureVisible(closeBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(closeBtn);
+        await tester.pumpAndSettle();
+        expect(saveManager.load()?.storyFlags, contains('flag_event_02_done'));
+        expect(saveManager.load()?.currentAp, 1);
+      },
+    );
+
+    testWidgets(
+      'Node 5 hides rescued NPC before boss defeat and reveals him after defeating Bandit Boss',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final node5Seed = PlayerState.initial(initialDate: '2026-12-19').copyWith(
+          lv: 5,
+          currentHp: 120,
+          currentNodeId: 'node_05_trai_son_tac',
+          nodeStates: const <String, NodeStatus>{
+            'node_01_thanh_khe_thon': NodeStatus.unlocked,
+            'node_04_hac_thach_tran': NodeStatus.unlocked,
+            'node_05_trai_son_tac': NodeStatus.unlocked,
+          },
+          equippedItems: const <EquipSlot, String?>{
+            EquipSlot.weapon: 'item_wpn_hac_dong_pha_son_dao',
+            EquipSlot.armor: 'item_arm_hac_dong_ho_tam_giap',
+            EquipSlot.accessory: 'item_acc_ho_cot_ho_phu',
+          },
+        );
+        final node5Save = InMemorySaveManager(node5Seed);
+        await tester.pumpWidget(
+          _wrapRealApp(
+            child: const MainNavigationShell(initialIndex: 2),
+            saveManager: node5Save,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Tiêu Sư Lâm Phong'), findsNothing);
+        expect(find.text(GameMessages.noNpcsHere), findsOneWidget);
+
+        final huntTab = find.text(GameMessages.nodeTabHunt);
+        await tester.ensureVisible(huntTab);
+        await tester.pumpAndSettle();
+        await tester.tap(huntTab);
+        await tester.pumpAndSettle();
+        expect(find.byType(HuntTab), findsOneWidget);
+        final bossBtn = find.byKey(
+          const Key('hunt_challenge_enemy_boss_hac_phong_trai_chu'),
+        );
+        await tester.scrollUntilVisible(
+          bossBtn,
+          200,
+          scrollable: find.descendant(
+            of: find.byType(HuntTab),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        await tester.ensureVisible(bossBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(bossBtn);
+        await tester.pumpAndSettle();
+        final closeCombat = find.byKey(const Key('combat_close_button'));
+        await tester.ensureVisible(closeCombat);
+        await tester.pumpAndSettle();
+        await tester.tap(closeCombat);
+        await tester.pumpAndSettle();
+
+        expect(
+          node5Save.load()?.storyFlags,
+          contains('flag_boss_hac_phong_defeated'),
+        );
+        final npcTab = find.text(GameMessages.nodeTabNpcQuest);
+        await tester.ensureVisible(npcTab);
+        await tester.pumpAndSettle();
+        await tester.tap(npcTab);
+        await tester.pumpAndSettle();
+        expect(find.text('Tiêu Sư Lâm Phong'), findsOneWidget);
+        expect(tester.takeException(), isNull);
       },
     );
   });

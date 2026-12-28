@@ -104,13 +104,11 @@ void main() {
         expect(find.byType(NodeActionScreen), findsOneWidget);
         expect(tester.takeException(), isNull);
 
-        // 4. Node Action tabs (NPC, Gather, Hunt, Crafting, Secret Events)
+        // 4. Node Action dynamic tabs on Node 2 (NPC, Hunt, Crafting)
         for (final tabLabel in const <String>[
           GameMessages.nodeTabNpcQuest,
-          GameMessages.nodeTabGather,
           GameMessages.nodeTabHunt,
           GameMessages.nodeTabCrafting,
-          GameMessages.nodeTabSecretEvents,
         ]) {
           final tabFinder = find.text(tabLabel);
           await tester.ensureVisible(tabFinder);

@@ -268,7 +268,12 @@ class GameMessages {
   static const String craftingZeroApBanner = 'Chỉ tốn Bạc & Nguyên liệu';
   static const String noRecipesAtStation =
       'Chưa có công thức khả dụng tại trạm này.';
+  static const String noCraftableRecipesFiltered =
+      'Chưa có công thức nào đủ bạc và nguyên liệu để chế tác.';
+  static const String craftFilterCraftableOnly = 'Chỉ hiện đủ nguyên liệu';
   static const String craftActionButton = 'Chế tác';
+
+  static String craftMaxTierBadge(int maxTier) => 'Bậc tối đa: Lv $maxTier';
 
   static String craftResultLabel(String itemName, int qty) {
     return 'Thành phẩm: $itemName x$qty';
@@ -316,6 +321,14 @@ class GameMessages {
   }
 
   static String secretOutcomeDialogTitle(String title) => title;
+
+  // Random Encounter Modal
+  static const String encounterModalTitle = 'Cơ Duyên Đột Hiện!';
+  static const String encounterDismissButton = 'Rời đi';
+
+  static String encounterChoiceActionButton(int apCost) {
+    return apCost <= 0 ? 'Chọn (0 AP)' : 'Thăm dò (-$apCost AP)';
+  }
 
   // Combat Modal (Màn 5)
   static const String combatModalTitle = 'Giao Chiến Theo Lượt';

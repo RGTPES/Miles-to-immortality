@@ -32,7 +32,7 @@ void main() {
 
         await tester.pumpWidget(
           harness.wrapWithApp(
-            const Scaffold(body: NodeActionScreen(initialTabIndex: 2)),
+            const Scaffold(body: NodeActionScreen(initialTabIndex: 1)),
           ),
         );
         await tester.pumpAndSettle();
@@ -87,7 +87,7 @@ void main() {
 
         await tester.pumpWidget(
           harness.wrapWithApp(
-            const Scaffold(body: NodeActionScreen(initialTabIndex: 2)),
+            const Scaffold(body: NodeActionScreen(initialTabIndex: 1)),
           ),
         );
         await tester.pumpAndSettle();
@@ -128,7 +128,7 @@ void main() {
 
         await tester.pumpWidget(
           harness.wrapWithApp(
-            const Scaffold(body: NodeActionScreen(initialTabIndex: 2)),
+            const Scaffold(body: NodeActionScreen(initialTabIndex: 1)),
           ),
         );
         await tester.pumpAndSettle();

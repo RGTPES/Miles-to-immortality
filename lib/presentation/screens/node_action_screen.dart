@@ -56,9 +56,52 @@ class NodeActionScreen extends ConsumerWidget {
           NodeStatus.cleared => GameMessages.nodeStatusCleared,
         };
 
+        final explorationEngine = ref.read(explorationEngineProvider);
+        final visibleHidden = explorationEngine.visibleHiddenEvents(
+          state: player,
+          node: node,
+        );
+
+        final tabSpecs = <({String id, String label, Widget view})>[
+          (
+            id: 'npc',
+            label: GameMessages.nodeTabNpcQuest,
+            view: NpcQuestTab(node: node),
+          ),
+          if (node.gatherActivities.isNotEmpty)
+            (
+              id: 'gather',
+              label: GameMessages.nodeTabGather,
+              view: GatherTab(node: node),
+            ),
+          if (node.enemyIds.isNotEmpty)
+            (
+              id: 'hunt',
+              label: GameMessages.nodeTabHunt,
+              view: HuntTab(node: node),
+            ),
+          if (node.availableStations.isNotEmpty)
+            (
+              id: 'crafting',
+              label: GameMessages.nodeTabCrafting,
+              view: CraftingTab(node: node),
+            ),
+          if (visibleHidden.isNotEmpty)
+            (
+              id: 'secret',
+              label: GameMessages.nodeTabSecretEvents,
+              view: SecretEventsTab(node: node),
+            ),
+        ];
+
+        final tabKey = '${node.nodeId}:${tabSpecs.map((t) => t.id).join(',')}';
+        final safeInitialIndex =
+            initialTabIndex.clamp(0, tabSpecs.length - 1);
+
         return DefaultTabController(
-          length: 5,
-          initialIndex: initialTabIndex.clamp(0, 4),
+          key: ValueKey<String>(tabKey),
+          length: tabSpecs.length,
+          initialIndex: safeInitialIndex,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -124,25 +167,17 @@ class NodeActionScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              const TabBar(
+              TabBar(
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
                 tabs: <Tab>[
-                  Tab(text: GameMessages.nodeTabNpcQuest),
-                  Tab(text: GameMessages.nodeTabGather),
-                  Tab(text: GameMessages.nodeTabHunt),
-                  Tab(text: GameMessages.nodeTabCrafting),
-                  Tab(text: GameMessages.nodeTabSecretEvents),
+                  for (final spec in tabSpecs) Tab(text: spec.label),
                 ],
               ),
               Expanded(
                 child: TabBarView(
                   children: <Widget>[
-                    NpcQuestTab(node: node),
-                    GatherTab(node: node),
-                    HuntTab(node: node),
-                    const CraftingTab(),
-                    SecretEventsTab(node: node),
+                    for (final spec in tabSpecs) spec.view,
                   ],
                 ),
               ),

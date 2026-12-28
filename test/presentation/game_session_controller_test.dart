@@ -189,6 +189,8 @@ AssetDataRepository _buildFakeRepository() {
           ],
           'enemy_ids': <String>[],
           'npc_ids': <String>['npc_truong_thon'],
+          'available_stations': <String>['y_quan', 'tiem_ren'],
+          'max_craft_tier': 4,
           'description': 'Làng yên bình.',
         },
         <String, dynamic>{

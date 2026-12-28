@@ -311,6 +311,10 @@ class WidgetTestHarness {
               : const <String>[],
           'npc_ids':
               i == 0 ? const <String>['npc_truong_thon'] : const <String>[],
+          'available_stations': i == 0 || i == 1
+              ? const <String>['y_quan', 'tiem_ren']
+              : const <String>[],
+          'max_craft_tier': i == 0 || i == 1 ? 4 : 0,
           'description': 'Mô tả khu vực ${i + 1}.',
         },
     ];
@@ -588,6 +592,7 @@ class WidgetTestHarness {
             'recipe_id': 'recipe_thang_duoc',
             'name': 'Sắc Thang Dược Luyện Bì',
             'station': 'y_quan',
+            'required_tier': 1,
             'silver_cost': 10,
             'ingredients': <Map<String, dynamic>>[
               <String, dynamic>{
@@ -602,6 +607,7 @@ class WidgetTestHarness {
             'recipe_id': 'recipe_dao_san',
             'name': 'Rèn Dao Săn Cũ',
             'station': 'tiem_ren',
+            'required_tier': 2,
             'silver_cost': 12,
             'ingredients': <Map<String, dynamic>>[
               <String, dynamic>{

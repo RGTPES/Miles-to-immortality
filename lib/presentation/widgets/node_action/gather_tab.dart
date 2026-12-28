@@ -4,6 +4,7 @@ import 'package:miles_to_immortality/core/constants/app_theme.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
+import 'package:miles_to_immortality/presentation/widgets/encounter_modal.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
 
@@ -78,6 +79,21 @@ class GatherTab extends ConsumerWidget {
                               await ref
                                   .read(gameSessionControllerProvider.notifier)
                                   .gather(activity.activityId);
+                              if (!context.mounted) {
+                                return;
+                              }
+                              final pending = ref
+                                  .read(gameSessionControllerProvider)
+                                  .asData
+                                  ?.value
+                                  .pendingEncounter;
+                              if (pending != null) {
+                                await showDialog<void>(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (_) => const EncounterModal(),
+                                );
+                              }
                             }
                           : null,
                       icon: const Icon(Icons.spa_outlined, size: 18),

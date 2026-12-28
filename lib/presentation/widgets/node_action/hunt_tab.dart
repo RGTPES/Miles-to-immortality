@@ -5,6 +5,7 @@ import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
 import 'package:miles_to_immortality/presentation/widgets/combat_modal.dart';
+import 'package:miles_to_immortality/presentation/widgets/encounter_modal.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
 
@@ -136,6 +137,21 @@ class HuntTab extends ConsumerWidget {
                           context: context,
                           builder: (_) => CombatModal(enemyId: enemy.enemyId),
                         );
+                        if (!context.mounted) {
+                          return;
+                        }
+                        final pending = ref
+                            .read(gameSessionControllerProvider)
+                            .asData
+                            ?.value
+                            .pendingEncounter;
+                        if (pending != null) {
+                          await showDialog<void>(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (_) => const EncounterModal(),
+                          );
+                        }
                       },
                       icon: const Icon(Icons.sports_kabaddi, size: 18),
                       label: const Text(GameMessages.challengeEnemyButton),

@@ -29,7 +29,12 @@ class SecretEventsTab extends ConsumerWidget {
     final explorationEngine = ref.read(explorationEngineProvider);
     final theme = Theme.of(context);
 
-    if (node.secretEvents.isEmpty) {
+    final visibleEvents = explorationEngine.visibleHiddenEvents(
+      state: player,
+      node: node,
+    );
+
+    if (visibleEvents.isEmpty) {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: const <Widget>[
@@ -41,10 +46,10 @@ class SecretEventsTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
-        for (var i = 0; i < node.secretEvents.length; i++) ...<Widget>[
+        for (var i = 0; i < visibleEvents.length; i++) ...<Widget>[
           Builder(
             builder: (BuildContext context) {
-              final event = node.secretEvents[i];
+              final event = visibleEvents[i];
               final completed = explorationEngine.isSecretEventCompleted(
                 state: player,
                 event: event,
@@ -114,6 +119,11 @@ class SecretEventsTab extends ConsumerWidget {
                                   derived,
                                   reqStat.stat,
                                 );
+                          final totalAp = explorationEngine.choiceTotalApCost(
+                            event: event,
+                            choice: choice,
+                          );
+                          final hasAp = player.currentAp >= totalAp;
                           final meetsStat =
                               explorationEngine.meetsChoiceStatRequirement(
                             derived: derived,
@@ -179,7 +189,7 @@ class SecretEventsTab extends ConsumerWidget {
                                     key: Key(
                                       'secret_choice_${event.eventId}_${choice.choiceId}',
                                     ),
-                                    onPressed: canTrigger && meetsStat
+                                    onPressed: canTrigger && hasAp && meetsStat
                                         ? () async {
                                             await ref
                                                 .read(
@@ -289,7 +299,7 @@ class SecretEventsTab extends ConsumerWidget {
                                         : null,
                                     child: Text(
                                       GameMessages.secretChoiceActionButton(
-                                        event.apCost,
+                                        totalAp,
                                       ),
                                     ),
                                   ),
@@ -304,7 +314,7 @@ class SecretEventsTab extends ConsumerWidget {
               );
             },
           ),
-          if (i < node.secretEvents.length - 1) const SizedBox(height: 12),
+          if (i < visibleEvents.length - 1) const SizedBox(height: 12),
         ],
       ],
     );

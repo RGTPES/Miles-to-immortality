@@ -7,16 +7,22 @@ import 'package:miles_to_immortality/presentation/providers/providers.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
 
-/// Sub-tab 4: Crafting at Y Quán / Tiệm Rèn (strictly 0 AP — Silver & Ingredients only).
+/// Sub-tab 4: Crafting at Y Quán / Tiệm Rèn available at [node] (strictly 0 AP — Silver & Ingredients only).
 class CraftingTab extends ConsumerStatefulWidget {
-  const CraftingTab({super.key});
+  const CraftingTab({
+    super.key,
+    required this.node,
+  });
+
+  final NodeDefinition node;
 
   @override
   ConsumerState<CraftingTab> createState() => _CraftingTabState();
 }
 
 class _CraftingTabState extends ConsumerState<CraftingTab> {
-  CraftStation _selectedStation = CraftStation.yQuan;
+  CraftStation? _selectedStation;
+  bool _craftableOnly = false;
 
   @override
   Widget build(BuildContext context) {
@@ -25,15 +31,40 @@ class _CraftingTabState extends ConsumerState<CraftingTab> {
       return const Center(child: CircularProgressIndicator());
     }
 
+    final availableStations = widget.node.availableStations;
+    if (availableStations.isEmpty) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: const <Widget>[
+          InkCard(child: Text(GameMessages.noRecipesAtStation)),
+        ],
+      );
+    }
+
+    final effectiveStation =
+        _selectedStation != null && availableStations.contains(_selectedStation)
+            ? _selectedStation!
+            : availableStations.first;
+
     final player = session.player;
     final itemsById = session.catalog.itemsById;
     final craftingEngine = ref.read(craftingEngineProvider);
     final inventoryEngine = ref.read(inventoryEngineProvider);
     final theme = Theme.of(context);
 
-    final stationRecipes = session.catalog.recipes
-        .where((RecipeDefinition r) => r.station == _selectedStation)
-        .toList();
+    final stationRecipes = craftingEngine.availableRecipesForNode(
+      node: widget.node,
+      station: effectiveStation,
+      allRecipes: session.catalog.recipes,
+    );
+    final displayedRecipes = _craftableOnly
+        ? stationRecipes
+            .where(
+              (RecipeDefinition r) =>
+                  craftingEngine.canCraft(state: player, recipe: r),
+            )
+            .toList()
+        : stationRecipes;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -43,28 +74,40 @@ class _CraftingTabState extends ConsumerState<CraftingTab> {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
-            ChoiceChip(
-              key: const Key('station_chip_y_quan'),
-              label: const Text(GameMessages.stationYQuan),
-              selected: _selectedStation == CraftStation.yQuan,
+            if (availableStations.contains(CraftStation.yQuan))
+              ChoiceChip(
+                key: const Key('station_chip_y_quan'),
+                label: const Text(GameMessages.stationYQuan),
+                selected: effectiveStation == CraftStation.yQuan,
+                onSelected: (bool selected) {
+                  if (selected) {
+                    setState(() {
+                      _selectedStation = CraftStation.yQuan;
+                    });
+                  }
+                },
+              ),
+            if (availableStations.contains(CraftStation.tiemRen))
+              ChoiceChip(
+                key: const Key('station_chip_tiem_ren'),
+                label: const Text(GameMessages.stationTiemRen),
+                selected: effectiveStation == CraftStation.tiemRen,
+                onSelected: (bool selected) {
+                  if (selected) {
+                    setState(() {
+                      _selectedStation = CraftStation.tiemRen;
+                    });
+                  }
+                },
+              ),
+            FilterChip(
+              key: const Key('craft_filter_craftable_only'),
+              label: const Text(GameMessages.craftFilterCraftableOnly),
+              selected: _craftableOnly,
               onSelected: (bool selected) {
-                if (selected) {
-                  setState(() {
-                    _selectedStation = CraftStation.yQuan;
-                  });
-                }
-              },
-            ),
-            ChoiceChip(
-              key: const Key('station_chip_tiem_ren'),
-              label: const Text(GameMessages.stationTiemRen),
-              selected: _selectedStation == CraftStation.tiemRen,
-              onSelected: (bool selected) {
-                if (selected) {
-                  setState(() {
-                    _selectedStation = CraftStation.tiemRen;
-                  });
-                }
+                setState(() {
+                  _craftableOnly = selected;
+                });
               },
             ),
             const StatusPill(
@@ -73,18 +116,26 @@ class _CraftingTabState extends ConsumerState<CraftingTab> {
               color: AppColors.jadeAccent,
               filled: true,
             ),
+            StatusPill(
+              label: GameMessages.craftMaxTierBadge(widget.node.maxCraftTier),
+              color: AppColors.bronzeBorder,
+            ),
           ],
         ),
         const SizedBox(height: 12),
-        if (stationRecipes.isEmpty)
-          const InkCard(
-            child: Text(GameMessages.noRecipesAtStation),
+        if (displayedRecipes.isEmpty)
+          InkCard(
+            child: Text(
+              _craftableOnly
+                  ? GameMessages.noCraftableRecipesFiltered
+                  : GameMessages.noRecipesAtStation,
+            ),
           )
         else
-          for (var i = 0; i < stationRecipes.length; i++) ...<Widget>[
+          for (var i = 0; i < displayedRecipes.length; i++) ...<Widget>[
             Builder(
               builder: (BuildContext context) {
-                final recipe = stationRecipes[i];
+                final recipe = displayedRecipes[i];
                 final resultItem = itemsById[recipe.resultItemId];
                 final hasEnoughSilver = player.silver >= recipe.silverCost;
                 final canCraft = craftingEngine.canCraft(
@@ -157,7 +208,7 @@ class _CraftingTabState extends ConsumerState<CraftingTab> {
                 );
               },
             ),
-            if (i < stationRecipes.length - 1) const SizedBox(height: 12),
+            if (i < displayedRecipes.length - 1) const SizedBox(height: 12),
           ],
       ],
     );

@@ -15,6 +15,7 @@ class GameSessionState {
     this.lastCombatResult,
     this.lastDialogueResult,
     this.lastSecretEventResult,
+    this.pendingEncounter,
     this.actionSequence = 0,
     this.shouldShowSnackbar = false,
   });
@@ -29,6 +30,7 @@ class GameSessionState {
   final CombatResult? lastCombatResult;
   final DialogueResult? lastDialogueResult;
   final SecretEventResult? lastSecretEventResult;
+  final SecretEventDefinition? pendingEncounter;
   final int actionSequence;
   final bool shouldShowSnackbar;
 
@@ -43,6 +45,8 @@ class GameSessionState {
     CombatResult? lastCombatResult,
     DialogueResult? lastDialogueResult,
     SecretEventResult? lastSecretEventResult,
+    SecretEventDefinition? pendingEncounter,
+    bool clearPendingEncounter = false,
     int? actionSequence,
     bool? shouldShowSnackbar,
   }) {
@@ -59,6 +63,9 @@ class GameSessionState {
       lastDialogueResult: lastDialogueResult ?? this.lastDialogueResult,
       lastSecretEventResult:
           lastSecretEventResult ?? this.lastSecretEventResult,
+      pendingEncounter: clearPendingEncounter
+          ? null
+          : (pendingEncounter ?? this.pendingEncounter),
       actionSequence: actionSequence ?? this.actionSequence,
       shouldShowSnackbar: shouldShowSnackbar ?? this.shouldShowSnackbar,
     );

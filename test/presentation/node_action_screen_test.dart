@@ -168,6 +168,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(GameMessages.craftingZeroApBanner), findsOneWidget);
 
+        // Craft Thang Dược Luyện Bì at 0 AP (consumes all herbs)
         await tester.tap(find.byKey(const Key('craft_btn_recipe_thang_duoc')));
         await tester.pumpAndSettle();
         expect(harness.saveManager.load()?.currentAp, 0);
@@ -178,6 +179,13 @@ void main() {
               ),
           isTrue,
         );
+
+        // Toggle craftable-only filter -> Thang Dược disappears because herbs are now 0
+        await tester.tap(find.byKey(const Key('craft_filter_craftable_only')));
+        await tester.pumpAndSettle();
+        expect(find.text(GameMessages.noCraftableRecipesFiltered), findsOneWidget);
+        await tester.tap(find.byKey(const Key('craft_filter_craftable_only')));
+        await tester.pumpAndSettle();
 
         // Switch to Tiệm Rèn and craft Dao Săn Cũ at 0 AP
         await tester.tap(find.byKey(const Key('station_chip_tiem_ren')));
@@ -195,7 +203,7 @@ void main() {
     );
 
     testWidgets(
-      'shows safe zone on Node 1 Hunt tab',
+      'hides Hunt tab on Node 1 (0 enemies) dynamically',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(900, 1200);
         tester.view.devicePixelRatio = 1.0;
@@ -207,11 +215,11 @@ void main() {
 
         await tester.pumpWidget(
           node1Harness.wrapWithApp(
-            const Scaffold(body: NodeActionScreen(initialTabIndex: 2)),
+            const Scaffold(body: NodeActionScreen()),
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text(GameMessages.safeZoneNoEnemies), findsOneWidget);
+        expect(find.text(GameMessages.nodeTabHunt), findsNothing);
       },
     );
 
@@ -235,7 +243,7 @@ void main() {
 
         await tester.pumpWidget(
           node2Harness.wrapWithApp(
-            const Scaffold(body: NodeActionScreen(initialTabIndex: 2)),
+            const Scaffold(body: NodeActionScreen(initialTabIndex: 1)),
           ),
         );
         await tester.pumpAndSettle();
@@ -267,7 +275,7 @@ void main() {
 
         await tester.pumpWidget(
           harness.wrapWithApp(
-            const Scaffold(body: NodeActionScreen(initialTabIndex: 4)),
+            const Scaffold(body: NodeActionScreen(initialTabIndex: 3)),
           ),
         );
         await tester.pumpAndSettle();
@@ -307,7 +315,7 @@ void main() {
 
         await tester.pumpWidget(
           harness.wrapWithApp(
-            const Scaffold(body: NodeActionScreen(initialTabIndex: 4)),
+            const Scaffold(body: NodeActionScreen(initialTabIndex: 3)),
           ),
         );
         await tester.pumpAndSettle();

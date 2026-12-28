@@ -226,6 +226,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       current: current,
       nextPlayer: result.state,
       message: result.message,
+      clearPendingEncounter: result.success,
       persist: result.success,
     );
   }
@@ -245,6 +246,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       current: current,
       nextPlayer: result.state,
       message: result.message,
+      clearPendingEncounter: result.success,
       persist: result.success,
     );
   }
@@ -260,18 +262,79 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       return;
     }
 
-    final result = ref.read(explorationEngineProvider).gather(
+    final explorationEngine = ref.read(explorationEngineProvider);
+    final result = explorationEngine.gather(
+      state: current.player,
+      node: node,
+      activityId: activityId,
+      itemsById: current.catalog.itemsById,
+      random: ref.read(randomProvider),
+    );
+    var nextPlayer = result.state;
+    SecretEventDefinition? encounter;
+    if (result.success) {
+      final roll = explorationEngine.rollRandomEncounter(
+        state: nextPlayer,
+        node: node,
+        source: 'gather',
+        random: ref.read(randomProvider),
+      );
+      nextPlayer = roll.state;
+      encounter = roll.triggeredEvent;
+    }
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: nextPlayer,
+      message: result.message,
+      pendingEncounter: encounter,
+      clearPendingEncounter: encounter == null,
+      persist: result.success,
+      showSnackbar: encounter == null,
+    );
+  }
+
+  /// Dismisses the currently displayed random encounter modal without penalty.
+  void dismissPendingEncounter() {
+    final current = state.asData?.value;
+    if (current == null || current.pendingEncounter == null) {
+      return;
+    }
+    state = AsyncData<GameSessionState>(
+      current.copyWith(
+        clearPendingEncounter: true,
+        shouldShowSnackbar: false,
+      ),
+    );
+  }
+
+  /// Resolves a choice on the active random encounter modal and auto-saves on success.
+  Future<void> resolvePendingEncounter(String choiceId) async {
+    final current = state.asData?.value;
+    final encounter = current?.pendingEncounter;
+    if (current == null || encounter == null) {
+      return;
+    }
+    final node = current.catalog.nodesById[current.player.currentNodeId];
+    if (node == null) {
+      return;
+    }
+
+    final result = ref.read(explorationEngineProvider).triggerSecretEvent(
           state: current.player,
           node: node,
-          activityId: activityId,
+          eventId: encounter.eventId,
+          choiceId: choiceId,
+          progression: current.catalog.statsProgression,
           itemsById: current.catalog.itemsById,
-          random: ref.read(randomProvider),
         );
     await _commitPlayerState(
       current: current,
       nextPlayer: result.state,
       message: result.message,
+      secretEventResult: result,
+      clearPendingEncounter: result.success,
       persist: result.success,
+      showSnackbar: !result.success,
     );
   }
 
@@ -334,17 +397,27 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
         );
 
     var nextPlayer = combatResult.state;
+    SecretEventDefinition? encounter;
     if (combatResult.victory) {
       nextPlayer = ref.read(questEngineProvider).recordKill(
             state: nextPlayer,
             enemyId: enemy.enemyId,
           );
+      final explorationEngine = ref.read(explorationEngineProvider);
       if (enemy.isBoss) {
-        nextPlayer = ref.read(explorationEngineProvider).markNodeCleared(
-              state: nextPlayer,
-              nodeId: nextPlayer.currentNodeId,
-            );
+        nextPlayer = explorationEngine.markNodeCleared(
+          state: nextPlayer,
+          nodeId: nextPlayer.currentNodeId,
+        );
       }
+      final roll = explorationEngine.rollRandomEncounter(
+        state: nextPlayer,
+        node: currentNode,
+        source: 'combat',
+        random: ref.read(randomProvider),
+      );
+      nextPlayer = roll.state;
+      encounter = roll.triggeredEvent;
     }
 
     final resolvedCombat = CombatResult(
@@ -370,11 +443,13 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
             )
           : GameMessages.combatDefeat(enemy.name, nextPlayer.currentHp),
       combatResult: resolvedCombat,
+      pendingEncounter: encounter,
+      clearPendingEncounter: encounter == null,
       showSnackbar: false,
     );
   }
 
-  /// Crafts a recipe at Y Quán / Tiệm Rèn (0 AP) and auto-saves.
+  /// Crafts a recipe at Y Quán / Tiệm Rèn available at the current node (0 AP) and auto-saves.
   Future<void> craftRecipe(String recipeId) async {
     final current = state.asData?.value;
     if (current == null) {
@@ -384,9 +459,14 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     if (recipe == null) {
       return;
     }
+    final currentNode = current.catalog.nodesById[current.player.currentNodeId];
+    if (currentNode == null) {
+      return;
+    }
 
-    final result = ref.read(craftingEngineProvider).craft(
+    final result = ref.read(craftingEngineProvider).craftAtNode(
           state: current.player,
+          node: currentNode,
           recipe: recipe,
           itemsById: current.catalog.itemsById,
         );
@@ -548,7 +628,10 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       return;
     }
     final npc = current.catalog.npcsById[npcId];
-    if (npc == null || npc.nodeId != current.player.currentNodeId) {
+    final questEngine = ref.read(questEngineProvider);
+    if (npc == null ||
+        npc.nodeId != current.player.currentNodeId ||
+        !questEngine.isNpcVisible(state: current.player, npc: npc)) {
       await _commitPlayerState(
         current: current,
         nextPlayer: current.player,
@@ -558,10 +641,10 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       return;
     }
 
-    final result = ref.read(questEngineProvider).talkToNpc(
-          state: current.player,
-          npc: npc,
-        );
+    final result = questEngine.talkToNpc(
+      state: current.player,
+      npc: npc,
+    );
     await _commitPlayerState(
       current: current,
       nextPlayer: result.state,
@@ -627,6 +710,8 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     CombatResult? combatResult,
     DialogueResult? dialogueResult,
     SecretEventResult? secretEventResult,
+    SecretEventDefinition? pendingEncounter,
+    bool clearPendingEncounter = false,
     bool persist = true,
     bool showSnackbar = true,
   }) async {
@@ -651,6 +736,8 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
         lastCombatResult: combatResult,
         lastDialogueResult: dialogueResult,
         lastSecretEventResult: secretEventResult,
+        pendingEncounter: pendingEncounter,
+        clearPendingEncounter: clearPendingEncounter,
         actionSequence: current.actionSequence + 1,
         shouldShowSnackbar: showSnackbar,
       ),

@@ -121,7 +121,12 @@ class NpcQuestTab extends ConsumerWidget {
 
     final npcs = <NpcDefinition>[
       for (final npcId in node.npcIds)
-        if (catalog.npcsById[npcId] != null) catalog.npcsById[npcId]!,
+        if (catalog.npcsById[npcId] != null &&
+            questEngine.isNpcVisible(
+              state: player,
+              npc: catalog.npcsById[npcId]!,
+            ))
+          catalog.npcsById[npcId]!,
     ];
 
     final activeQuestsGlobal = catalog.quests
