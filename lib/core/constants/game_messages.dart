@@ -387,6 +387,15 @@ class GameMessages {
   static const String equipmentSectionTitle = 'Trang Bị (3 Ô Cố Định)';
   static const String emptySlotLabel = 'Trống';
   static const String unequipButton = 'Tháo';
+  static const String characterPanelInventory = 'Túi Đồ';
+  static const String characterPanelStats = 'Chỉ Số';
+  static const String characterPanelBreakthrough = 'Đột Phá';
+  static const String characterQuickStatsTitle = 'Thực Chiến';
+  static const String characterOpenBagButton = 'Túi Đồ';
+  static const String characterTapToEquipHint = 'Chạm để mặc';
+  static const String characterQuickAtkLabel = 'ATK';
+  static const String characterQuickDefLabel = 'DEF';
+  static const String characterQuickSpdLabel = 'SPD';
   static const String inventorySectionTitle = 'Túi Đồ';
   static const String inventoryEmptyLabel = 'Túi đồ hiện đang trống.';
   static const String inventoryFilterAll = 'Tất cả';
@@ -396,6 +405,18 @@ class GameMessages {
   static const String questItemSellLockedLabel =
       'Vật phẩm nhiệm vụ (Không thể bán)';
   static const String sellConfirmButton = 'Xác nhận bán';
+
+  static String characterCurrentNodeLine(String nodeName) {
+    return 'Đang tại: $nodeName';
+  }
+
+  static String characterLevelRealmHeader(int lv, String realmName) {
+    return 'Lv. $lv · $realmName';
+  }
+
+  static String characterQuickStatCompact(String label, int value) {
+    return '$label $value';
+  }
 
   static String breakthroughExpCheck(int current, int required) {
     return 'Tu Vi: $current / $required';

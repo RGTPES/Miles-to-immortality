@@ -147,11 +147,49 @@ void main() {
         await tester.tap(closeCombat);
         await tester.pumpAndSettle();
 
-        // 6. Character & Inventory screen at 360x800
+        // 6. Character & Inventory screen (all 3 panels) at 360x800 and 800x360
         await tester.tap(find.text(GameMessages.tabCharacter));
         await tester.pumpAndSettle();
         expect(find.byType(CharacterInventoryScreen), findsOneWidget);
         expect(tester.takeException(), isNull);
+
+        for (final panelKey in const <String>[
+          'character_panel_stats',
+          'character_panel_breakthrough',
+          'character_panel_inventory',
+        ]) {
+          await tester.tap(find.byKey(Key(panelKey)));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+
+        // Landscape check for CharacterInventoryScreen (all 3 panels at 800x360)
+        tester.view.physicalSize = const Size(800, 360);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final charScrollable = find
+            .descendant(
+              of: find.byType(CharacterInventoryScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        for (final panelKey in const <String>[
+          'character_panel_stats',
+          'character_panel_breakthrough',
+          'character_panel_inventory',
+        ]) {
+          final panelFinder = find.byKey(Key(panelKey));
+          await tester.scrollUntilVisible(
+            panelFinder,
+            120,
+            scrollable: charScrollable,
+          );
+          await tester.ensureVisible(panelFinder);
+          await tester.pumpAndSettle();
+          await tester.tap(panelFinder);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
       },
     );
   });

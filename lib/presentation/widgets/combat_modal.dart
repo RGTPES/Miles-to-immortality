@@ -5,6 +5,7 @@ import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
+import 'package:miles_to_immortality/presentation/widgets/hero_pixel_avatar.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
 
@@ -129,6 +130,15 @@ class CombatModal extends ConsumerWidget {
                         derived.spd,
                       ),
                       accentColor: AppColors.jadeAccent,
+                      leadingAvatar: HeroPixelAvatar(
+                        key: const Key('combat_hero_avatar'),
+                        weaponItemId:
+                            session.player.equippedItems[EquipSlot.weapon],
+                        armorItemId:
+                            session.player.equippedItems[EquipSlot.armor],
+                        width: 32,
+                        height: 48,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -331,12 +341,14 @@ class _CombatantStatsCard extends StatelessWidget {
     required this.hpLine,
     required this.statsLine,
     required this.accentColor,
+    this.leadingAvatar,
   });
 
   final String title;
   final String hpLine;
   final String statsLine;
   final Color accentColor;
+  final Widget? leadingAvatar;
 
   @override
   Widget build(BuildContext context) {
@@ -351,11 +363,24 @@ class _CombatantStatsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            title,
-            style: theme.textTheme.labelLarge?.copyWith(color: accentColor),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              if (leadingAvatar != null) ...<Widget>[
+                leadingAvatar!,
+                const SizedBox(width: 6),
+              ],
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: accentColor,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 4),
           Text(

@@ -239,12 +239,19 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        // Check spiLockedHint on Stats panel before breakthrough
+        await tester.tap(find.byKey(const Key('character_panel_stats')));
+        await tester.pumpAndSettle();
+        expect(find.text(GameMessages.spiLockedHint), findsOneWidget);
+
+        // Switch to Breakthrough panel and break through Lv 8 -> Lv 9
+        await tester.tap(find.byKey(const Key('character_panel_breakthrough')));
+        await tester.pumpAndSettle();
         expect(find.text('Đại Tông Sư'), findsOneWidget);
         expect(
           find.text(GameMessages.breakthroughSpiUnlockNotice(0, 5)),
           findsOneWidget,
         );
-        expect(find.text(GameMessages.spiLockedHint), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('breakthrough_button')));
         await tester.pumpAndSettle();
@@ -259,6 +266,10 @@ void main() {
           isTrue,
         );
         expect(find.text('Khai Linh Tầng 1'), findsOneWidget);
+
+        // Switch back to Stats panel -> spiLockedHint hidden after unlocking spi=5
+        await tester.tap(find.byKey(const Key('character_panel_stats')));
+        await tester.pumpAndSettle();
         expect(find.text(GameMessages.spiLockedHint), findsNothing);
       },
     );

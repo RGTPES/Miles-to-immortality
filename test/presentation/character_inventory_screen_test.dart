@@ -38,7 +38,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // SPI has no allocate button
+        // Switch to Stats panel -> SPI has no allocate button
+        await tester.tap(find.byKey(const Key('character_panel_stats')));
+        await tester.pumpAndSettle();
         expect(find.byKey(const Key('allocate_stat_spi')), findsNothing);
         expect(find.text(GameMessages.spiLockedHint), findsOneWidget);
 
@@ -48,7 +50,9 @@ void main() {
         expect(harness.saveManager.load()?.bonusStr, 1);
         expect(harness.saveManager.load()?.unspentStatPoints, 0);
 
-        // Breakthrough Lv 1 -> Lv 2 (SPI stays 0, next Lv 2 -> Lv 3 unlocks SPI 0 -> 5)
+        // Switch to Breakthrough panel -> Lv 1 -> Lv 2 (SPI stays 0, next Lv 2 -> Lv 3 unlocks SPI 0 -> 5)
+        await tester.tap(find.byKey(const Key('character_panel_breakthrough')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('breakthrough_button')));
         await tester.pumpAndSettle();
 
@@ -120,13 +124,27 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        // Hero starts unarmed & unarmored (only body layer rendered)
+        expect(find.byKey(const Key('character_hero_avatar')), findsOneWidget);
+        expect(find.byKey(const Key('hero_layer_armor')), findsNothing);
+        expect(find.byKey(const Key('hero_layer_weapon')), findsNothing);
+
+        // Tapping empty armor slot switches inventory filter to equipment
+        await tester.tap(find.byKey(const Key('equip_slot_tile_armor')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('equip_item_eq_dao')), findsOneWidget);
+
+        // Reset filter to All
+        await tester.tap(find.byKey(const Key('inventory_filter_all')));
+        await tester.pumpAndSettle();
+
         // Heavy sword does not meet reqs (lv 2, str 6, dex 3) -> button disabled
         final heavyBtn = tester.widget<ElevatedButton>(
           find.byKey(const Key('equip_item_eq_heavy')),
         );
         expect(heavyBtn.onPressed, isNull);
 
-        // Equip weapon, armor, and accessory
+        // Equip weapon, armor, and accessory -> avatar overlays appear live
         await tester.tap(find.byKey(const Key('equip_item_eq_dao')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('equip_item_eq_armor')));
@@ -134,6 +152,8 @@ void main() {
         await tester.tap(find.byKey(const Key('equip_item_eq_acc')));
         await tester.pumpAndSettle();
 
+        expect(find.byKey(const Key('hero_layer_armor')), findsOneWidget);
+        expect(find.byKey(const Key('hero_layer_weapon')), findsOneWidget);
         expect(
           harness.saveManager.load()?.equippedItems[EquipSlot.weapon],
           'item_wpn_dao_san_cu',
@@ -147,13 +167,14 @@ void main() {
           'item_acc_bua_go',
         );
 
-        // Unequip weapon
+        // Unequip weapon -> weapon overlay hides immediately
         await tester.tap(find.byKey(const Key('unequip_slot_weapon')));
         await tester.pumpAndSettle();
         expect(
           harness.saveManager.load()?.equippedItems[EquipSlot.weapon],
           isNull,
         );
+        expect(find.byKey(const Key('hero_layer_weapon')), findsNothing);
 
         // Use consumable (+10 HP clamped to 25 maxHp with armor, +20 EXP, +1 stat point)
         await tester.tap(find.byKey(const Key('use_item_stack_med')));

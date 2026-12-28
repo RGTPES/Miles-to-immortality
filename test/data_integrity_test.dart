@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
@@ -768,6 +769,62 @@ void main() {
             isTrue,
             reason: 'Orphan required_flag "$flag" on ${quest.questId}',
           );
+        }
+      }
+    });
+
+    test('covers every equipment item with valid pixel PNG sprites and icons on disk', () {
+      for (final item in items) {
+        if (item.category != ItemCategory.equipment) {
+          continue;
+        }
+        switch (item.equipSlot) {
+          case EquipSlot.armor:
+            expect(
+              HeroAppearance.dedicatedArmorItemIds.contains(item.itemId),
+              isTrue,
+              reason: 'Missing dedicated armor sprite for ${item.itemId}',
+            );
+          case EquipSlot.weapon:
+            expect(
+              HeroAppearance.dedicatedWeaponItemIds.contains(item.itemId),
+              isTrue,
+              reason: 'Missing dedicated weapon sprite for ${item.itemId}',
+            );
+          case EquipSlot.accessory:
+            expect(
+              HeroAppearance.dedicatedAccessoryItemIds.contains(item.itemId),
+              isTrue,
+              reason: 'Missing dedicated accessory icon for ${item.itemId}',
+            );
+          case null:
+            fail('Equipment item ${item.itemId} has null equipSlot');
+        }
+      }
+
+      const pngSignature = <int>[137, 80, 78, 71, 13, 10, 26, 10];
+      for (final path in HeroAppearance.allManifestAssetPaths()) {
+        final file = File(path);
+        expect(file.existsSync(), isTrue, reason: 'Missing pixel asset: $path');
+        final bytes = file.readAsBytesSync();
+        expect(bytes.length, greaterThan(24), reason: 'Truncated PNG: $path');
+        expect(
+          bytes.sublist(0, 8),
+          pngSignature,
+          reason: 'Invalid PNG signature: $path',
+        );
+        final header = ByteData.sublistView(bytes, 16, 24);
+        final w = header.getUint32(0, Endian.big);
+        final h = header.getUint32(4, Endian.big);
+        if (path == HeroAppearance.stageBackdropAsset) {
+          expect(w, 96, reason: 'Unexpected backdrop width in $path');
+          expect(h, 128, reason: 'Unexpected backdrop height in $path');
+        } else if (path.startsWith('${HeroAppearance.iconAssetRoot}/')) {
+          expect(w, 24, reason: 'Unexpected icon width in $path');
+          expect(h, 24, reason: 'Unexpected icon height in $path');
+        } else {
+          expect(w, 32, reason: 'Unexpected hero sprite width in $path');
+          expect(h, 48, reason: 'Unexpected hero sprite height in $path');
         }
       }
     });

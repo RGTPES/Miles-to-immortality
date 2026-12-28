@@ -106,11 +106,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(CharacterInventoryScreen), findsOneWidget);
 
+      await tester.tap(find.byKey(const Key('character_panel_breakthrough')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('breakthrough_button')));
       await tester.pumpAndSettle();
       expect(harness.saveManager.load()?.lv, 2);
       expect(harness.saveManager.load()?.unspentStatPoints, 1);
 
+      await tester.tap(find.byKey(const Key('character_panel_stats')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('allocate_stat_str')));
       await tester.pumpAndSettle();
       expect(harness.saveManager.load()?.bonusStr, 1);

@@ -1,5 +1,6 @@
 export 'enemy_definition.dart';
 export 'game_catalog.dart';
+export 'hero_appearance.dart';
 export 'item_definition.dart';
 export 'item_quantity.dart';
 export 'loot_drop_entry.dart';
