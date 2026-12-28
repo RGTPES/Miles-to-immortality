@@ -5,14 +5,14 @@
     "lv": 1,
     "is_boss": false,
     "stats": {
-      "max_hp": 18,
-      "atk": 3,
-      "def": 1,
-      "spd": 3,
+      "max_hp": 10,
+      "atk": 2,
+      "def": 0,
+      "spd": 1,
       "crit_rate": 0.05
     },
     "silver_reward": 8,
-    "exp_reward": 12,
+    "exp_reward": 3,
     "loot_table": [
       {
         "item_id": "item_mat_mat_ran",
@@ -29,14 +29,14 @@
     "lv": 2,
     "is_boss": false,
     "stats": {
-      "max_hp": 24,
-      "atk": 5,
-      "def": 2,
-      "spd": 4,
-      "crit_rate": 0.06
+      "max_hp": 18,
+      "atk": 4,
+      "def": 1,
+      "spd": 3,
+      "crit_rate": 0.05
     },
     "silver_reward": 12,
-    "exp_reward": 16,
+    "exp_reward": 4,
     "loot_table": [
       {
         "item_id": "item_mat_da_thu",
@@ -53,14 +53,14 @@
     "lv": 2,
     "is_boss": true,
     "stats": {
-      "max_hp": 34,
-      "atk": 7,
-      "def": 3,
+      "max_hp": 28,
+      "atk": 6,
+      "def": 2,
       "spd": 4,
       "crit_rate": 0.08
     },
     "silver_reward": 25,
-    "exp_reward": 28,
+    "exp_reward": 8,
     "loot_table": [
       {
         "item_id": "item_mat_mat_ran",
@@ -84,14 +84,14 @@
     "lv": 3,
     "is_boss": false,
     "stats": {
-      "max_hp": 34,
-      "atk": 8,
-      "def": 4,
+      "max_hp": 24,
+      "atk": 7,
+      "def": 3,
       "spd": 3,
       "crit_rate": 0.06
     },
     "silver_reward": 16,
-    "exp_reward": 20,
+    "exp_reward": 5,
     "loot_table": [
       {
         "item_id": "item_mat_nanh_lon_rung",
@@ -115,14 +115,14 @@
     "lv": 3,
     "is_boss": false,
     "stats": {
-      "max_hp": 30,
-      "atk": 9,
-      "def": 3,
+      "max_hp": 22,
+      "atk": 8,
+      "def": 2,
       "spd": 7,
-      "crit_rate": 0.1
+      "crit_rate": 0.08
     },
     "silver_reward": 18,
-    "exp_reward": 22,
+    "exp_reward": 6,
     "loot_table": [
       {
         "item_id": "item_mat_da_bao",
@@ -139,14 +139,14 @@
     "lv": 3,
     "is_boss": true,
     "stats": {
-      "max_hp": 48,
-      "atk": 10,
-      "def": 5,
+      "max_hp": 35,
+      "atk": 9,
+      "def": 3,
       "spd": 6,
       "crit_rate": 0.1
     },
     "silver_reward": 40,
-    "exp_reward": 38,
+    "exp_reward": 11,
     "loot_table": [
       {
         "item_id": "item_mat_nanh_lon_rung",
@@ -170,14 +170,14 @@
     "lv": 4,
     "is_boss": false,
     "stats": {
-      "max_hp": 46,
-      "atk": 11,
-      "def": 5,
+      "max_hp": 36,
+      "atk": 10,
+      "def": 4,
       "spd": 7,
       "crit_rate": 0.08
     },
     "silver_reward": 24,
-    "exp_reward": 26,
+    "exp_reward": 7,
     "loot_table": [
       {
         "item_id": "item_mat_hac_thiet",
@@ -194,14 +194,14 @@
     "lv": 4,
     "is_boss": true,
     "stats": {
-      "max_hp": 64,
-      "atk": 13,
-      "def": 6,
+      "max_hp": 56,
+      "atk": 12,
+      "def": 5,
       "spd": 9,
       "crit_rate": 0.12
     },
     "silver_reward": 55,
-    "exp_reward": 48,
+    "exp_reward": 14,
     "loot_table": [
       {
         "item_id": "item_mat_hac_thiet",
@@ -225,14 +225,14 @@
     "lv": 5,
     "is_boss": false,
     "stats": {
-      "max_hp": 60,
-      "atk": 16,
-      "def": 8,
+      "max_hp": 46,
+      "atk": 13,
+      "def": 6,
       "spd": 9,
-      "crit_rate": 0.1
+      "crit_rate": 0.08
     },
     "silver_reward": 32,
-    "exp_reward": 32,
+    "exp_reward": 9,
     "loot_table": [
       {
         "item_id": "item_mat_dong_den",
@@ -249,14 +249,14 @@
     "lv": 5,
     "is_boss": false,
     "stats": {
-      "max_hp": 64,
-      "atk": 17,
-      "def": 8,
+      "max_hp": 50,
+      "atk": 14,
+      "def": 6,
       "spd": 10,
       "crit_rate": 0.1
     },
     "silver_reward": 34,
-    "exp_reward": 34,
+    "exp_reward": 10,
     "loot_table": [
       {
         "item_id": "item_mat_xuong_ho",
@@ -273,14 +273,14 @@
     "lv": 5,
     "is_boss": true,
     "stats": {
-      "max_hp": 90,
-      "atk": 18,
-      "def": 9,
+      "max_hp": 72,
+      "atk": 15,
+      "def": 7,
       "spd": 11,
       "crit_rate": 0.12
     },
     "silver_reward": 80,
-    "exp_reward": 60,
+    "exp_reward": 18,
     "loot_table": [
       {
         "item_id": "item_mat_xuong_ho",
@@ -311,14 +311,14 @@
     "lv": 6,
     "is_boss": false,
     "stats": {
-      "max_hp": 78,
-      "atk": 21,
-      "def": 12,
+      "max_hp": 62,
+      "atk": 19,
+      "def": 9,
       "spd": 11,
       "crit_rate": 0.1
     },
     "silver_reward": 42,
-    "exp_reward": 40,
+    "exp_reward": 12,
     "loot_table": [
       {
         "item_id": "item_mat_tinh_thiet",
@@ -342,14 +342,14 @@
     "lv": 6,
     "is_boss": true,
     "stats": {
-      "max_hp": 115,
-      "atk": 23,
-      "def": 13,
+      "max_hp": 98,
+      "atk": 21,
+      "def": 10,
       "spd": 14,
       "crit_rate": 0.14
     },
     "silver_reward": 110,
-    "exp_reward": 75,
+    "exp_reward": 22,
     "loot_table": [
       {
         "item_id": "item_mat_vo_hoc_tan_quyen",
@@ -373,14 +373,14 @@
     "lv": 7,
     "is_boss": false,
     "stats": {
-      "max_hp": 98,
-      "atk": 27,
-      "def": 16,
+      "max_hp": 78,
+      "atk": 24,
+      "def": 13,
       "spd": 14,
       "crit_rate": 0.12
     },
     "silver_reward": 56,
-    "exp_reward": 50,
+    "exp_reward": 14,
     "loot_table": [
       {
         "item_id": "item_mat_huyen_cuong",
@@ -404,14 +404,14 @@
     "lv": 7,
     "is_boss": true,
     "stats": {
-      "max_hp": 148,
-      "atk": 30,
-      "def": 17,
+      "max_hp": 124,
+      "atk": 26,
+      "def": 14,
       "spd": 18,
       "crit_rate": 0.15
     },
     "silver_reward": 145,
-    "exp_reward": 95,
+    "exp_reward": 26,
     "loot_table": [
       {
         "item_id": "item_mat_vo_hoc_tan_quyen",
@@ -435,14 +435,14 @@
     "lv": 8,
     "is_boss": false,
     "stats": {
-      "max_hp": 122,
-      "atk": 34,
-      "def": 20,
+      "max_hp": 96,
+      "atk": 29,
+      "def": 16,
       "spd": 19,
       "crit_rate": 0.14
     },
     "silver_reward": 72,
-    "exp_reward": 62,
+    "exp_reward": 16,
     "loot_table": [
       {
         "item_id": "item_mat_huyen_cuong",
@@ -466,14 +466,14 @@
     "lv": 8,
     "is_boss": true,
     "stats": {
-      "max_hp": 180,
-      "atk": 37,
-      "def": 21,
+      "max_hp": 144,
+      "atk": 31,
+      "def": 17,
       "spd": 20,
-      "crit_rate": 0.16
+      "crit_rate": 0.15
     },
     "silver_reward": 190,
-    "exp_reward": 120,
+    "exp_reward": 30,
     "loot_table": [
       {
         "item_id": "item_mat_huyen_cuong",
@@ -497,14 +497,14 @@
     "lv": 8,
     "is_boss": true,
     "stats": {
-      "max_hp": 210,
-      "atk": 39,
-      "def": 22,
+      "max_hp": 158,
+      "atk": 32,
+      "def": 18,
       "spd": 22,
-      "crit_rate": 0.18
+      "crit_rate": 0.16
     },
     "silver_reward": 300,
-    "exp_reward": 180,
+    "exp_reward": 35,
     "loot_table": [
       {
         "item_id": "item_quest_co_ngoc_dan_linh",

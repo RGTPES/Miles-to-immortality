@@ -1,8 +1,8 @@
 {
   "step_rewards": {
-    "milestone_1000_exp": 30,
-    "milestone_2000_exp": 50,
-    "secluded_cultivation_exp_per_ap": 25
+    "milestone_1000_exp": 50,
+    "milestone_2000_exp": 90,
+    "secluded_cultivation_exp_per_ap": 50
   },
   "levels": [
     {
@@ -21,7 +21,7 @@
     {
       "lv": 2,
       "realm_name": "Phàm Thể - Luyện Bì",
-      "required_exp": 150,
+      "required_exp": 120,
       "required_items": [
         {
           "item_id": "item_med_thang_duoc_luyen_bi",
@@ -39,7 +39,7 @@
     {
       "lv": 3,
       "realm_name": "Phàm Thể - Luyện Nhục",
-      "required_exp": 220,
+      "required_exp": 240,
       "required_items": [
         {
           "item_id": "item_med_cao_tam_luyen_nhuc",
@@ -57,7 +57,7 @@
     {
       "lv": 4,
       "realm_name": "Phàm Thể - Luyện Cân",
-      "required_exp": 300,
+      "required_exp": 420,
       "required_items": [
         {
           "item_id": "item_med_duoc_thang_luyen_can",
@@ -75,7 +75,7 @@
     {
       "lv": 5,
       "realm_name": "Phàm Thể - Luyện Cốt",
-      "required_exp": 380,
+      "required_exp": 700,
       "required_items": [
         {
           "item_id": "item_med_ho_cot_duoc_tuu",
@@ -93,7 +93,7 @@
     {
       "lv": 6,
       "realm_name": "Phàm Thể - Luyện Tạng",
-      "required_exp": 460,
+      "required_exp": 1150,
       "required_items": [
         {
           "item_id": "item_med_ngu_tang_boi_nguyen_thang",
@@ -111,7 +111,7 @@
     {
       "lv": 7,
       "realm_name": "Tông Sư",
-      "required_exp": 550,
+      "required_exp": 1850,
       "required_items": [
         {
           "item_id": "item_med_tinh_huyet_tong_su_cao",
@@ -129,7 +129,7 @@
     {
       "lv": 8,
       "realm_name": "Đại Tông Sư",
-      "required_exp": 640,
+      "required_exp": 2900,
       "required_items": [
         {
           "item_id": "item_med_dai_tong_su_trung_mach_thang",
@@ -147,7 +147,7 @@
     {
       "lv": 9,
       "realm_name": "Khai Linh Tầng 1",
-      "required_exp": 300,
+      "required_exp": 4200,
       "required_items": [
         {
           "item_id": "item_quest_co_ngoc_dan_linh",
