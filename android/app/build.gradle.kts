@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.rgt.miles_to_immortality"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
