@@ -20,6 +20,7 @@
   - Số bước dư (`steps % 1000`) được bảo lưu vào `saved_remainder_steps` để cộng dồn sang ngày tiếp theo.
   - Giới hạn nhận tối đa **12 AP / ngày** (tương đương 12.000 bước/ngày) và tổng bình chứa tối đa **100 AP** (`max_action_points = 100`).
 - **FR-01.3 (Bù trừ Offline qua nhiều ngày):** Khi người chơi mở ứng dụng sau nhiều ngày vắng mặt, hệ thống tự động truy vấn lịch sử bước chân tối đa 14 ngày gần nhất từ Health Connect để tính bù phần thưởng mốc 1k/2k của các ngày chưa nhận và tích lũy AP còn trống trong bình chứa.
+- **FR-01.4 (Tự động phát hiện sang ngày lịch mới):** Ứng dụng tự động phát hiện khi bước sang ngày lịch mới (khi khởi động, quay lại từ nền `AppLifecycleState.resumed`, quay về tab **Động Phủ**, hoặc qua `00:00`) để âm thầm đồng bộ Health Connect và tự động đặt lại phần hiển thị trong ngày (`0 bước`, `0 / 12 AP/ngày`, mốc `1k/2k` về chưa đạt) mà **không** ghi đè `last_synced_date` khi Offline, nhằm bảo toàn nguyên vẹn lịch sử bù trừ 14 ngày khi có Health Connect trở lại.
 
 ### FR-02: Khám phá Bản đồ Điểm nút (`ExplorationEngine`)
 - **FR-02.1 (Cấu trúc bản đồ):** Hiển thị 9 điểm nút (`node_01` đến `node_09`) của Vùng 1 theo dạng sơ đồ phân nhánh phủ sương mù với 3 trạng thái: `locked`, `unlocked`, `cleared`.
@@ -303,4 +304,6 @@ Tệp lưu cục bộ (`Hive` / `SharedPreferences`) lưu trữ đầy đủ cá
 
 ## 5. Luồng Màn hình MVP & Yêu cầu Phi chức năng
 - **6 Màn hình chính:** (1) Splash & Permission Gate (kèm Debug Step Simulator cho máy ảo), (2) Home Dashboard (tiến độ bước chân 1k/2k, bình AP/100, số Bạc hiện có, Bế quan tu luyện), (3) Region Map (9 điểm nút), (4) Node Action View (NPC, Thu thập, Săn thú, Chế tác tại Y Quán/Tiệm Rèn, Kỳ ngộ), (5) Turn-based Combat Modal, (6) Character & Inventory (cộng điểm tiềm năng, 3 ô trang bị, bán đồ, đột phá).
+- **Tự động chuyển ngày:** Khi sang ngày lịch mới (resume từ nền, về tab Động Phủ hoặc qua `00:00`), màn hình Động Phủ tự đồng bộ im lặng và tự làm mới số bước/AP ngày mà không cần người chơi bấm nút "Đồng bộ" thủ công hay làm mất `last_synced_date` khi Offline.
+- **Debug Step Simulator (chỉ `kDebugMode`):** Hoàn toàn vô hiệu hóa ở bản dựng Release; ở bản Debug hỗ trợ công tắc QA **"Bỏ giới hạn 12 AP/ngày (Test)"** để nạp nhanh Hành Lực khi kiểm thử trên máy ảo, vẫn giữ trần bình chứa `100 AP`.
 - **NFR:** Không crash nếu thiếu Health Connect hoặc từ chối quyền; mọi tham chiếu ID giữa các tệp JSON phải vượt qua bài kiểm tra chéo (`flutter test`).

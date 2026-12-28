@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/app_theme.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
-import 'package:miles_to_immortality/core/services/health_step_service.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
 import 'package:miles_to_immortality/presentation/widgets/debug_step_simulator_panel.dart';
@@ -69,8 +68,7 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
         final nextLevel = progression.nextLevelAfter(player.lv);
         final stepRewards = progression.stepRewards;
 
-        final now = ref.read(clockProvider)();
-        final todayKey = HealthStepService.formatDateKey(now);
+        final todayKey = session.activeDateKey;
         final isToday = player.lastSyncedDate == todayKey;
         final stepsToday = isToday ? player.syncedStepsToday : 0;
         final dailyApEarned = isToday ? player.dailyApEarnedToday : 0;

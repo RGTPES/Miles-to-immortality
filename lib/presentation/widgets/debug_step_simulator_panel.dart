@@ -20,6 +20,12 @@ class DebugStepSimulatorPanel extends ConsumerWidget {
     }
 
     final controller = ref.read(gameSessionControllerProvider.notifier);
+    final ignoreDailyApCap = ref.watch(
+      gameSessionControllerProvider.select(
+        (AsyncValue<GameSessionState> s) =>
+            s.asData?.value.debugIgnoreDailyApCap ?? false,
+      ),
+    );
 
     return InkCard(
       title: GameMessages.debugSimulatorTitle,
@@ -31,7 +37,25 @@ class DebugStepSimulatorPanel extends ConsumerWidget {
             GameMessages.debugSimulatorHint,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            key: const Key('debug_ignore_daily_ap_cap_switch'),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            value: ignoreDailyApCap,
+            onChanged: controller.setDebugIgnoreDailyApCap,
+            title: Text(
+              GameMessages.debugIgnoreDailyApCapTitle,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            subtitle: Text(
+              GameMessages.debugIgnoreDailyApCapSubtitle,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          const SizedBox(height: 8),
           Row(
             children: <Widget>[
               Expanded(

@@ -20,6 +20,7 @@ class DebugStepSimulator {
     required int steps,
     required StepRewardsConfig rewardsConfig,
     DateTime? now,
+    bool ignoreDailyApCap = false,
   }) {
     if (!kDebugMode) {
       return null;
@@ -30,6 +31,7 @@ class DebugStepSimulator {
       addedSteps: steps,
       todayDateKey: todayKey,
       rewardsConfig: rewardsConfig,
+      ignoreDailyApCap: kDebugMode && ignoreDailyApCap,
     );
   }
 }

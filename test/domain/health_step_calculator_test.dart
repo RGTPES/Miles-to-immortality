@@ -234,5 +234,111 @@ void main() {
         isFalse,
       );
     });
+
+    test('bypasses 12 AP/day cap when ignoreDailyApCap is true while still respecting 100 AP tank capacity and preserving remainder', () {
+      final initial = PlayerState.initial(initialDate: '2026-12-17');
+
+      final sim1 = calculator.applySimulatedSteps(
+        state: initial,
+        addedSteps: 5000,
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+        ignoreDailyApCap: true,
+      );
+      final sim2 = calculator.applySimulatedSteps(
+        state: sim1.state,
+        addedSteps: 5000,
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+        ignoreDailyApCap: true,
+      );
+      final sim3 = calculator.applySimulatedSteps(
+        state: sim2.state,
+        addedSteps: 5000,
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+        ignoreDailyApCap: true,
+      );
+      expect(sim3.state.currentAp, 15);
+      expect(sim3.state.dailyApEarnedToday, 15);
+      expect(sim3.state.syncedStepsToday, 15000);
+
+      // Remainder steps above 12 AP are preserved when ignoreDailyApCap is true
+      final withRemainder1 = calculator.syncDailySteps(
+        state: initial,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-17', steps: 12500),
+        ],
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+        ignoreDailyApCap: true,
+      );
+      expect(withRemainder1.state.currentAp, 12);
+      expect(withRemainder1.state.savedRemainderSteps, 500);
+
+      final withRemainder2 = calculator.applySimulatedSteps(
+        state: withRemainder1.state,
+        addedSteps: 500,
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+        ignoreDailyApCap: true,
+      );
+      expect(withRemainder2.state.currentAp, 13);
+      expect(withRemainder2.state.savedRemainderSteps, 0);
+
+      // Tank cap (100 AP) is still enforced, and spending AP allows refilling past 12 AP/day
+      final nearFull = initial.copyWith(currentAp: 95, dailyApEarnedToday: 12);
+      final clampedToTank = calculator.applySimulatedSteps(
+        state: nearFull,
+        addedSteps: 10000,
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+        ignoreDailyApCap: true,
+      );
+      expect(clampedToTank.state.currentAp, 100);
+      expect(clampedToTank.apGained, 5);
+
+      final afterSpending = clampedToTank.state.copyWith(currentAp: 90);
+      final refill = calculator.applySimulatedSteps(
+        state: afterSpending,
+        addedSteps: 5000,
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+        ignoreDailyApCap: true,
+      );
+      expect(refill.state.currentAp, 95);
+      expect(refill.apGained, 5);
+    });
+
+    test('still enforces 12 AP/day cap by default on syncDailySteps and applySimulatedSteps', () {
+      final initial = PlayerState.initial(initialDate: '2026-12-17');
+
+      final syncResult = calculator.syncDailySteps(
+        state: initial,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-17', steps: 15000),
+        ],
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+      );
+      expect(syncResult.state.currentAp, 12);
+      expect(syncResult.state.dailyApEarnedToday, 12);
+      expect(syncResult.state.savedRemainderSteps, 0);
+
+      var simState = initial;
+      for (var i = 0; i < 3; i++) {
+        simState = calculator
+            .applySimulatedSteps(
+              state: simState,
+              addedSteps: 5000,
+              todayDateKey: '2026-12-17',
+              rewardsConfig: rewards,
+            )
+            .state;
+      }
+      expect(simState.currentAp, 12);
+      expect(simState.dailyApEarnedToday, 12);
+      expect(simState.syncedStepsToday, 15000);
+    });
   });
 }

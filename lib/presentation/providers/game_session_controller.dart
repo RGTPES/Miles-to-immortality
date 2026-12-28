@@ -18,6 +18,8 @@ final AsyncNotifierProvider<GameSessionController, GameSessionState>
 
 /// Orchestrates all MVP Phase 1 player actions and persists every state change via [SaveManager].
 class GameSessionController extends AsyncNotifier<GameSessionState> {
+  bool _isRefreshingDay = false;
+
   @override
   FutureOr<GameSessionState> build() async {
     final catalog = await ref.watch(gameCatalogProvider.future);
@@ -35,11 +37,15 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       catalog: catalog,
       player: player,
       derivedStats: derived,
+      activeDateKey: initialDate,
     );
   }
 
   /// Synchronizes up to 14 days of step counts from Health Connect and auto-saves.
-  Future<void> syncHealthSteps({bool requestPermissionsIfNeeded = true}) async {
+  Future<void> syncHealthSteps({
+    bool requestPermissionsIfNeeded = true,
+    bool silent = false,
+  }) async {
     final current = state.asData?.value;
     if (current == null) {
       return;
@@ -47,6 +53,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
 
     final service = ref.read(healthStepServiceProvider);
     final now = ref.read(clockProvider)();
+    final todayKey = HealthStepService.formatDateKey(now);
     final outcome = await service.syncSteps(
       state: current.player,
       rewardsConfig: current.catalog.statsProgression.stepRewards,
@@ -54,12 +61,86 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       now: now,
     );
 
+    final latest = state.asData?.value ?? current;
+    if (silent) {
+      if (outcome.status == HealthSyncStatus.synced) {
+        await _commitPlayerState(
+          current: latest,
+          nextPlayer: outcome.state,
+          activeDateKey: todayKey,
+          message: GameMessages.syncOutcome(outcome),
+          syncStatus: outcome.status,
+          persist: true,
+          showSnackbar: false,
+        );
+      } else if (latest.activeDateKey != todayKey) {
+        state = AsyncData<GameSessionState>(
+          latest.copyWith(
+            activeDateKey: todayKey,
+            shouldShowSnackbar: false,
+          ),
+        );
+      }
+      return;
+    }
+
     await _commitPlayerState(
-      current: current,
+      current: latest,
       nextPlayer: outcome.state,
+      activeDateKey: todayKey,
       message: GameMessages.syncOutcome(outcome),
       syncStatus: outcome.status,
       persist: outcome.status == HealthSyncStatus.synced,
+    );
+  }
+
+  /// Silently checks if the calendar day changed, attempts a background Health Connect sync,
+  /// and always updates [GameSessionState.activeDateKey] without overwriting `player.lastSyncedDate`
+  /// when offline so the 14-day backfill history remains intact.
+  Future<void> refreshForCurrentDay() async {
+    if (_isRefreshingDay) {
+      return;
+    }
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+
+    _isRefreshingDay = true;
+    try {
+      final todayKey = HealthStepService.formatDateKey(ref.read(clockProvider)());
+      await syncHealthSteps(
+        requestPermissionsIfNeeded: false,
+        silent: true,
+      );
+      final latest = state.asData?.value;
+      if (latest != null && latest.activeDateKey != todayKey) {
+        state = AsyncData<GameSessionState>(
+          latest.copyWith(
+            activeDateKey: todayKey,
+            shouldShowSnackbar: false,
+          ),
+        );
+      }
+    } finally {
+      _isRefreshingDay = false;
+    }
+  }
+
+  /// Enables or disables the QA 12 AP/day cap bypass in debug builds only (`kDebugMode`).
+  void setDebugIgnoreDailyApCap(bool enabled) {
+    if (!kDebugMode) {
+      return;
+    }
+    final current = state.asData?.value;
+    if (current == null || current.debugIgnoreDailyApCap == enabled) {
+      return;
+    }
+    state = AsyncData<GameSessionState>(
+      current.copyWith(
+        debugIgnoreDailyApCap: enabled,
+        shouldShowSnackbar: false,
+      ),
     );
   }
 
@@ -75,11 +156,13 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
 
     final simulator = ref.read(debugStepSimulatorProvider);
     final now = ref.read(clockProvider)();
+    final todayKey = HealthStepService.formatDateKey(now);
     final result = simulator.simulateSteps(
       state: current.player,
       steps: steps,
       rewardsConfig: current.catalog.statsProgression.stepRewards,
       now: now,
+      ignoreDailyApCap: kDebugMode && current.debugIgnoreDailyApCap,
     );
     if (result == null) {
       return;
@@ -88,6 +171,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     await _commitPlayerState(
       current: current,
       nextPlayer: result.state,
+      activeDateKey: todayKey,
       message: GameMessages.debugSimulatedSteps(
         steps,
         result.apGained,
@@ -508,6 +592,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     required GameSessionState current,
     required PlayerState nextPlayer,
     required String message,
+    String? activeDateKey,
     HealthSyncStatus? syncStatus,
     CombatResult? combatResult,
     DialogueResult? dialogueResult,
@@ -530,6 +615,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       current.copyWith(
         player: nextPlayer,
         derivedStats: derived,
+        activeDateKey: activeDateKey,
         lastMessage: message,
         lastSyncStatus: syncStatus,
         lastCombatResult: combatResult,

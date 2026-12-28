@@ -47,8 +47,8 @@ class _FakeHealthClient implements HealthPlatformClient {
     this.stepsByDay = const <String, int>{},
   });
 
-  final bool available;
-  final Map<String, int> stepsByDay;
+  bool available;
+  Map<String, int> stepsByDay;
 
   @override
   Future<void> configure() async {}
@@ -358,20 +358,24 @@ void main() {
     bool hcAvailable = true,
     bool permissionGranted = true,
     Map<String, int> stepsByDay = const <String, int>{},
+    DateTime Function()? clock,
+    _FakeHealthClient? healthClient,
   }) {
     final fixedNow = DateTime(2026, 12, 17, 10, 0);
+    final client = healthClient ??
+        _FakeHealthClient(
+          available: hcAvailable,
+          stepsByDay: stepsByDay,
+        );
     return ProviderContainer(
       overrides: [
-        clockProvider.overrideWithValue(() => fixedNow),
+        clockProvider.overrideWithValue(clock ?? () => fixedNow),
         randomProvider.overrideWithValue(_FixedRandom()),
         assetDataRepositoryProvider.overrideWithValue(_buildFakeRepository()),
         saveManagerProvider.overrideWith((Ref ref) async => saveManager),
         healthStepServiceProvider.overrideWithValue(
           HealthStepService(
-            healthClient: _FakeHealthClient(
-              available: hcAvailable,
-              stepsByDay: stepsByDay,
-            ),
+            healthClient: client,
             permissionClient: _FakePermissionClient(granted: permissionGranted),
           ),
         ),
@@ -662,6 +666,82 @@ void main() {
       current = container.read(gameSessionControllerProvider).requireValue;
       expect(current.actionSequence, 9);
       expect(current.shouldShowSnackbar, isFalse);
+    });
+
+    test('refreshForCurrentDay updates activeDateKey silently offline without overwriting lastSyncedDate, preserving 14-day backfill', () async {
+      var now = DateTime(2026, 12, 17, 10, 0);
+      final healthClient = _FakeHealthClient(available: false);
+      final container = createContainer(
+        clock: () => now,
+        healthClient: healthClient,
+      );
+      addTearDown(container.dispose);
+
+      final initial = await container.read(gameSessionControllerProvider.future);
+      expect(initial.activeDateKey, '2026-12-17');
+
+      final controller = container.read(gameSessionControllerProvider.notifier);
+      await controller.simulateDebugSteps(5000);
+      var current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.activeDateKey, '2026-12-17');
+      expect(current.player.lastSyncedDate, '2026-12-17');
+      expect(current.player.dailyApEarnedToday, 5);
+      expect(current.player.syncedStepsToday, 5000);
+      final expBeforeRollover = current.player.currentExp;
+      final apBeforeRollover = current.player.currentAp;
+
+      // Advance day while Health Connect is still unavailable
+      now = DateTime(2026, 12, 18, 8, 0);
+      await controller.refreshForCurrentDay();
+      current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.activeDateKey, '2026-12-18');
+      expect(current.player.lastSyncedDate, '2026-12-17');
+      expect(current.shouldShowSnackbar, isFalse);
+      expect(saveManager.load()?.lastSyncedDate, '2026-12-17');
+
+      // Re-enable Health Connect on day 19 with steps on both 18 & 19 -> both backfilled
+      now = DateTime(2026, 12, 19, 9, 0);
+      healthClient
+        ..available = true
+        ..stepsByDay = const <String, int>{
+          '2026-12-18': 2000,
+          '2026-12-19': 2000,
+        };
+      await controller.syncHealthSteps();
+      current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.activeDateKey, '2026-12-19');
+      expect(current.player.lastSyncedDate, '2026-12-19');
+      expect(current.player.currentAp, apBeforeRollover + 4);
+      expect(current.player.currentExp, expBeforeRollover + 160);
+    });
+
+    test('setDebugIgnoreDailyApCap toggles 12 AP/day bypass for simulateDebugSteps in debug mode', () async {
+      final container = createContainer(hcAvailable: false);
+      addTearDown(container.dispose);
+
+      final initial = await container.read(gameSessionControllerProvider.future);
+      expect(initial.debugIgnoreDailyApCap, isFalse);
+
+      final controller = container.read(gameSessionControllerProvider.notifier);
+
+      // Default (false) caps at 12 AP/day
+      await controller.simulateDebugSteps(5000);
+      await controller.simulateDebugSteps(5000);
+      await controller.simulateDebugSteps(5000);
+      var current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.player.currentAp, 12);
+      expect(current.player.dailyApEarnedToday, 12);
+
+      // Enable debug bypass -> additional +5000 adds 5 AP immediately
+      controller.setDebugIgnoreDailyApCap(true);
+      current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.debugIgnoreDailyApCap, isTrue);
+
+      await controller.simulateDebugSteps(5000);
+      current = container.read(gameSessionControllerProvider).requireValue;
+      expect(current.player.currentAp, 17);
+      expect(current.player.dailyApEarnedToday, 17);
+      expect(saveManager.load()?.currentAp, 17);
     });
   });
 }

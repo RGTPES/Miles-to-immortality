@@ -196,5 +196,103 @@ void main() {
         expect(saved.dailyApEarnedToday, lessThanOrEqualTo(12));
       },
     );
+
+    testWidgets(
+      'MainNavigationShell auto-resets daily step/AP display on resume and midnight timer without overwriting lastSyncedDate',
+      (WidgetTester tester) async {
+        var now = DateTime(2026, 12, 18, 23, 59, 59);
+        final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
+          currentExp: 80,
+          currentAp: 4,
+          dailyApEarnedToday: 4,
+          syncedStepsToday: 2450,
+          claimedDailyMilestones: const <String>[
+            '2026-12-18_1000',
+            '2026-12-18_2000',
+          ],
+        );
+        final harness = await WidgetTestHarness.create(
+          seedPlayer: seed,
+          hcAvailable: false,
+          clock: () => now,
+        );
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(const MainNavigationShell()),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(GameMessages.stepsTodayLabel(2450)), findsOneWidget);
+        expect(find.text(GameMessages.dailyApCapLabel(4, 12)), findsOneWidget);
+        expect(find.text(GameMessages.milestoneClaimedLabel), findsNWidgets(2));
+
+        // 1. Midnight timer rollover
+        now = DateTime(2026, 12, 19, 0, 0, 2);
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpAndSettle();
+
+        expect(find.text(GameMessages.stepsTodayLabel(0)), findsOneWidget);
+        expect(find.text(GameMessages.dailyApCapLabel(0, 12)), findsOneWidget);
+        expect(find.text(GameMessages.milestonePendingLabel), findsNWidgets(2));
+        expect(find.byType(SnackBar), findsNothing);
+        expect(harness.saveManager.load()?.lastSyncedDate, '2026-12-18');
+
+        // 2. App resume rollover to next day
+        now = DateTime(2026, 12, 20, 8, 0);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+
+        final element = tester.element(find.byType(MainNavigationShell));
+        final container = ProviderScope.containerOf(element);
+        final session = container.read(gameSessionControllerProvider).requireValue;
+        expect(session.activeDateKey, '2026-12-20');
+        expect(session.player.lastSyncedDate, '2026-12-18');
+        expect(find.text(GameMessages.stepsTodayLabel(0)), findsOneWidget);
+        expect(find.text(GameMessages.dailyApCapLabel(0, 12)), findsOneWidget);
+        expect(find.byType(SnackBar), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'DebugStepSimulatorPanel toggle bypasses 12 AP/day cap and grants 15 AP from three +5000 batches in debug mode',
+      (WidgetTester tester) async {
+        final harness = await WidgetTestHarness.create(hcAvailable: false);
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(const Scaffold(body: HomeDashboardScreen())),
+        );
+        await tester.pumpAndSettle();
+
+        final scrollable = find.descendant(
+          of: find.byType(HomeDashboardScreen),
+          matching: find.byType(Scrollable),
+        );
+        final toggle = find.byKey(const Key('debug_ignore_daily_ap_cap_switch'));
+        await tester.scrollUntilVisible(toggle, 300, scrollable: scrollable);
+        await tester.ensureVisible(toggle);
+        await tester.pumpAndSettle();
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+
+        final add5k = find.byKey(const Key('debug_add_5000_steps'));
+        await tester.ensureVisible(add5k);
+        await tester.pumpAndSettle();
+        for (var i = 0; i < 3; i++) {
+          await tester.tap(add5k);
+          await tester.pumpAndSettle();
+        }
+
+        final saved = harness.saveManager.load()!;
+        expect(saved.currentAp, 15);
+        expect(saved.dailyApEarnedToday, 15);
+        expect(saved.syncedStepsToday, 15000);
+
+        await tester.drag(scrollable, const Offset(0, 1000));
+        await tester.pumpAndSettle();
+        expect(find.text(GameMessages.apTankLabel(15, 100)), findsWidgets);
+      },
+    );
   });
 }

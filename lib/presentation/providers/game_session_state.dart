@@ -8,6 +8,8 @@ class GameSessionState {
     required this.catalog,
     required this.player,
     required this.derivedStats,
+    required this.activeDateKey,
+    this.debugIgnoreDailyApCap = false,
     this.lastMessage,
     this.lastSyncStatus,
     this.lastCombatResult,
@@ -20,6 +22,8 @@ class GameSessionState {
   final GameCatalog catalog;
   final PlayerState player;
   final DerivedStats derivedStats;
+  final String activeDateKey;
+  final bool debugIgnoreDailyApCap;
   final String? lastMessage;
   final HealthSyncStatus? lastSyncStatus;
   final CombatResult? lastCombatResult;
@@ -32,6 +36,8 @@ class GameSessionState {
     GameCatalog? catalog,
     PlayerState? player,
     DerivedStats? derivedStats,
+    String? activeDateKey,
+    bool? debugIgnoreDailyApCap,
     String? lastMessage,
     HealthSyncStatus? lastSyncStatus,
     CombatResult? lastCombatResult,
@@ -44,6 +50,9 @@ class GameSessionState {
       catalog: catalog ?? this.catalog,
       player: player ?? this.player,
       derivedStats: derivedStats ?? this.derivedStats,
+      activeDateKey: activeDateKey ?? this.activeDateKey,
+      debugIgnoreDailyApCap:
+          debugIgnoreDailyApCap ?? this.debugIgnoreDailyApCap,
       lastMessage: lastMessage ?? this.lastMessage,
       lastSyncStatus: lastSyncStatus ?? this.lastSyncStatus,
       lastCombatResult: lastCombatResult ?? this.lastCombatResult,

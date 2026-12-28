@@ -36,5 +36,40 @@ void main() {
       expect(step5k!.state.currentAp, 6);
       expect(step5k.state.currentExp, 80);
     });
+
+    test('supports ignoreDailyApCap in debug mode and caps at 12 AP/day by default', () {
+      const simulator = DebugStepSimulator();
+      final now = DateTime(2026, 12, 17, 9);
+
+      var defaultState = PlayerState.initial(initialDate: '2026-12-17');
+      for (var i = 0; i < 3; i++) {
+        final res = simulator.simulateSteps(
+          state: defaultState,
+          steps: 5000,
+          rewardsConfig: rewards,
+          now: now,
+        );
+        expect(res, isNotNull);
+        defaultState = res!.state;
+      }
+      expect(defaultState.currentAp, 12);
+      expect(defaultState.dailyApEarnedToday, 12);
+
+      var bypassedState = PlayerState.initial(initialDate: '2026-12-17');
+      for (var i = 0; i < 3; i++) {
+        final res = simulator.simulateSteps(
+          state: bypassedState,
+          steps: 5000,
+          rewardsConfig: rewards,
+          now: now,
+          ignoreDailyApCap: true,
+        );
+        expect(res, isNotNull);
+        bypassedState = res!.state;
+      }
+      expect(bypassedState.currentAp, 15);
+      expect(bypassedState.dailyApEarnedToday, 15);
+      expect(bypassedState.syncedStepsToday, 15000);
+    });
   });
 }

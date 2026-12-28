@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +27,19 @@ class _RealDiskAssetBundle extends CachingAssetBundle {
   }
 }
 
+class _FixedRandom implements Random {
+  const _FixedRandom();
+
+  @override
+  bool nextBool() => false;
+
+  @override
+  double nextDouble() => 0.99;
+
+  @override
+  int nextInt(int max) => 0;
+}
+
 Widget _wrapRealApp({
   required Widget child,
   required InMemorySaveManager saveManager,
@@ -41,6 +55,7 @@ Widget _wrapRealApp({
   return ProviderScope(
     overrides: [
       clockProvider.overrideWithValue(() => fixedNow),
+      randomProvider.overrideWithValue(const _FixedRandom()),
       assetDataRepositoryProvider.overrideWithValue(repo),
       saveManagerProvider.overrideWith((Ref ref) async => saveManager),
       healthStepServiceProvider.overrideWithValue(healthService),
@@ -132,7 +147,7 @@ void main() {
         expect(saveManager.load()?.currentNodeId, 'node_02_bo_suoi_thanh_khe');
         expect(saveManager.load()?.currentAp, 1);
 
-        // Fight real enemy Rắn Lục Ven Suối in CombatModal
+        // Fight real enemy Rắn Lục Ven Suối in CombatModal (unarmed Lv 1 wins reliably, 0 AP)
         await tester.tap(find.text(GameMessages.nodeTabHunt));
         await tester.pumpAndSettle();
         await tester.tap(
@@ -140,6 +155,17 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byType(CombatModal), findsOneWidget);
+        expect(find.text(GameMessages.combatVictoryTitle), findsOneWidget);
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(MainNavigationShell)),
+        );
+        final session = container.read(gameSessionControllerProvider).requireValue;
+        expect(session.lastCombatResult?.victory, isTrue);
+        expect(session.player.currentHp, greaterThan(0));
+        expect(session.player.currentAp, 1);
+        expect(saveManager.load()!.currentHp, greaterThan(0));
+        expect(saveManager.load()!.currentAp, 1);
       },
     );
 
@@ -151,9 +177,18 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
+        final statsRaw = jsonDecode(
+          File('assets/data/stats_progression.json').readAsStringSync(),
+        ) as Map<String, dynamic>;
+        final levels = statsRaw['levels'] as List<dynamic>;
+        final lv9 = levels.firstWhere(
+          (dynamic e) => (e as Map<String, dynamic>)['lv'] == 9,
+        ) as Map<String, dynamic>;
+        final lv9RequiredExp = (lv9['required_exp'] as num).toInt();
+
         final lv8Seed = PlayerState.initial(initialDate: '2026-12-19').copyWith(
           lv: 8,
-          currentExp: 300,
+          currentExp: lv9RequiredExp,
           currentHp: 105,
           equippedItems: const <EquipSlot, String?>{
             EquipSlot.weapon: null,

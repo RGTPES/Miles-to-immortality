@@ -87,6 +87,10 @@ class GameMessages {
   static const String debugSimulatorTitle = 'Giả lập bước chân (Debug)';
   static const String debugSimulatorHint =
       'Chỉ hiển thị trong bản dựng Debug để kiểm thử quy đổi Hành Lực và Tu Vi.';
+  static const String debugIgnoreDailyApCapTitle =
+      'Bỏ giới hạn 12 AP/ngày (Test)';
+  static const String debugIgnoreDailyApCapSubtitle =
+      'Chỉ dành cho bản thử nghiệm Debug; vẫn giữ giới hạn bình chứa 100 AP.';
 
   static String debugAddStepsButton(int steps) {
     return '+$steps bước';

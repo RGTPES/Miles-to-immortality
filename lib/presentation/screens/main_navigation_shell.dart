@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
@@ -7,7 +9,8 @@ import 'package:miles_to_immortality/presentation/screens/home_dashboard_screen.
 import 'package:miles_to_immortality/presentation/screens/node_action_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/region_map_screen.dart';
 
-/// Root 4-tab navigation shell listening to [GameSessionState.actionSequence] for SnackBars.
+/// Root 4-tab navigation shell listening to [GameSessionState.actionSequence] for SnackBars
+/// and refreshing daily step display automatically across day rollovers.
 class MainNavigationShell extends ConsumerStatefulWidget {
   const MainNavigationShell({
     super.key,
@@ -25,19 +28,63 @@ class MainNavigationShell extends ConsumerStatefulWidget {
       _MainNavigationShellState();
 }
 
-class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
+class _MainNavigationShellState extends ConsumerState<MainNavigationShell>
+    with WidgetsBindingObserver {
+  static const int _homeTabIndex = 0;
   static const int _nodeActionTabIndex = 2;
 
   late int _currentIndex;
   late int _lastHandledActionSequence;
+  Timer? _midnightTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _currentIndex = widget.initialIndex;
     _lastHandledActionSequence =
         ref.read(gameSessionControllerProvider).asData?.value.actionSequence ??
             0;
+    _scheduleMidnightTimer();
+  }
+
+  @override
+  void dispose() {
+    _midnightTimer?.cancel();
+    _midnightTimer = null;
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(
+        ref.read(gameSessionControllerProvider.notifier).refreshForCurrentDay(),
+      );
+      _scheduleMidnightTimer();
+    }
+  }
+
+  void _scheduleMidnightTimer() {
+    _midnightTimer?.cancel();
+    final now = ref.read(clockProvider)();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1, 0, 0, 1);
+    final rawDelay = nextMidnight.difference(now);
+    final delay = rawDelay <= Duration.zero
+        ? const Duration(seconds: 1)
+        : rawDelay;
+    _midnightTimer = Timer(delay, _handleMidnightTick);
+  }
+
+  void _handleMidnightTick() {
+    if (!mounted) {
+      return;
+    }
+    unawaited(
+      ref.read(gameSessionControllerProvider.notifier).refreshForCurrentDay(),
+    );
+    _scheduleMidnightTimer();
   }
 
   void _openNodeActionTab() {
@@ -92,6 +139,13 @@ class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
           setState(() {
             _currentIndex = index;
           });
+          if (index == _homeTabIndex) {
+            unawaited(
+              ref
+                  .read(gameSessionControllerProvider.notifier)
+                  .refreshForCurrentDay(),
+            );
+          }
         },
         destinations: const <NavigationDestination>[
           NavigationDestination(

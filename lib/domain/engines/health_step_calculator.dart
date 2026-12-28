@@ -49,11 +49,15 @@ class HealthStepCalculator {
   }
 
   /// Processes daily step records (up to 14 most recent days ending at [todayDateKey]).
+  ///
+  /// When [ignoreDailyApCap] is true (debug QA mode only), the 12 AP/day limit is
+  /// bypassed while [maxApCapacity] (100 AP) continues to be enforced.
   StepSyncResult syncDailySteps({
     required PlayerState state,
     required List<DailyStepRecord> dailyRecords,
     required String todayDateKey,
     required StepRewardsConfig rewardsConfig,
+    bool ignoreDailyApCap = false,
   }) {
     final today = _parseDateKey(todayDateKey);
     final lastSynced = _parseDateKey(state.lastSyncedDate);
@@ -119,23 +123,25 @@ class HealthStepCalculator {
       final int gainedAp;
       if (tankRemaining == 0) {
         gainedAp = 0;
-      } else if (dailyRemaining == 0) {
+      } else if (!ignoreDailyApCap && dailyRemaining == 0) {
         gainedAp = 0;
         remainder = 0;
       } else {
         final totalPool = remainder + deltaSteps;
         final rawAp = totalPool ~/ stepsPerAp;
-        final maxConvertible = min(dailyRemaining, tankRemaining);
+        final maxConvertible = ignoreDailyApCap
+            ? tankRemaining
+            : min(dailyRemaining, tankRemaining);
         if (rawAp <= maxConvertible) {
           gainedAp = rawAp;
-          if (dailyApEarned + gainedAp >= maxDailyAp) {
+          if (!ignoreDailyApCap && dailyApEarned + gainedAp >= maxDailyAp) {
             remainder = 0;
           } else {
             remainder = totalPool % stepsPerAp;
           }
         } else {
           gainedAp = maxConvertible;
-          if (dailyRemaining <= tankRemaining) {
+          if (!ignoreDailyApCap && dailyRemaining <= tankRemaining) {
             remainder = 0;
           } else {
             remainder = min(
@@ -196,6 +202,7 @@ class HealthStepCalculator {
     required int addedSteps,
     required String todayDateKey,
     required StepRewardsConfig rewardsConfig,
+    bool ignoreDailyApCap = false,
   }) {
     final safeAdded = max(0, addedSteps);
     final baseSteps =
@@ -207,6 +214,7 @@ class HealthStepCalculator {
       ],
       todayDateKey: todayDateKey,
       rewardsConfig: rewardsConfig,
+      ignoreDailyApCap: ignoreDailyApCap,
     );
   }
 

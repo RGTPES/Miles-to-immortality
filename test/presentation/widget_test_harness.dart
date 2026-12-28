@@ -79,7 +79,7 @@ class FakeHealthPlatformClient implements HealthPlatformClient {
     this.throwOnConfigure = false,
   });
 
-  final bool available;
+  bool available;
   final bool stepsPermissionGranted;
   final Map<String, int> stepsByDay;
   final bool throwOnConfigure;
@@ -129,6 +129,7 @@ class WidgetTestHarness {
     required this.saveManager,
     required this.healthClient,
     required this.fixedNow,
+    required this.clock,
     required this.fixedRandomDouble,
     required this.activityGranted,
   });
@@ -136,6 +137,7 @@ class WidgetTestHarness {
   final SaveManager saveManager;
   final FakeHealthPlatformClient healthClient;
   final DateTime fixedNow;
+  final DateTime Function() clock;
   final double fixedRandomDouble;
   final bool activityGranted;
 
@@ -147,8 +149,10 @@ class WidgetTestHarness {
     Map<String, int> stepsByDay = const <String, int>{},
     PlayerState? seedPlayer,
     DateTime? now,
+    DateTime Function()? clock,
     double fixedRandomDouble = 0.99,
   }) async {
+    final resolvedNow = now ?? DateTime(2026, 12, 18, 9, 30);
     return WidgetTestHarness._(
       saveManager: InMemorySaveManager(seedPlayer),
       healthClient: FakeHealthPlatformClient(
@@ -157,7 +161,8 @@ class WidgetTestHarness {
         stepsByDay: stepsByDay,
         throwOnConfigure: throwOnConfigure,
       ),
-      fixedNow: now ?? DateTime(2026, 12, 18, 9, 30),
+      fixedNow: resolvedNow,
+      clock: clock ?? () => resolvedNow,
       fixedRandomDouble: fixedRandomDouble,
       activityGranted: activityGranted,
     );
@@ -168,7 +173,7 @@ class WidgetTestHarness {
       granted: activityGranted ?? this.activityGranted,
     );
     return <dynamic>[
-      clockProvider.overrideWithValue(() => fixedNow),
+      clockProvider.overrideWithValue(clock),
       randomProvider.overrideWithValue(_FixedRandom(fixedRandomDouble)),
       assetDataRepositoryProvider.overrideWithValue(buildFakeRepository()),
       saveManagerProvider.overrideWith((Ref ref) async => saveManager),
