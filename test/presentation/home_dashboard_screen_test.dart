@@ -294,5 +294,56 @@ void main() {
         expect(find.text(GameMessages.apTankLabel(15, 100)), findsWidgets);
       },
     );
+
+    testWidgets(
+      'returning from Region Map tab to Động Phủ tab after midnight auto-resets daily step/AP display',
+      (WidgetTester tester) async {
+        var now = DateTime(2026, 12, 18, 22, 0);
+        final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
+          currentExp: 80,
+          currentAp: 4,
+          dailyApEarnedToday: 4,
+          syncedStepsToday: 2450,
+          claimedDailyMilestones: const <String>[
+            '2026-12-18_1000',
+            '2026-12-18_2000',
+          ],
+        );
+        final harness = await WidgetTestHarness.create(
+          seedPlayer: seed,
+          hcAvailable: false,
+          clock: () => now,
+        );
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(const MainNavigationShell()),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(GameMessages.stepsTodayLabel(2450)), findsOneWidget);
+        expect(find.text(GameMessages.dailyApCapLabel(4, 12)), findsOneWidget);
+
+        // Leave Động Phủ for Region Map
+        await tester.tap(find.text(GameMessages.tabRegionMap));
+        await tester.pumpAndSettle();
+
+        // Advance calendar day and return to Động Phủ (Tab 0)
+        now = DateTime(2026, 12, 19, 8, 0);
+        await tester.tap(find.text(GameMessages.tabDongPhu));
+        await tester.pumpAndSettle();
+
+        final element = tester.element(find.byType(MainNavigationShell));
+        final container = ProviderScope.containerOf(element);
+        final session =
+            container.read(gameSessionControllerProvider).requireValue;
+        expect(session.activeDateKey, '2026-12-19');
+        expect(session.player.lastSyncedDate, '2026-12-18');
+        expect(find.text(GameMessages.stepsTodayLabel(0)), findsOneWidget);
+        expect(find.text(GameMessages.dailyApCapLabel(0, 12)), findsOneWidget);
+        expect(find.text(GameMessages.milestonePendingLabel), findsNWidgets(2));
+        expect(find.byType(SnackBar), findsNothing);
+      },
+    );
   });
 }

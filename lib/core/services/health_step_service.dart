@@ -20,6 +20,7 @@ class HealthSyncOutcome {
     required this.apGained,
     required this.expGained,
     this.errorMessage,
+    this.dailyRecords = const <DailyStepRecord>[],
   });
 
   final HealthSyncStatus status;
@@ -27,6 +28,7 @@ class HealthSyncOutcome {
   final int apGained;
   final int expGained;
   final String? errorMessage;
+  final List<DailyStepRecord> dailyRecords;
 }
 
 /// Abstraction over Android ACTIVITY_RECOGNITION runtime permission.
@@ -215,6 +217,7 @@ class HealthStepService {
         state: calcResult.state,
         apGained: calcResult.apGained,
         expGained: calcResult.expGained,
+        dailyRecords: List<DailyStepRecord>.unmodifiable(records),
       );
     } catch (error) {
       return HealthSyncOutcome(

@@ -51,9 +51,9 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       return;
     }
 
+    final startedSequence = current.actionSequence;
     final service = ref.read(healthStepServiceProvider);
     final now = ref.read(clockProvider)();
-    final todayKey = HealthStepService.formatDateKey(now);
     final outcome = await service.syncSteps(
       state: current.player,
       rewardsConfig: current.catalog.statsProgression.stepRewards,
@@ -62,21 +62,50 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     );
 
     final latest = state.asData?.value ?? current;
+    final postSyncTodayKey =
+        HealthStepService.formatDateKey(ref.read(clockProvider)());
+    final effectiveActiveDateKey =
+        postSyncTodayKey.compareTo(latest.activeDateKey) > 0
+            ? postSyncTodayKey
+            : latest.activeDateKey;
+
+    var resolvedOutcome = outcome;
+    if (outcome.status == HealthSyncStatus.synced &&
+        latest.actionSequence != startedSequence) {
+      final recalc = ref.read(healthStepCalculatorProvider).syncDailySteps(
+            state: latest.player,
+            dailyRecords: outcome.dailyRecords,
+            todayDateKey: postSyncTodayKey,
+            rewardsConfig: latest.catalog.statsProgression.stepRewards,
+          );
+      resolvedOutcome = HealthSyncOutcome(
+        status: HealthSyncStatus.synced,
+        state: recalc.state,
+        apGained: recalc.apGained,
+        expGained: recalc.expGained,
+        dailyRecords: outcome.dailyRecords,
+      );
+    }
+
+    final nextPlayer = resolvedOutcome.status == HealthSyncStatus.synced
+        ? resolvedOutcome.state
+        : latest.player;
+
     if (silent) {
-      if (outcome.status == HealthSyncStatus.synced) {
+      if (resolvedOutcome.status == HealthSyncStatus.synced) {
         await _commitPlayerState(
           current: latest,
-          nextPlayer: outcome.state,
-          activeDateKey: todayKey,
-          message: GameMessages.syncOutcome(outcome),
-          syncStatus: outcome.status,
+          nextPlayer: nextPlayer,
+          activeDateKey: effectiveActiveDateKey,
+          message: GameMessages.syncOutcome(resolvedOutcome),
+          syncStatus: resolvedOutcome.status,
           persist: true,
           showSnackbar: false,
         );
-      } else if (latest.activeDateKey != todayKey) {
+      } else if (postSyncTodayKey.compareTo(latest.activeDateKey) > 0) {
         state = AsyncData<GameSessionState>(
           latest.copyWith(
-            activeDateKey: todayKey,
+            activeDateKey: postSyncTodayKey,
             shouldShowSnackbar: false,
           ),
         );
@@ -86,11 +115,11 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
 
     await _commitPlayerState(
       current: latest,
-      nextPlayer: outcome.state,
-      activeDateKey: todayKey,
-      message: GameMessages.syncOutcome(outcome),
-      syncStatus: outcome.status,
-      persist: outcome.status == HealthSyncStatus.synced,
+      nextPlayer: nextPlayer,
+      activeDateKey: effectiveActiveDateKey,
+      message: GameMessages.syncOutcome(resolvedOutcome),
+      syncStatus: resolvedOutcome.status,
+      persist: resolvedOutcome.status == HealthSyncStatus.synced,
     );
   }
 
@@ -108,16 +137,17 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
 
     _isRefreshingDay = true;
     try {
-      final todayKey = HealthStepService.formatDateKey(ref.read(clockProvider)());
       await syncHealthSteps(
         requestPermissionsIfNeeded: false,
         silent: true,
       );
       final latest = state.asData?.value;
-      if (latest != null && latest.activeDateKey != todayKey) {
+      final postSyncTodayKey =
+          HealthStepService.formatDateKey(ref.read(clockProvider)());
+      if (latest != null && postSyncTodayKey.compareTo(latest.activeDateKey) > 0) {
         state = AsyncData<GameSessionState>(
           latest.copyWith(
-            activeDateKey: todayKey,
+            activeDateKey: postSyncTodayKey,
             shouldShowSnackbar: false,
           ),
         );

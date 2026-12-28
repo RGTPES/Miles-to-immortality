@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -45,10 +46,14 @@ class _FakeHealthClient implements HealthPlatformClient {
   _FakeHealthClient({
     this.available = true,
     this.stepsByDay = const <String, int>{},
+    this.stepsGate,
+    this.onGetStepsEntered,
   });
 
   bool available;
   Map<String, int> stepsByDay;
+  Completer<void>? stepsGate;
+  Completer<void>? onGetStepsEntered;
 
   @override
   Future<void> configure() async {}
@@ -64,6 +69,14 @@ class _FakeHealthClient implements HealthPlatformClient {
 
   @override
   Future<int> getTotalStepsInInterval(DateTime start, DateTime end) async {
+    final entered = onGetStepsEntered;
+    if (entered != null && !entered.isCompleted) {
+      entered.complete();
+    }
+    final gate = stepsGate;
+    if (gate != null) {
+      await gate.future;
+    }
     final key = HealthStepService.formatDateKey(start);
     return stepsByDay[key] ?? 0;
   }
@@ -742,6 +755,77 @@ void main() {
       expect(current.player.currentAp, 17);
       expect(current.player.dailyApEarnedToday, 17);
       expect(saveManager.load()?.currentAp, 17);
+    });
+
+    test('syncHealthSteps preserves concurrent secludedCultivation performed while Health Connect is awaiting', () async {
+      await saveManager.save(
+        PlayerState.initial(initialDate: '2026-12-17').copyWith(currentAp: 2),
+      );
+      final entered = Completer<void>();
+      final gate = Completer<void>();
+      final healthClient = _FakeHealthClient(
+        available: true,
+        stepsByDay: const <String, int>{'2026-12-17': 3000},
+        onGetStepsEntered: entered,
+        stepsGate: gate,
+      );
+      final container = createContainer(healthClient: healthClient);
+      addTearDown(container.dispose);
+
+      await container.read(gameSessionControllerProvider.future);
+      final controller = container.read(gameSessionControllerProvider.notifier);
+
+      final syncFuture = controller.syncHealthSteps();
+      await entered.future;
+
+      // Player performs secluded cultivation while Health Connect call is still in flight
+      await controller.secludedCultivation(1);
+      final midState = container.read(gameSessionControllerProvider).requireValue;
+      expect(midState.player.currentAp, 1);
+      expect(midState.player.currentExp, 25);
+
+      gate.complete();
+      await syncFuture;
+
+      final afterState =
+          container.read(gameSessionControllerProvider).requireValue;
+      expect(afterState.lastSyncStatus, HealthSyncStatus.synced);
+      expect(afterState.player.currentAp, 4); // 2 - 1 (seclusion) + 3 (steps)
+      expect(afterState.player.currentExp, 105); // 25 (seclusion) + 80 (1k/2k)
+      expect(saveManager.load()?.currentAp, 4);
+      expect(saveManager.load()?.currentExp, 105);
+    });
+
+    test('refreshForCurrentDay reads clock after await and does not roll activeDateKey back across midnight', () async {
+      var now = DateTime(2026, 12, 17, 23, 59, 59);
+      final entered = Completer<void>();
+      final gate = Completer<void>();
+      final healthClient = _FakeHealthClient(
+        available: true,
+        stepsByDay: const <String, int>{'2026-12-17': 0},
+        onGetStepsEntered: entered,
+        stepsGate: gate,
+      );
+      final container = createContainer(
+        clock: () => now,
+        healthClient: healthClient,
+      );
+      addTearDown(container.dispose);
+
+      await container.read(gameSessionControllerProvider.future);
+      final controller = container.read(gameSessionControllerProvider.notifier);
+
+      final refreshFuture = controller.refreshForCurrentDay();
+      await entered.future;
+
+      // Clock crosses midnight while background sync is awaiting
+      now = DateTime(2026, 12, 18, 0, 0, 1);
+      gate.complete();
+      await refreshFuture;
+
+      final afterState =
+          container.read(gameSessionControllerProvider).requireValue;
+      expect(afterState.activeDateKey, '2026-12-18');
     });
   });
 }
