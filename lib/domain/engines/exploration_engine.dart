@@ -37,6 +37,17 @@ class SecretEventResult {
   final List<ItemQuantity> grantedItems;
 }
 
+/// Result of rolling random encounter opportunities after gather or combat.
+class EncounterRollResult {
+  const EncounterRollResult({
+    required this.state,
+    this.triggeredEvent,
+  });
+
+  final PlayerState state;
+  final SecretEventDefinition? triggeredEvent;
+}
+
 /// Reason why a locked map node cannot currently be unlocked.
 enum NodeLockReason {
   notAdjacent,
@@ -308,7 +319,94 @@ class ExplorationEngine {
     return completionFlags.any(state.storyFlags.contains);
   }
 
-  /// Checks whether [event] is currently eligible to trigger.
+  /// Returns hidden site events that should currently be visible on [node]'s tab.
+  /// Encounter events are never shown here; locked hidden sites remain hidden until eligible.
+  List<SecretEventDefinition> visibleHiddenEvents({
+    required PlayerState state,
+    required NodeDefinition node,
+  }) {
+    return node.secretEvents.where((SecretEventDefinition event) {
+      if (event.triggerMode != SecretEventTriggerMode.hiddenSite) {
+        return false;
+      }
+      if (isSecretEventCompleted(state: state, event: event)) {
+        return true;
+      }
+      if (state.lv < event.requiredLv) {
+        return false;
+      }
+      if (!event.requiredFlags.every(state.storyFlags.contains)) {
+        return false;
+      }
+      if (event.forbiddenFlags.any(state.storyFlags.contains)) {
+        return false;
+      }
+      return true;
+    }).toList();
+  }
+
+  /// Returns true when an encounter [event] can roll from [source] (`gather` or `combat`).
+  bool isEncounterEligible({
+    required PlayerState state,
+    required SecretEventDefinition event,
+    required String source,
+  }) {
+    if (event.triggerMode != SecretEventTriggerMode.encounter) {
+      return false;
+    }
+    if (!event.triggerSources.contains(source)) {
+      return false;
+    }
+    if (!event.repeatable && isSecretEventCompleted(state: state, event: event)) {
+      return false;
+    }
+    if (state.lv < event.requiredLv) {
+      return false;
+    }
+    if (!event.requiredFlags.every(state.storyFlags.contains)) {
+      return false;
+    }
+    if (event.forbiddenFlags.any(state.storyFlags.contains)) {
+      return false;
+    }
+    return true;
+  }
+
+  /// Rolls eligible encounter events on [node] for [source] with pity protection.
+  /// Triggers at most one encounter per call and persists pity counter updates in [state.pityCounters].
+  EncounterRollResult rollRandomEncounter({
+    required PlayerState state,
+    required NodeDefinition node,
+    required String source,
+    Random? random,
+  }) {
+    final rng = random ?? Random();
+    final nextPity = Map<String, int>.from(state.pityCounters);
+    SecretEventDefinition? triggered;
+
+    for (final event in node.secretEvents) {
+      if (!isEncounterEligible(state: state, event: event, source: source)) {
+        continue;
+      }
+      final pityKey = 'encounter:${event.eventId}';
+      final misses = nextPity[pityKey] ?? 0;
+      final hitByPity = event.pityLimit > 0 && (misses + 1) >= event.pityLimit;
+      final hitByChance = rng.nextDouble() < event.triggerChance;
+      if (hitByPity || hitByChance) {
+        nextPity[pityKey] = 0;
+        triggered = event;
+        break;
+      }
+      nextPity[pityKey] = misses + 1;
+    }
+
+    return EncounterRollResult(
+      state: state.copyWith(pityCounters: nextPity),
+      triggeredEvent: triggered,
+    );
+  }
+
+  /// Returns true when [event] is currently eligible to trigger (ignoring choice-level AP cost).
   bool canTriggerSecretEvent({
     required PlayerState state,
     required SecretEventDefinition event,
@@ -334,7 +432,16 @@ class ExplorationEngine {
     return true;
   }
 
-  /// Triggers a secret event choice, deducting `ap_cost` (2-3 AP) and applying rewards/HP delta.
+  /// Returns the total AP cost required to resolve [choice] inside [event].
+  int choiceTotalApCost({
+    required SecretEventDefinition event,
+    required SecretEventChoice choice,
+  }) {
+    return event.apCost + choice.apCost;
+  }
+
+  /// Triggers a secret event or encounter choice, deducting `event.apCost + choice.apCost`
+  /// and applying rewards/HP delta.
   SecretEventResult triggerSecretEvent({
     required PlayerState state,
     required NodeDefinition node,
@@ -380,6 +487,15 @@ class ExplorationEngine {
       );
     }
 
+    final totalApCost = choiceTotalApCost(event: event, choice: choice);
+    if (state.currentAp < totalApCost) {
+      return SecretEventResult(
+        success: false,
+        state: state,
+        message: 'Không đủ Hành Lực cho lựa chọn này.',
+      );
+    }
+
     final derived = _cultivationEngine.computeDerivedStats(
       state: state,
       progression: progression,
@@ -412,7 +528,7 @@ class ExplorationEngine {
     );
 
     var nextState = state.copyWith(
-      currentAp: state.currentAp - event.apCost,
+      currentAp: state.currentAp - totalApCost,
       currentHp: clampedHp,
       currentExp: state.currentExp + choice.rewards.exp,
       silver: state.silver + choice.rewards.silver,

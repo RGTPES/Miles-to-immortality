@@ -48,10 +48,13 @@ class EnemyDefinition {
     required this.silverReward,
     required this.expReward,
     required this.lootTable,
+    this.onDefeatFlags = const <String>[],
   });
 
   factory EnemyDefinition.fromJson(Map<String, dynamic> json) {
     final rawLoot = json['loot_table'] as List<dynamic>? ?? const <dynamic>[];
+    final rawOnDefeatFlags =
+        json['on_defeat_flags'] as List<dynamic>? ?? const <dynamic>[];
     return EnemyDefinition(
       enemyId: json['enemy_id'] as String,
       name: json['name'] as String,
@@ -63,6 +66,8 @@ class EnemyDefinition {
       lootTable: rawLoot
           .map((dynamic e) => LootDropEntry.fromJson(e as Map<String, dynamic>))
           .toList(),
+      onDefeatFlags:
+          rawOnDefeatFlags.map((dynamic e) => e as String).toList(),
     );
   }
 
@@ -74,6 +79,7 @@ class EnemyDefinition {
   final int silverReward;
   final int expReward;
   final List<LootDropEntry> lootTable;
+  final List<String> onDefeatFlags;
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
@@ -85,6 +91,7 @@ class EnemyDefinition {
       'silver_reward': silverReward,
       'exp_reward': expReward,
       'loot_table': lootTable.map((LootDropEntry e) => e.toJson()).toList(),
+      'on_defeat_flags': onDefeatFlags,
     };
   }
 }

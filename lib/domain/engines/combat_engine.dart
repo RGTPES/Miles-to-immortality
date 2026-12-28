@@ -141,11 +141,19 @@ class CombatEngine {
         random: rng,
       );
 
+      final nextFlags = List<String>.from(state.storyFlags);
+      for (final flag in enemy.onDefeatFlags) {
+        if (!nextFlags.contains(flag)) {
+          nextFlags.add(flag);
+        }
+      }
+
       var nextState = state.copyWith(
         currentHp: playerHp,
         silver: state.silver + enemy.silverReward,
         currentExp: state.currentExp + enemy.expReward,
         pityCounters: loot.pityCounters,
+        storyFlags: nextFlags,
       );
       for (final drop in loot.droppedItems) {
         final itemDef = itemsById[drop.itemId];

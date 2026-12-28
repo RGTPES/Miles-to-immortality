@@ -33,6 +33,16 @@ class QuestEngine {
 
   static const InventoryEngine _inventoryEngine = InventoryEngine();
 
+  /// Returns true when [npc] is currently visible based on `required_flags` and `forbidden_flags`.
+  bool isNpcVisible({
+    required PlayerState state,
+    required NpcDefinition npc,
+  }) {
+    final hasAllRequired = npc.requiredFlags.every(state.storyFlags.contains);
+    final hasAnyForbidden = npc.forbiddenFlags.any(state.storyFlags.contains);
+    return hasAllRequired && !hasAnyForbidden;
+  }
+
   /// Finds the highest-priority dialogue entry matching current `story_flags`.
   NpcDialogue? selectDialogue({
     required PlayerState state,

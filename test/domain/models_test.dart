@@ -68,6 +68,7 @@ void main() {
         'recipe_id': 'recipe_wpn_hac_thiet_kiem',
         'name': 'Rèn Hắc Thiết Trọng Kiếm',
         'station': 'tiem_ren',
+        'required_tier': 3,
         'silver_cost': 30,
         'ingredients': <Map<String, dynamic>>[
           <String, dynamic>{'item_id': 'item_mat_sat_tho', 'quantity': 3},
@@ -77,9 +78,24 @@ void main() {
       };
       final recipe = RecipeDefinition.fromJson(recipeJson);
       expect(recipe.station, CraftStation.tiemRen);
+      expect(recipe.requiredTier, 3);
       expect(recipe.silverCost, 30);
       expect(recipe.ingredients.single.quantity, 3);
       expect(recipe.toJson(), equals(recipeJson));
+
+      // Backward compatibility when optional v1.2 fields are omitted
+      final legacyRecipe = RecipeDefinition.fromJson(<String, dynamic>{
+        'recipe_id': 'recipe_legacy',
+        'name': 'Legacy',
+        'station': 'y_quan',
+        'silver_cost': 10,
+        'ingredients': <Map<String, dynamic>>[
+          <String, dynamic>{'item_id': 'item_mat_sat_tho', 'quantity': 1},
+        ],
+        'result_item_id': 'item_med_a',
+        'result_quantity': 1,
+      });
+      expect(legacyRecipe.requiredTier, 1);
 
       final statsJson = <String, dynamic>{
         'step_rewards': <String, dynamic>{
@@ -141,6 +157,10 @@ void main() {
           <String, dynamic>{
             'event_id': 'event_bi_canh_hang_da_03',
             'title': 'Huyệt Đá Cổ Sau Thác',
+            'trigger_mode': 'hidden_site',
+            'trigger_sources': <String>[],
+            'trigger_chance': 0.0,
+            'pity_limit': 0,
             'ap_cost': 2,
             'required_lv': 2,
             'required_flags': <String>['flag_met_ngu_phu'],
@@ -151,6 +171,7 @@ void main() {
               <String, dynamic>{
                 'choice_id': 'choice_tham_do_vach_da',
                 'label': 'Quan sát vết đao trên vách',
+                'ap_cost': 0,
                 'required_stat': <String, dynamic>{'stat': 'dex', 'min_value': 4},
                 'hp_delta': 0,
                 'outcome_text': 'Ngươi nhận ra quỹ đạo xuất đao.',
@@ -168,6 +189,8 @@ void main() {
         ],
         'enemy_ids': <String>['enemy_ran_luc_suoi'],
         'npc_ids': <String>['npc_lao_ngu_phu'],
+        'available_stations': <String>[],
+        'max_craft_tier': 0,
         'description': 'Dòng suối trong vắt.',
       };
       final node = NodeDefinition.fromJson(nodeJson);
@@ -198,6 +221,7 @@ void main() {
             'pity_limit': 4,
           },
         ],
+        'on_defeat_flags': <String>[],
       };
       final enemy = EnemyDefinition.fromJson(enemyJson);
       expect(enemy.stats.critRate, 0.05);
@@ -207,6 +231,8 @@ void main() {
         'npc_id': 'npc_lao_ngu_phu',
         'name': 'Lão Ngư Phủ',
         'node_id': 'node_02_bo_suoi_thanh_khe',
+        'required_flags': <String>[],
+        'forbidden_flags': <String>[],
         'dialogues': <Map<String, dynamic>>[
           <String, dynamic>{
             'dialogue_id': 'dlg_ngu_phu_01',

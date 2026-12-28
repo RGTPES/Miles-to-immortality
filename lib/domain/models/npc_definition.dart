@@ -47,15 +47,23 @@ class NpcDefinition {
     required this.name,
     required this.nodeId,
     required this.dialogues,
+    this.requiredFlags = const <String>[],
+    this.forbiddenFlags = const <String>[],
   });
 
   factory NpcDefinition.fromJson(Map<String, dynamic> json) {
     final rawDialogues =
         json['dialogues'] as List<dynamic>? ?? const <dynamic>[];
+    final rawRequired =
+        json['required_flags'] as List<dynamic>? ?? const <dynamic>[];
+    final rawForbidden =
+        json['forbidden_flags'] as List<dynamic>? ?? const <dynamic>[];
     return NpcDefinition(
       npcId: json['npc_id'] as String,
       name: json['name'] as String,
       nodeId: json['node_id'] as String,
+      requiredFlags: rawRequired.map((dynamic e) => e as String).toList(),
+      forbiddenFlags: rawForbidden.map((dynamic e) => e as String).toList(),
       dialogues: rawDialogues
           .map((dynamic e) => NpcDialogue.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -65,6 +73,8 @@ class NpcDefinition {
   final String npcId;
   final String name;
   final String nodeId;
+  final List<String> requiredFlags;
+  final List<String> forbiddenFlags;
   final List<NpcDialogue> dialogues;
 
   Map<String, dynamic> toJson() {
@@ -72,6 +82,8 @@ class NpcDefinition {
       'npc_id': npcId,
       'name': name,
       'node_id': nodeId,
+      'required_flags': requiredFlags,
+      'forbidden_flags': forbiddenFlags,
       'dialogues': dialogues.map((NpcDialogue e) => e.toJson()).toList(),
     };
   }

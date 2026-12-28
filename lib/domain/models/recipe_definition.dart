@@ -26,6 +26,7 @@ class RecipeDefinition {
     required this.ingredients,
     required this.resultItemId,
     required this.resultQuantity,
+    this.requiredTier = 1,
   });
 
   factory RecipeDefinition.fromJson(Map<String, dynamic> json) {
@@ -39,6 +40,7 @@ class RecipeDefinition {
       recipeId: json['recipe_id'] as String,
       name: json['name'] as String,
       station: CraftStation.fromJson(json['station'] as String),
+      requiredTier: (json['required_tier'] as num?)?.toInt() ?? 1,
       silverCost: (json['silver_cost'] as num).toInt(),
       ingredients: rawIngredients
           .map((dynamic e) => ItemQuantity.fromJson(e as Map<String, dynamic>))
@@ -51,6 +53,7 @@ class RecipeDefinition {
   final String recipeId;
   final String name;
   final CraftStation station;
+  final int requiredTier;
   final int silverCost;
   final List<ItemQuantity> ingredients;
   final String resultItemId;
@@ -61,6 +64,7 @@ class RecipeDefinition {
       'recipe_id': recipeId,
       'name': name,
       'station': station.jsonValue,
+      'required_tier': requiredTier,
       'silver_cost': silverCost,
       'ingredients': ingredients.map((ItemQuantity e) => e.toJson()).toList(),
       'result_item_id': resultItemId,

@@ -490,5 +490,139 @@ void main() {
         isTrue,
       );
     });
+
+    test('rollRandomEncounter enforces source filtering, pity limit, reset, and choice.apCost', () {
+      const encounterNode = NodeDefinition(
+        nodeId: 'node_02_bo_suoi_thanh_khe',
+        name: 'Bờ Suối',
+        recommendedLv: 1,
+        unlockApCost: 1,
+        requiredFlags: <String>[],
+        connectedNodes: <String>[],
+        gatherActivities: <GatherActivity>[],
+        secretEvents: <SecretEventDefinition>[
+          SecretEventDefinition(
+            eventId: 'enc_suoi',
+            title: 'Hang Đá Bất Ngờ',
+            triggerMode: SecretEventTriggerMode.encounter,
+            triggerSources: <String>['gather'],
+            triggerChance: 0.25,
+            pityLimit: 2,
+            apCost: 0,
+            requiredLv: 1,
+            requiredFlags: <String>[],
+            forbiddenFlags: <String>['flag_enc_suoi_done'],
+            repeatable: false,
+            description: 'Kỳ ngộ ngẫu nhiên.',
+            choices: <SecretEventChoice>[
+              SecretEventChoice(
+                choiceId: 'choice_free',
+                label: 'Nhặt ngoài cửa',
+                apCost: 0,
+                requiredStat: null,
+                hpDelta: 0,
+                outcomeText: 'Nhặt được bạc.',
+                rewards: QuestRewards(
+                  exp: 10,
+                  silver: 5,
+                  items: <ItemQuantity>[],
+                  setFlags: <String>['flag_enc_suoi_done'],
+                ),
+              ),
+              SecretEventChoice(
+                choiceId: 'choice_deep',
+                label: 'Đi sâu',
+                apCost: 2,
+                requiredStat: null,
+                hpDelta: 0,
+                outcomeText: 'Nhặt được thuốc.',
+                rewards: QuestRewards(
+                  exp: 30,
+                  silver: 15,
+                  items: <ItemQuantity>[],
+                  setFlags: <String>['flag_enc_suoi_done'],
+                ),
+              ),
+            ],
+          ),
+        ],
+        enemyIds: <String>[],
+        npcIds: <String>[],
+        description: 'Suối.',
+      );
+
+      final baseState = PlayerState.initial(initialDate: '2026-12-28').copyWith(
+        currentAp: 1,
+      );
+
+      // Wrong source ('combat') never triggers or increments pity
+      final wrongSource = engine.rollRandomEncounter(
+        state: baseState,
+        node: encounterNode,
+        source: 'combat',
+        random: _FixedRandom(0.01),
+      );
+      expect(wrongSource.triggeredEvent, isNull);
+      expect(wrongSource.state.pityCounters, isEmpty);
+
+      // First miss increments pity counter to 1
+      final miss = engine.rollRandomEncounter(
+        state: baseState,
+        node: encounterNode,
+        source: 'gather',
+        random: _FixedRandom(0.99),
+      );
+      expect(miss.triggeredEvent, isNull);
+      expect(miss.state.pityCounters['encounter:enc_suoi'], 1);
+
+      // Second roll hits pityLimit (2) even with 0.99 and resets counter to 0
+      final pityHit = engine.rollRandomEncounter(
+        state: miss.state,
+        node: encounterNode,
+        source: 'gather',
+        random: _FixedRandom(0.99),
+      );
+      expect(pityHit.triggeredEvent?.eventId, 'enc_suoi');
+      expect(pityHit.state.pityCounters['encounter:enc_suoi'], 0);
+
+      // Deep choice costs 2 AP -> rejected at 1 AP
+      final deepFail = engine.triggerSecretEvent(
+        state: pityHit.state,
+        node: encounterNode,
+        eventId: 'enc_suoi',
+        choiceId: 'choice_deep',
+        progression: progression,
+        itemsById: itemsById,
+      );
+      expect(deepFail.success, isFalse);
+
+      // Safe choice costs 0 AP -> succeeds and marks completed
+      final freeOk = engine.triggerSecretEvent(
+        state: pityHit.state,
+        node: encounterNode,
+        eventId: 'enc_suoi',
+        choiceId: 'choice_free',
+        progression: progression,
+        itemsById: itemsById,
+      );
+      expect(freeOk.success, isTrue);
+      expect(freeOk.state.currentAp, 1);
+      expect(freeOk.state.storyFlags, contains('flag_enc_suoi_done'));
+
+      // Completed encounter no longer rolls
+      final afterDone = engine.rollRandomEncounter(
+        state: freeOk.state,
+        node: encounterNode,
+        source: 'gather',
+        random: _FixedRandom(0.01),
+      );
+      expect(afterDone.triggeredEvent, isNull);
+
+      // visibleHiddenEvents hides encounter events and locked hidden sites
+      expect(
+        engine.visibleHiddenEvents(state: baseState, node: encounterNode),
+        isEmpty,
+      );
+    });
   });
 }

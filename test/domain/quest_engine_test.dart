@@ -156,5 +156,29 @@ void main() {
         isFalse,
       );
     });
+
+    test('isNpcVisible checks requiredFlags and forbiddenFlags', () {
+      const hiddenNpc = NpcDefinition(
+        npcId: 'npc_rescued',
+        name: 'Tiêu Sư',
+        nodeId: 'node_05_trai_son_tac',
+        requiredFlags: <String>['flag_boss_done'],
+        forbiddenFlags: <String>['flag_npc_departed'],
+        dialogues: <NpcDialogue>[],
+      );
+
+      final initial = PlayerState.initial(initialDate: '2026-12-28');
+      expect(engine.isNpcVisible(state: initial, npc: hiddenNpc), isFalse);
+
+      final unlocked = initial.copyWith(
+        storyFlags: const <String>['flag_boss_done'],
+      );
+      expect(engine.isNpcVisible(state: unlocked, npc: hiddenNpc), isTrue);
+
+      final departed = initial.copyWith(
+        storyFlags: const <String>['flag_boss_done', 'flag_npc_departed'],
+      );
+      expect(engine.isNpcVisible(state: departed, npc: hiddenNpc), isFalse);
+    });
   });
 }

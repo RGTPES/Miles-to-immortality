@@ -146,5 +146,91 @@ void main() {
       expect(failedMat.success, isFalse);
       expect(failedMat.state.silver, 50);
     });
+
+    test('filters and validates recipes by node availableStations and maxCraftTier', () {
+      const tier3Forge = RecipeDefinition(
+        recipeId: 'recipe_t3_forge',
+        name: 'Kiếm Bậc 3',
+        station: CraftStation.tiemRen,
+        requiredTier: 3,
+        silverCost: 30,
+        ingredients: <ItemQuantity>[
+          ItemQuantity(itemId: 'item_mat_sat_tho', quantity: 1),
+        ],
+        resultItemId: 'item_wpn_hac_thiet_kiem',
+        resultQuantity: 1,
+      );
+      const tier2Alch = RecipeDefinition(
+        recipeId: 'recipe_t2_alch',
+        name: 'Thuốc Bậc 2',
+        station: CraftStation.yQuan,
+        requiredTier: 2,
+        silverCost: 10,
+        ingredients: <ItemQuantity>[
+          ItemQuantity(itemId: 'item_mat_sat_tho', quantity: 1),
+        ],
+        resultItemId: 'item_wpn_hac_thiet_kiem',
+        resultQuantity: 1,
+      );
+      const village = NodeDefinition(
+        nodeId: 'node_01_thanh_khe_thon',
+        name: 'Làng',
+        recommendedLv: 1,
+        unlockApCost: 0,
+        requiredFlags: <String>[],
+        connectedNodes: <String>[],
+        gatherActivities: <GatherActivity>[],
+        secretEvents: <SecretEventDefinition>[],
+        enemyIds: <String>[],
+        npcIds: <String>[],
+        availableStations: <CraftStation>[CraftStation.yQuan],
+        maxCraftTier: 2,
+        description: 'Làng.',
+      );
+
+      expect(
+        engine.isRecipeAvailableAtNode(node: village, recipe: tier2Alch),
+        isTrue,
+      );
+      expect(
+        engine.isRecipeAvailableAtNode(node: village, recipe: tier3Forge),
+        isFalse,
+      );
+      expect(
+        engine.availableRecipesForNode(
+          node: village,
+          station: CraftStation.yQuan,
+          allRecipes: const <RecipeDefinition>[tier2Alch, tier3Forge],
+        ),
+        const <RecipeDefinition>[tier2Alch],
+      );
+      expect(
+        engine.availableRecipesForNode(
+          node: village,
+          station: CraftStation.tiemRen,
+          allRecipes: const <RecipeDefinition>[tier2Alch, tier3Forge],
+        ),
+        isEmpty,
+      );
+
+      final state = PlayerState.initial(initialDate: '2026-12-28').copyWith(
+        silver: 50,
+        inventory: const <InventoryEntry>[
+          InventoryEntry(
+            instanceId: 'ore',
+            itemId: 'item_mat_sat_tho',
+            quantity: 2,
+          ),
+        ],
+      );
+      final rejected = engine.craftAtNode(
+        state: state,
+        node: village,
+        recipe: tier3Forge,
+        itemsById: itemsById,
+      );
+      expect(rejected.success, isFalse);
+      expect(rejected.state.silver, 50);
+    });
   });
 }

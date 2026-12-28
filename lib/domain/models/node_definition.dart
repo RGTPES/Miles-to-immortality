@@ -1,5 +1,23 @@
 import 'package:miles_to_immortality/domain/models/loot_drop_entry.dart';
 import 'package:miles_to_immortality/domain/models/quest_definition.dart';
+import 'package:miles_to_immortality/domain/models/recipe_definition.dart';
+
+/// How a secret event is surfaced to the player.
+enum SecretEventTriggerMode {
+  hiddenSite('hidden_site'),
+  encounter('encounter');
+
+  const SecretEventTriggerMode(this.jsonValue);
+  final String jsonValue;
+
+  static SecretEventTriggerMode fromJson(String value) {
+    return SecretEventTriggerMode.values.firstWhere(
+      (SecretEventTriggerMode e) => e.jsonValue == value,
+      orElse: () =>
+          throw FormatException('Unknown SecretEventTriggerMode: $value'),
+    );
+  }
+}
 
 /// Minimum attribute check for a secret event choice.
 class StatRequirement {
@@ -35,6 +53,7 @@ class SecretEventChoice {
     required this.hpDelta,
     required this.outcomeText,
     required this.rewards,
+    this.apCost = 0,
   });
 
   factory SecretEventChoice.fromJson(Map<String, dynamic> json) {
@@ -43,6 +62,7 @@ class SecretEventChoice {
     return SecretEventChoice(
       choiceId: json['choice_id'] as String,
       label: json['label'] as String,
+      apCost: (json['ap_cost'] as num?)?.toInt() ?? 0,
       requiredStat:
           reqStatRaw != null ? StatRequirement.fromJson(reqStatRaw) : null,
       hpDelta: (json['hp_delta'] as num?)?.toInt() ?? 0,
@@ -55,6 +75,7 @@ class SecretEventChoice {
 
   final String choiceId;
   final String label;
+  final int apCost;
   final StatRequirement? requiredStat;
   final int hpDelta;
   final String outcomeText;
@@ -64,6 +85,7 @@ class SecretEventChoice {
     return <String, dynamic>{
       'choice_id': choiceId,
       'label': label,
+      'ap_cost': apCost,
       'required_stat': requiredStat?.toJson(),
       'hp_delta': hpDelta,
       'outcome_text': outcomeText,
@@ -84,6 +106,10 @@ class SecretEventDefinition {
     required this.repeatable,
     required this.description,
     required this.choices,
+    this.triggerMode = SecretEventTriggerMode.hiddenSite,
+    this.triggerSources = const <String>[],
+    this.triggerChance = 0.0,
+    this.pityLimit = 0,
   });
 
   factory SecretEventDefinition.fromJson(Map<String, dynamic> json) {
@@ -92,9 +118,19 @@ class SecretEventDefinition {
     final rawForbiddenFlags =
         json['forbidden_flags'] as List<dynamic>? ?? const <dynamic>[];
     final rawChoices = json['choices'] as List<dynamic>? ?? const <dynamic>[];
+    final rawTriggerSources =
+        json['trigger_sources'] as List<dynamic>? ?? const <dynamic>[];
+    final rawTriggerMode = json['trigger_mode'] as String?;
     return SecretEventDefinition(
       eventId: json['event_id'] as String,
       title: json['title'] as String,
+      triggerMode: rawTriggerMode != null
+          ? SecretEventTriggerMode.fromJson(rawTriggerMode)
+          : SecretEventTriggerMode.hiddenSite,
+      triggerSources:
+          rawTriggerSources.map((dynamic e) => e as String).toList(),
+      triggerChance: (json['trigger_chance'] as num?)?.toDouble() ?? 0.0,
+      pityLimit: (json['pity_limit'] as num?)?.toInt() ?? 0,
       apCost: (json['ap_cost'] as num).toInt(),
       requiredLv: (json['required_lv'] as num?)?.toInt() ?? 1,
       requiredFlags: rawReqFlags.map((dynamic e) => e as String).toList(),
@@ -113,6 +149,10 @@ class SecretEventDefinition {
 
   final String eventId;
   final String title;
+  final SecretEventTriggerMode triggerMode;
+  final List<String> triggerSources;
+  final double triggerChance;
+  final int pityLimit;
   final int apCost;
   final int requiredLv;
   final List<String> requiredFlags;
@@ -125,6 +165,10 @@ class SecretEventDefinition {
     return <String, dynamic>{
       'event_id': eventId,
       'title': title,
+      'trigger_mode': triggerMode.jsonValue,
+      'trigger_sources': triggerSources,
+      'trigger_chance': triggerChance,
+      'pity_limit': pityLimit,
       'ap_cost': apCost,
       'required_lv': requiredLv,
       'required_flags': requiredFlags,
@@ -186,6 +230,8 @@ class NodeDefinition {
     required this.enemyIds,
     required this.npcIds,
     required this.description,
+    this.availableStations = const <CraftStation>[],
+    this.maxCraftTier = 0,
   });
 
   factory NodeDefinition.fromJson(Map<String, dynamic> json) {
@@ -200,6 +246,8 @@ class NodeDefinition {
     final rawEnemies =
         json['enemy_ids'] as List<dynamic>? ?? const <dynamic>[];
     final rawNpcs = json['npc_ids'] as List<dynamic>? ?? const <dynamic>[];
+    final rawStations =
+        json['available_stations'] as List<dynamic>? ?? const <dynamic>[];
 
     return NodeDefinition(
       nodeId: json['node_id'] as String,
@@ -221,6 +269,10 @@ class NodeDefinition {
           .toList(),
       enemyIds: rawEnemies.map((dynamic e) => e as String).toList(),
       npcIds: rawNpcs.map((dynamic e) => e as String).toList(),
+      availableStations: rawStations
+          .map((dynamic e) => CraftStation.fromJson(e as String))
+          .toList(),
+      maxCraftTier: (json['max_craft_tier'] as num?)?.toInt() ?? 0,
       description: json['description'] as String,
     );
   }
@@ -235,6 +287,8 @@ class NodeDefinition {
   final List<SecretEventDefinition> secretEvents;
   final List<String> enemyIds;
   final List<String> npcIds;
+  final List<CraftStation> availableStations;
+  final int maxCraftTier;
   final String description;
 
   Map<String, dynamic> toJson() {
@@ -251,6 +305,9 @@ class NodeDefinition {
           secretEvents.map((SecretEventDefinition e) => e.toJson()).toList(),
       'enemy_ids': enemyIds,
       'npc_ids': npcIds,
+      'available_stations':
+          availableStations.map((CraftStation e) => e.jsonValue).toList(),
+      'max_craft_tier': maxCraftTier,
       'description': description,
     };
   }

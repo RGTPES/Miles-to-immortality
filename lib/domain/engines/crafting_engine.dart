@@ -20,6 +20,33 @@ class CraftingEngine {
 
   static const InventoryEngine _inventoryEngine = InventoryEngine();
 
+  /// Returns true when [recipe] is supported by [node]'s crafting stations and tier cap.
+  bool isRecipeAvailableAtNode({
+    required NodeDefinition node,
+    required RecipeDefinition recipe,
+  }) {
+    return node.availableStations.contains(recipe.station) &&
+        recipe.requiredTier <= node.maxCraftTier;
+  }
+
+  /// Returns recipes available at [node] for the given [station].
+  List<RecipeDefinition> availableRecipesForNode({
+    required NodeDefinition node,
+    required CraftStation station,
+    required List<RecipeDefinition> allRecipes,
+  }) {
+    if (!node.availableStations.contains(station)) {
+      return const <RecipeDefinition>[];
+    }
+    return allRecipes
+        .where(
+          (RecipeDefinition r) =>
+              r.station == station &&
+              isRecipeAvailableAtNode(node: node, recipe: r),
+        )
+        .toList();
+  }
+
   /// Returns true when the player holds enough silver and all required ingredients.
   bool canCraft({
     required PlayerState state,
@@ -35,6 +62,23 @@ class CraftingEngine {
       }
     }
     return true;
+  }
+
+  /// Crafts [recipe] at [node] after validating station and tier availability (0 AP).
+  CraftingResult craftAtNode({
+    required PlayerState state,
+    required NodeDefinition node,
+    required RecipeDefinition recipe,
+    required Map<String, ItemDefinition> itemsById,
+  }) {
+    if (!isRecipeAvailableAtNode(node: node, recipe: recipe)) {
+      return CraftingResult(
+        success: false,
+        state: state,
+        message: 'Khu vực này chưa hỗ trợ chế tác ${recipe.name}.',
+      );
+    }
+    return craft(state: state, recipe: recipe, itemsById: itemsById);
   }
 
   /// Crafts [recipe] using silver and materials only (0 AP).

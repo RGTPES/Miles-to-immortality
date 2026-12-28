@@ -283,5 +283,52 @@ void main() {
       expect(result.enemyRemainingHp, 0);
       expect(result.playerActedFirst, isTrue);
     });
+
+    test('adds enemy.onDefeatFlags only on victory, never on defeat', () {
+      const engine = CombatEngine();
+      final state = PlayerState.initial(initialDate: '2026-12-28');
+      const weakBoss = EnemyDefinition(
+        enemyId: 'enemy_flag_boss',
+        name: 'Trại Chủ',
+        lv: 1,
+        isBoss: true,
+        stats: EnemyStats(maxHp: 2, atk: 1, def: 0, spd: 1, critRate: 0.0),
+        silverReward: 10,
+        expReward: 10,
+        lootTable: <LootDropEntry>[],
+        onDefeatFlags: <String>['flag_boss_down'],
+      );
+      const strongBoss = EnemyDefinition(
+        enemyId: 'enemy_flag_boss_strong',
+        name: 'Trại Chủ Mạnh',
+        lv: 5,
+        isBoss: true,
+        stats: EnemyStats(maxHp: 200, atk: 30, def: 20, spd: 10, critRate: 0.0),
+        silverReward: 10,
+        expReward: 10,
+        lootTable: <LootDropEntry>[],
+        onDefeatFlags: <String>['flag_boss_down'],
+      );
+
+      final win = engine.fight(
+        state: state,
+        enemy: weakBoss,
+        progression: progression,
+        itemsById: itemsById,
+        random: _FixedRandom(const <double>[0.99]),
+      );
+      expect(win.victory, isTrue);
+      expect(win.state.storyFlags, contains('flag_boss_down'));
+
+      final loss = engine.fight(
+        state: state,
+        enemy: strongBoss,
+        progression: progression,
+        itemsById: itemsById,
+        random: _FixedRandom(const <double>[0.99]),
+      );
+      expect(loss.victory, isFalse);
+      expect(loss.state.storyFlags, isNot(contains('flag_boss_down')));
+    });
   });
 }
