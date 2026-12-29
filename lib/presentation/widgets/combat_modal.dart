@@ -156,6 +156,32 @@ class CombatModal extends ConsumerWidget {
                         enemy.stats.spd,
                       ),
                       accentColor: AppColors.cinnabarAccent,
+                      leadingAvatar: Container(
+                        width: 44,
+                        height: 44,
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: AppColors.inkBackground,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: enemy.isBoss
+                                ? AppColors.cinnabarAccent
+                                : AppColors.bronzeBorder,
+                          ),
+                        ),
+                        child: Image.asset(
+                          EnemyAppearance.assetFor(enemy.enemyId),
+                          width: 40,
+                          height: 40,
+                          filterQuality: FilterQuality.none,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const Icon(
+                            Icons.sports_kabaddi,
+                            color: AppColors.cinnabarAccent,
+                            size: 24,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],

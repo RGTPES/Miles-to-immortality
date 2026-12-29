@@ -15,10 +15,12 @@ class HuntTab extends ConsumerWidget {
     super.key,
     required this.node,
     this.enemyIdFilter,
+    this.randomPoolMode = false,
   });
 
   final NodeDefinition node;
   final String? enemyIdFilter;
+  final bool randomPoolMode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,7 +34,8 @@ class HuntTab extends ConsumerWidget {
     final enemies = <EnemyDefinition>[
       for (final enemyId in node.enemyIds)
         if ((enemyIdFilter == null || enemyId == enemyIdFilter) &&
-            enemiesById[enemyId] != null)
+            enemiesById[enemyId] != null &&
+            (!randomPoolMode || !enemiesById[enemyId]!.isBoss))
           enemiesById[enemyId]!,
     ];
 
@@ -57,6 +60,51 @@ class HuntTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
+        if (randomPoolMode) ...<Widget>[
+          ElevatedButton.icon(
+            key: const Key('hunt_random_enemy_button'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.cinnabarAccent,
+              foregroundColor: AppColors.parchmentText,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+            ),
+            onPressed: () async {
+              final chosenId = await ref
+                  .read(gameSessionControllerProvider.notifier)
+                  .fightRandomNormalEnemy();
+              if (chosenId == null || !context.mounted) {
+                return;
+              }
+              await showDialog<void>(
+                context: context,
+                builder: (_) => CombatModal(enemyId: chosenId),
+              );
+              if (!context.mounted) {
+                return;
+              }
+              final pending = ref
+                  .read(gameSessionControllerProvider)
+                  .asData
+                  ?.value
+                  .pendingEncounter;
+              if (pending != null) {
+                await showDialog<void>(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (_) => const EncounterModal(),
+                );
+              }
+            },
+            icon: const Icon(Icons.casino_outlined, size: 20),
+            label: const Text(GameMessages.tileInspectRandomButton),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            GameMessages.huntRandomSectionTitle,
+            style: theme.textTheme.titleSmall,
+          ),
+          const SizedBox(height: 8),
+        ],
         for (var i = 0; i < enemies.length; i++) ...<Widget>[
           Builder(
             builder: (BuildContext context) {
@@ -86,27 +134,66 @@ class HuntTab extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Text(
-                      GameMessages.enemyStatsLine(
-                        enemy.stats.maxHp,
-                        enemy.stats.atk,
-                        enemy.stats.def,
-                        enemy.stats.spd,
-                      ),
-                      style: theme.textTheme.bodySmall,
+                    Row(
+                      children: <Widget>[
+                        Container(
+                          width: 44,
+                          height: 44,
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: AppColors.inkBackground,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: enemy.isBoss
+                                  ? AppColors.cinnabarAccent
+                                  : AppColors.bronzeBorder,
+                            ),
+                          ),
+                          child: Image.asset(
+                            EnemyAppearance.assetFor(enemy.enemyId),
+                            width: 38,
+                            height: 38,
+                            filterQuality: FilterQuality.none,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const Icon(
+                              Icons.sports_kabaddi,
+                              color: AppColors.cinnabarAccent,
+                              size: 22,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                GameMessages.enemyStatsLine(
+                                  enemy.stats.maxHp,
+                                  enemy.stats.atk,
+                                  enemy.stats.def,
+                                  enemy.stats.spd,
+                                ),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                GameMessages.enemyRewardsLine(
+                                  enemy.silverReward,
+                                  enemy.expReward,
+                                ),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.jadeAccent,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      GameMessages.enemyRewardsLine(
-                        enemy.silverReward,
-                        enemy.expReward,
-                      ),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.jadeAccent,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton.icon(
+                    if (!randomPoolMode) ...<Widget>[
+                      const SizedBox(height: 12),
+                      ElevatedButton.icon(
                       key: Key('hunt_challenge_${enemy.enemyId}'),
                       style: enemy.isBoss
                           ? ElevatedButton.styleFrom(
@@ -158,8 +245,9 @@ class HuntTab extends ConsumerWidget {
                         }
                       },
                       icon: const Icon(Icons.sports_kabaddi, size: 18),
-                      label: const Text(GameMessages.challengeEnemyButton),
-                    ),
+                        label: const Text(GameMessages.challengeEnemyButton),
+                      ),
+                    ],
                   ],
                 ),
               );

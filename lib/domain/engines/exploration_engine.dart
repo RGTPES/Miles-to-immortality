@@ -168,20 +168,6 @@ class ExplorationEngine {
         );
       }
 
-      final fog = HexGridUtils.fogStateFor(
-        coord: step,
-        revealedKeys: simRevealed,
-        worldMap: worldMap,
-        storyFlags: state.storyFlags,
-      );
-      if (fog == TileFogState.unseen) {
-        return ExplorationResult(
-          success: false,
-          state: state,
-          message: 'Chưa thể đi thẳng vào vùng còn phủ kín sương mù.',
-        );
-      }
-
       if (simRevealed.contains(step.key)) {
         totalCost += HexPathfinder.revealedStepCost;
       } else {

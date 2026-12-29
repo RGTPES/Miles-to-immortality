@@ -69,3 +69,10 @@ Bám sát nguồn chân lý tại [AGENTS.md](AGENTS.md) và đặc tả tại [
 - [x] Task 4: Script `tool/generate_world_tiles.dart` -> `assets/images/world/*.png` (`< 2 MB`) + Visual QA contact sheet + test asset.
 - [x] Task 5: UI `WorldMapScreen` (Cận Cảnh/Toàn Cảnh/HUD nổi/POI sheets), `QuestsScreen` (3 bộ lọc, định vị, cấm trả từ xa), `MainNavigationShell` 4 tab + widget & overflow tests (`360×800`, `800×360`).
 - [x] Task 6: `.\scripts\verify.ps1` xanh 100%, Independent Diff Reviewer 0 Blocker, commit sạch.
+
+## Phase 6.1 — Playtest Polish v2.1 (Thẻ Thông Tin Ô, 18 Sprite Quái, Bãi Săn Ngẫu Nhiên & Bản Đồ Thoáng)
+- [x] Cập nhật `SRS.md` & `PLAN.md` cho sương mù mở, di chuyển đa ô tự do, `hunt_pool`, `TileInspectCard`, và 18 sprite quái pixel.
+- [x] Tạo `tool/generate_enemy_sprites.dart` -> 18 sprite quái/Boss + `enemy_default.png` (`32×32`) + Visual QA + `EnemyAppearance`.
+- [x] Mở rộng `tool/generate_world_map.dart` (`38×30`, cầu/cổng 2 ô, bãi săn ngẫu nhiên `hunt_pool`) & mở khóa A*/`moveAlongPath` đa ô xuyên vùng chưa mở (vẫn chặn cổng khóa & `mist_wall`).
+- [x] Bổ sung `TileInspectCard`, sương mù mở trong `HexWorldPainter`, `fightRandomNormalEnemy()` & ảnh pixel quái trong `HuntTab` / `CombatModal`.
+- [x] Cập nhật toàn bộ test, chạy `.\scripts\verify.ps1`, `Independent Diff Reviewer` 0 Blocker, commit sạch.

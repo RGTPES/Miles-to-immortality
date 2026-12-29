@@ -2,14 +2,14 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
-// Deterministic generator for Region 1 ("Biên Hoang Chi Địa") hex world map.
-// Uses odd-r offset coordinates (col, row) converted to pointy-top axial (q, r):
-//   q = col - (row - (row & 1)) ~/ 2
-//   r = row
-// Outputs: assets/data/world_map.json
+// Deterministic generator for Region 1 ("Biên Hoang Chi Địa") v2.1 hex world map.
+// Expanded 38x30 open landscape with spacious clearings, 2-tile wide bridges/gates,
+// dedicated Boss POIs (`type: "enemy"`), and random creep hunting spots (`type: "hunt_pool"`).
+// Odd-r offset (col, row) -> pointy-top axial (q, r):
+//   q = col - (row - (row & 1)) ~/ 2, r = row
 
-const int _cols = 34;
-const int _rows = 28;
+const int _cols = 38;
+const int _rows = 30;
 
 class _OffsetPos {
   const _OffsetPos(this.col, this.row);
@@ -89,10 +89,10 @@ const List<_ZoneBox> _zoneBoxes = <_ZoneBox>[
   _ZoneBox(
     zoneId: 'node_01_thanh_khe_thon',
     isHub: true,
-    minCol: 2,
-    maxCol: 9,
+    minCol: 1,
+    maxCol: 10,
     minRow: 2,
-    maxRow: 7,
+    maxRow: 8,
     baseTerrain: 'village_ground',
     spawnCol: 5,
     spawnRow: 5,
@@ -102,169 +102,190 @@ const List<_ZoneBox> _zoneBoxes = <_ZoneBox>[
   _ZoneBox(
     zoneId: 'node_02_bo_suoi_thanh_khe',
     isHub: false,
-    minCol: 12,
-    maxCol: 20,
+    minCol: 13,
+    maxCol: 22,
     minRow: 2,
-    maxRow: 7,
+    maxRow: 8,
     baseTerrain: 'grass',
-    spawnCol: 13,
+    spawnCol: 14,
     spawnRow: 5,
-    labelCol: 16,
+    labelCol: 17,
     labelRow: 4,
   ),
   _ZoneBox(
     zoneId: 'node_03_rung_sau_ngoai_vi',
     isHub: false,
-    minCol: 23,
-    maxCol: 31,
+    minCol: 25,
+    maxCol: 35,
     minRow: 2,
-    maxRow: 7,
+    maxRow: 8,
     baseTerrain: 'forest',
-    spawnCol: 24,
+    spawnCol: 26,
     spawnRow: 5,
-    labelCol: 27,
+    labelCol: 30,
     labelRow: 4,
   ),
   _ZoneBox(
     zoneId: 'node_04_hac_thach_tran',
     isHub: true,
-    minCol: 23,
-    maxCol: 31,
-    minRow: 10,
-    maxRow: 16,
+    minCol: 25,
+    maxCol: 35,
+    minRow: 11,
+    maxRow: 18,
     baseTerrain: 'town_ground',
-    spawnCol: 27,
-    spawnRow: 11,
-    labelCol: 27,
-    labelRow: 13,
+    spawnCol: 30,
+    spawnRow: 12,
+    labelCol: 30,
+    labelRow: 14,
   ),
   _ZoneBox(
     zoneId: 'node_05_trai_son_tac',
     isHub: false,
-    minCol: 12,
-    maxCol: 20,
-    minRow: 10,
-    maxRow: 16,
+    minCol: 13,
+    maxCol: 22,
+    minRow: 11,
+    maxRow: 18,
     baseTerrain: 'stone',
-    spawnCol: 19,
-    spawnRow: 13,
-    labelCol: 16,
-    labelRow: 13,
+    spawnCol: 21,
+    spawnRow: 14,
+    labelCol: 17,
+    labelRow: 14,
   ),
   _ZoneBox(
     zoneId: 'node_06_lac_nhat_vo_phu',
     isHub: true,
-    minCol: 2,
-    maxCol: 9,
-    minRow: 10,
-    maxRow: 16,
+    minCol: 1,
+    maxCol: 10,
+    minRow: 11,
+    maxRow: 18,
     baseTerrain: 'palace_floor',
-    spawnCol: 8,
-    spawnRow: 13,
+    spawnCol: 9,
+    spawnRow: 14,
     labelCol: 5,
-    labelRow: 13,
+    labelRow: 14,
   ),
   _ZoneBox(
     zoneId: 'node_07_hoang_do_thien_khai',
     isHub: true,
-    minCol: 2,
-    maxCol: 11,
-    minRow: 19,
-    maxRow: 25,
+    minCol: 1,
+    maxCol: 12,
+    minRow: 21,
+    maxRow: 28,
     baseTerrain: 'town_ground',
     spawnCol: 6,
-    spawnRow: 20,
+    spawnRow: 22,
     labelCol: 6,
-    labelRow: 22,
+    labelRow: 24,
   ),
   _ZoneBox(
     zoneId: 'node_08_hoang_lang_cam_dia',
     isHub: false,
-    minCol: 14,
-    maxCol: 21,
-    minRow: 19,
-    maxRow: 25,
+    minCol: 15,
+    maxCol: 24,
+    minRow: 21,
+    maxRow: 28,
     baseTerrain: 'tomb_floor',
-    spawnCol: 15,
-    spawnRow: 22,
-    labelCol: 17,
-    labelRow: 22,
+    spawnCol: 16,
+    spawnRow: 24,
+    labelCol: 19,
+    labelRow: 24,
   ),
   _ZoneBox(
     zoneId: 'node_09_hoang_that_mat_that',
     isHub: false,
-    minCol: 24,
-    maxCol: 31,
-    minRow: 19,
-    maxRow: 25,
+    minCol: 27,
+    maxCol: 35,
+    minRow: 21,
+    maxRow: 28,
     baseTerrain: 'tomb_floor',
-    spawnCol: 25,
-    spawnRow: 22,
-    labelCol: 27,
-    labelRow: 22,
+    spawnCol: 28,
+    spawnRow: 24,
+    labelCol: 31,
+    labelRow: 24,
   ),
 ];
 
 class _GateSpec {
   const _GateSpec({
+    required this.fromZoneId,
     required this.targetZoneId,
-    required this.tiles,
+    required this.lockedTiles,
+    required this.openTiles,
     required this.terrain,
     required this.prop,
   });
 
+  final String fromZoneId;
   final String targetZoneId;
-  final List<_OffsetPos> tiles;
+  final List<_OffsetPos> lockedTiles;
+  final List<_OffsetPos> openTiles;
   final String terrain;
   final String prop;
 }
 
+// Wide 2-tile bridges/gates between consecutive zones — all boundary crossing tiles carry gate_required_flags.
 const List<_GateSpec> _gates = <_GateSpec>[
   _GateSpec(
+    fromZoneId: 'node_01_thanh_khe_thon',
     targetZoneId: 'node_02_bo_suoi_thanh_khe',
-    tiles: <_OffsetPos>[_OffsetPos(10, 5), _OffsetPos(11, 5)],
+    lockedTiles: <_OffsetPos>[_OffsetPos(11, 5), _OffsetPos(11, 6)],
+    openTiles: <_OffsetPos>[_OffsetPos(12, 5), _OffsetPos(12, 6)],
     terrain: 'bridge',
     prop: 'bridge_rail',
   ),
   _GateSpec(
+    fromZoneId: 'node_02_bo_suoi_thanh_khe',
     targetZoneId: 'node_03_rung_sau_ngoai_vi',
-    tiles: <_OffsetPos>[_OffsetPos(21, 5), _OffsetPos(22, 5)],
+    lockedTiles: <_OffsetPos>[_OffsetPos(23, 5), _OffsetPos(23, 6)],
+    openTiles: <_OffsetPos>[_OffsetPos(24, 5), _OffsetPos(24, 6)],
     terrain: 'path',
     prop: 'gate_wood',
   ),
   _GateSpec(
+    fromZoneId: 'node_03_rung_sau_ngoai_vi',
     targetZoneId: 'node_04_hac_thach_tran',
-    tiles: <_OffsetPos>[_OffsetPos(27, 8), _OffsetPos(27, 9)],
+    lockedTiles: <_OffsetPos>[_OffsetPos(30, 9), _OffsetPos(31, 9)],
+    openTiles: <_OffsetPos>[_OffsetPos(30, 10), _OffsetPos(31, 10)],
     terrain: 'path',
     prop: 'gate_stone',
   ),
   _GateSpec(
+    fromZoneId: 'node_04_hac_thach_tran',
     targetZoneId: 'node_05_trai_son_tac',
-    tiles: <_OffsetPos>[_OffsetPos(21, 13), _OffsetPos(22, 13)],
+    lockedTiles: <_OffsetPos>[_OffsetPos(24, 14), _OffsetPos(24, 15)],
+    openTiles: <_OffsetPos>[_OffsetPos(23, 14), _OffsetPos(23, 15)],
     terrain: 'path',
     prop: 'gate_wood',
   ),
   _GateSpec(
+    fromZoneId: 'node_05_trai_son_tac',
     targetZoneId: 'node_06_lac_nhat_vo_phu',
-    tiles: <_OffsetPos>[_OffsetPos(10, 13), _OffsetPos(11, 13)],
+    lockedTiles: <_OffsetPos>[_OffsetPos(12, 14), _OffsetPos(12, 15)],
+    openTiles: <_OffsetPos>[_OffsetPos(11, 14), _OffsetPos(11, 15)],
     terrain: 'path',
     prop: 'gate_stone',
   ),
   _GateSpec(
+    fromZoneId: 'node_06_lac_nhat_vo_phu',
     targetZoneId: 'node_07_hoang_do_thien_khai',
-    tiles: <_OffsetPos>[_OffsetPos(6, 17), _OffsetPos(6, 18)],
+    lockedTiles: <_OffsetPos>[_OffsetPos(6, 19), _OffsetPos(7, 19)],
+    openTiles: <_OffsetPos>[_OffsetPos(6, 20), _OffsetPos(7, 20)],
     terrain: 'path',
     prop: 'gate_stone',
   ),
   _GateSpec(
+    fromZoneId: 'node_07_hoang_do_thien_khai',
     targetZoneId: 'node_08_hoang_lang_cam_dia',
-    tiles: <_OffsetPos>[_OffsetPos(12, 22), _OffsetPos(13, 22)],
+    lockedTiles: <_OffsetPos>[_OffsetPos(13, 24), _OffsetPos(13, 25)],
+    openTiles: <_OffsetPos>[_OffsetPos(14, 24), _OffsetPos(14, 25)],
     terrain: 'path',
     prop: 'gate_stone',
   ),
   _GateSpec(
+    fromZoneId: 'node_08_hoang_lang_cam_dia',
     targetZoneId: 'node_09_hoang_that_mat_that',
-    tiles: <_OffsetPos>[_OffsetPos(22, 22), _OffsetPos(23, 22)],
+    lockedTiles: <_OffsetPos>[_OffsetPos(25, 24), _OffsetPos(25, 25)],
+    openTiles: <_OffsetPos>[_OffsetPos(26, 24), _OffsetPos(26, 25)],
     terrain: 'stone',
     prop: 'gate_stone',
   ),
@@ -273,7 +294,8 @@ const List<_GateSpec> _gates = <_GateSpec>[
 void main() {
   final nodesFile = File('assets/data/nodes.json');
   final npcsFile = File('assets/data/npcs.json');
-  if (!nodesFile.existsSync() || !npcsFile.existsSync()) {
+  final enemiesFile = File('assets/data/enemies.json');
+  if (!nodesFile.existsSync() || !npcsFile.existsSync() || !enemiesFile.existsSync()) {
     stderr.writeln('Run this script from the repository root.');
     exit(1);
   }
@@ -282,9 +304,14 @@ void main() {
       .cast<Map<String, dynamic>>();
   final rawNpcs = (jsonDecode(npcsFile.readAsStringSync()) as List<dynamic>)
       .cast<Map<String, dynamic>>();
+  final rawEnemies = (jsonDecode(enemiesFile.readAsStringSync()) as List<dynamic>)
+      .cast<Map<String, dynamic>>();
 
   final nodesById = <String, Map<String, dynamic>>{
     for (final n in rawNodes) n['node_id'] as String: n,
+  };
+  final enemiesById = <String, Map<String, dynamic>>{
+    for (final e in rawEnemies) e['enemy_id'] as String: e,
   };
   final npcsByZone = <String, List<Map<String, dynamic>>>{};
   for (final npc in rawNpcs) {
@@ -299,13 +326,13 @@ void main() {
       (int c) {
         final zone = _nearestZoneId(c, r);
         final hash = (c * 73 + r * 151) & 0xFF;
-        final isWaterBorder = r >= 1 && r <= 8 && c >= 10 && c <= 11;
-        final isMistNorth = r <= 1 && c <= 10;
+        final isRiverDivide = r >= 1 && r <= 9 && c >= 11 && c <= 12;
+        final isMistNorth = r <= 1 && c <= 11;
         final terrain = isMistNorth
             ? 'mist_wall'
-            : (isWaterBorder
+            : (isRiverDivide
                 ? 'water'
-                : (hash % 11 == 0 ? 'water' : 'mountain'));
+                : (hash % 9 == 0 ? 'water' : 'mountain'));
         return _MutableTile(
           col: c,
           row: r,
@@ -319,7 +346,7 @@ void main() {
 
   _MutableTile at(int c, int r) => grid[r][c];
 
-  // Carve each zone with natural rounded corners & themed eastern terrain
+  // Carve wide organic clearings for each zone
   for (final box in _zoneBoxes) {
     for (var r = box.minRow; r <= box.maxRow; r++) {
       for (var c = box.minCol; c <= box.maxCol; c++) {
@@ -327,16 +354,11 @@ void main() {
             (r == box.minRow || r == box.maxRow);
         final tile = at(c, r);
         tile.zoneId = box.zoneId;
-        if (isCorner && box.zoneId != 'node_07_hoang_do_thien_khai') {
+        if (isCorner && box.zoneId != 'node_07_hoang_do_thien_khai' && box.zoneId != 'node_01_thanh_khe_thon') {
           tile.terrain = box.zoneId == 'node_02_bo_suoi_thanh_khe'
               ? 'water'
-              : (box.zoneId == 'node_01_thanh_khe_thon'
-                  ? 'grass'
-                  : 'mountain');
-          tile.walkable = box.zoneId == 'node_01_thanh_khe_thon';
-          if (tile.terrain == 'grass') {
-            tile.prop = 'bamboo_clump';
-          }
+              : 'mountain';
+          tile.walkable = false;
           continue;
         }
         tile.terrain = box.baseTerrain;
@@ -346,7 +368,7 @@ void main() {
   }
 
   // Seal north wall of Thanh Khê Thôn with continuous mist_wall
-  for (var c = 1; c <= 10; c++) {
+  for (var c = 0; c <= 11; c++) {
     final t = at(c, 1);
     t.zoneId = 'node_01_thanh_khe_thon';
     t.terrain = 'mist_wall';
@@ -354,14 +376,14 @@ void main() {
     t.prop = null;
   }
 
-  // Add Thanh Khê river meanders inside node_02
+  // Scenic river bends inside Bờ Suối Thanh Khê
   for (final pos in const <_OffsetPos>[
-    _OffsetPos(15, 2),
-    _OffsetPos(16, 2),
-    _OffsetPos(16, 3),
-    _OffsetPos(17, 6),
-    _OffsetPos(17, 7),
-    _OffsetPos(18, 7),
+    _OffsetPos(17, 2),
+    _OffsetPos(18, 2),
+    _OffsetPos(18, 3),
+    _OffsetPos(19, 7),
+    _OffsetPos(19, 8),
+    _OffsetPos(20, 8),
   ]) {
     final t = at(pos.col, pos.row);
     t.terrain = 'water';
@@ -370,8 +392,8 @@ void main() {
   }
 
   // Scenic terrain patches inside wild zones
-  for (var c = 23; c <= 31; c++) {
-    for (var r = 2; r <= 7; r++) {
+  for (var c = 25; c <= 35; c++) {
+    for (var r = 2; r <= 8; r++) {
       final t = at(c, r);
       if (!t.walkable) continue;
       if ((c + r) % 3 == 0) {
@@ -381,59 +403,73 @@ void main() {
       }
     }
   }
-  // Mountain lake corner in Lạc Nhật Võ Phủ
   for (final pos in const <_OffsetPos>[
-    _OffsetPos(2, 15),
-    _OffsetPos(3, 15),
+    _OffsetPos(2, 16),
     _OffsetPos(3, 16),
+    _OffsetPos(2, 17),
+    _OffsetPos(3, 17),
   ]) {
     final t = at(pos.col, pos.row);
     t.terrain = 'water';
     t.walkable = false;
   }
-  // Imperial moat strip on west edge of Hoàng Đô
   for (final pos in const <_OffsetPos>[
-    _OffsetPos(2, 23),
-    _OffsetPos(2, 24),
-    _OffsetPos(2, 25),
+    _OffsetPos(1, 25),
+    _OffsetPos(1, 26),
+    _OffsetPos(1, 27),
   ]) {
     final t = at(pos.col, pos.row);
     t.terrain = 'water';
     t.walkable = false;
   }
-  // Stone courtyard highlights in Hoàng Đô & Hắc Thạch Trấn & Lạc Nhật
+
+  // Broad courtyards & imperial plazas
   for (final pos in const <_OffsetPos>[
-    _OffsetPos(26, 13),
-    _OffsetPos(27, 13),
-    _OffsetPos(28, 13),
-    _OffsetPos(5, 13),
-    _OffsetPos(6, 13),
-    _OffsetPos(5, 22),
-    _OffsetPos(6, 22),
-    _OffsetPos(7, 22),
-    _OffsetPos(8, 22),
-    _OffsetPos(27, 22),
-    _OffsetPos(28, 22),
+    _OffsetPos(29, 14),
+    _OffsetPos(30, 14),
+    _OffsetPos(31, 14),
+    _OffsetPos(5, 14),
+    _OffsetPos(6, 14),
+    _OffsetPos(5, 24),
+    _OffsetPos(6, 24),
+    _OffsetPos(7, 24),
+    _OffsetPos(8, 24),
+    _OffsetPos(30, 24),
+    _OffsetPos(31, 24),
+    _OffsetPos(32, 24),
   ]) {
     final t = at(pos.col, pos.row);
     if (t.walkable) t.terrain = 'palace_floor';
   }
 
-  // Paint main road trails connecting every zone spawn cleanly
+  // Main walkable roads across all 9 zones
   final roadPaths = <List<_OffsetPos>>[
-    _line(5, 5, 9, 5), // node_01 -> gate 1
-    _line(12, 5, 20, 5), // node_02 -> gate 2
-    _line(23, 5, 27, 5), // node_03 east
-    _line(27, 5, 27, 7), // node_03 south to gate 3
-    _line(27, 10, 27, 13), // node_04 north entrance
-    _line(23, 13, 27, 13), // node_04 west to gate 4
-    _line(12, 13, 20, 13), // node_05 east-west trail
-    _line(6, 13, 9, 13), // node_06 east entrance
-    _line(6, 13, 6, 16), // node_06 south to gate 6
-    _line(6, 19, 6, 22), // node_07 north entrance
-    _line(6, 22, 11, 22), // node_07 east to gate 7
-    _line(14, 22, 21, 22), // node_08 east-west corridor
-    _line(24, 22, 28, 22), // node_09 sanctum aisle
+    _line(3, 5, 10, 5),
+    _line(3, 6, 10, 6),
+    _line(13, 5, 22, 5),
+    _line(13, 6, 22, 6),
+    _line(25, 5, 30, 5),
+    _line(25, 6, 30, 6),
+    _line(30, 5, 30, 8),
+    _line(31, 5, 31, 8),
+    _line(30, 11, 30, 14),
+    _line(31, 11, 31, 14),
+    _line(25, 14, 30, 14),
+    _line(25, 15, 30, 15),
+    _line(13, 14, 22, 14),
+    _line(13, 15, 22, 15),
+    _line(6, 14, 10, 14),
+    _line(6, 15, 10, 15),
+    _line(6, 14, 6, 18),
+    _line(7, 14, 7, 18),
+    _line(6, 21, 6, 24),
+    _line(7, 21, 7, 24),
+    _line(6, 24, 12, 24),
+    _line(6, 25, 12, 25),
+    _line(15, 24, 24, 24),
+    _line(15, 25, 24, 25),
+    _line(27, 24, 32, 24),
+    _line(27, 25, 32, 25),
   ];
   for (final path in roadPaths) {
     for (final p in path) {
@@ -444,58 +480,39 @@ void main() {
     }
   }
 
-  // Carve & flag story gates (only passable links between consecutive zones)
+  // Stamp wide 2-tile story gates
   for (final gate in _gates) {
     final targetNode = nodesById[gate.targetZoneId]!;
     final reqFlags = (targetNode['required_flags'] as List<dynamic>)
         .map((dynamic e) => e as String)
         .toList();
-    for (var i = 0; i < gate.tiles.length; i++) {
-      final p = gate.tiles[i];
+    for (final p in gate.lockedTiles) {
       final t = at(p.col, p.row);
-      t.zoneId = i == 0 ? t.zoneId : gate.targetZoneId;
+      t.zoneId = gate.fromZoneId;
       t.terrain = gate.terrain;
       t.walkable = true;
       t.prop = gate.prop;
-      t.gateRequiredFlags = i == 0 ? reqFlags : <String>[];
+      t.gateRequiredFlags = reqFlags;
+    }
+    for (final p in gate.openTiles) {
+      final t = at(p.col, p.row);
+      t.zoneId = gate.targetZoneId;
+      t.terrain = gate.terrain;
+      t.walkable = true;
+      t.prop = gate.prop;
+      t.gateRequiredFlags = <String>[];
     }
   }
 
-  // Ensure exact gate zone ownership on boundary row/col
-  at(10, 5).zoneId = 'node_01_thanh_khe_thon';
-  at(11, 5).zoneId = 'node_02_bo_suoi_thanh_khe';
-  at(21, 5).zoneId = 'node_02_bo_suoi_thanh_khe';
-  at(22, 5).zoneId = 'node_03_rung_sau_ngoai_vi';
-  at(27, 8).zoneId = 'node_03_rung_sau_ngoai_vi';
-  at(27, 9).zoneId = 'node_04_hac_thach_tran';
-  at(22, 13).zoneId = 'node_04_hac_thach_tran';
-  at(21, 13).zoneId = 'node_05_trai_son_tac';
-  // Fix flag direction for east->west gates (gate encountered first when entering from previous zone)
-  at(22, 13).gateRequiredFlags =
-      (nodesById['node_05_trai_son_tac']!['required_flags'] as List<dynamic>)
-          .cast<String>();
-  at(21, 13).gateRequiredFlags = <String>[];
-  at(11, 13).zoneId = 'node_05_trai_son_tac';
-  at(10, 13).zoneId = 'node_06_lac_nhat_vo_phu';
-  at(11, 13).gateRequiredFlags =
-      (nodesById['node_06_lac_nhat_vo_phu']!['required_flags'] as List<dynamic>)
-          .cast<String>();
-  at(10, 13).gateRequiredFlags = <String>[];
-  at(6, 17).zoneId = 'node_06_lac_nhat_vo_phu';
-  at(6, 18).zoneId = 'node_07_hoang_do_thien_khai';
-  at(12, 22).zoneId = 'node_07_hoang_do_thien_khai';
-  at(13, 22).zoneId = 'node_08_hoang_lang_cam_dia';
-  at(22, 22).zoneId = 'node_08_hoang_lang_cam_dia';
-  at(23, 22).zoneId = 'node_09_hoang_that_mat_that';
-
-  // Reserve spawns & gates so POIs never block them
+  // Reserve spawns & gates
   final reserved = <String>{
     for (final box in _zoneBoxes) _OffsetPos(box.spawnCol, box.spawnRow).key,
-    for (final gate in _gates)
-      for (final gp in gate.tiles) gp.key,
+    for (final gate in _gates) ...<String>[
+      for (final p in gate.lockedTiles) p.key,
+      for (final p in gate.openTiles) p.key,
+    ],
   };
 
-  // Place exact 1 POI per NPC, gather, enemy, station, and hidden_site
   final pois = <Map<String, dynamic>>[];
   final usedPoiTiles = <String>{};
 
@@ -505,15 +522,32 @@ void main() {
     required String type,
     required String targetId,
     required List<_OffsetPos> preferred,
+    int minSpacing = 1,
   }) {
     _MutableTile? chosen;
+    bool wellSpaced(_MutableTile cand) {
+      if (minSpacing <= 1) return true;
+      for (final existing in pois) {
+        if (existing['zone_id'] != box.zoneId) continue;
+        final eq = existing['q'] as int;
+        final er = existing['r'] as int;
+        final dist = ((cand.q - eq).abs() +
+                (cand.q + cand.r - eq - er).abs() +
+                (cand.r - er).abs()) ~/
+            2;
+        if (dist < minSpacing) return false;
+      }
+      return true;
+    }
+
     for (final p in preferred) {
       if (!box.contains(p.col, p.row)) continue;
       final t = at(p.col, p.row);
       if (t.walkable &&
           t.gateRequiredFlags.isEmpty &&
           !reserved.contains(t.key) &&
-          !usedPoiTiles.contains(t.key)) {
+          !usedPoiTiles.contains(t.key) &&
+          wellSpaced(t)) {
         chosen = t;
         break;
       }
@@ -556,6 +590,12 @@ void main() {
             .cast<Map<String, dynamic>>();
     final enemies = (node['enemy_ids'] as List<dynamic>? ?? const <dynamic>[])
         .cast<String>();
+    final normalEnemies = enemies
+        .where((String id) => enemiesById[id]?['is_boss'] != true)
+        .toList();
+    final bossEnemies = enemies
+        .where((String id) => enemiesById[id]?['is_boss'] == true)
+        .toList();
     final hiddenSites = (node['secret_events'] as List<dynamic>? ??
             const <dynamic>[])
         .cast<Map<String, dynamic>>()
@@ -568,7 +608,8 @@ void main() {
     final npcSpots = _spiralOffsets(box, topOffset: 1, leftSide: true);
     final stationSpots = _spiralOffsets(box, topOffset: 2, leftSide: true);
     final gatherSpots = _spiralOffsets(box, topOffset: 1, leftSide: false);
-    final enemySpots = _spiralOffsets(box, topOffset: 4, leftSide: false);
+    final huntPoolSpots = _spiralOffsets(box, topOffset: 4, leftSide: false);
+    final bossSpots = _spiralOffsets(box, topOffset: 5, leftSide: false);
     final hiddenSpots = _spiralOffsets(box, topOffset: 0, leftSide: true);
 
     for (final npc in zoneNpcs) {
@@ -580,6 +621,7 @@ void main() {
           type: 'npc',
           targetId: id,
           preferred: npcSpots,
+          minSpacing: 2,
         ),
       );
     }
@@ -592,6 +634,7 @@ void main() {
           type: 'station',
           targetId: station,
           preferred: stationSpots,
+          minSpacing: 2,
         ),
       );
     }
@@ -605,18 +648,38 @@ void main() {
           type: 'gather',
           targetId: id,
           preferred: gatherSpots,
+          minSpacing: 2,
         ),
       );
     }
 
-    for (final enemyId in enemies) {
+    // Random creep hunting spots (1-2 per zone with non-boss enemies)
+    if (normalEnemies.isNotEmpty) {
+      final poolCount = normalEnemies.length >= 2 ? 2 : 1;
+      for (var i = 0; i < poolCount; i++) {
+        pois.add(
+          placePoi(
+            box: box,
+            poiId: 'poi_hunt_${box.zoneId}_$i',
+            type: 'hunt_pool',
+            targetId: box.zoneId,
+            preferred: huntPoolSpots,
+            minSpacing: 3,
+          ),
+        );
+      }
+    }
+
+    // Dedicated Boss lairs
+    for (final bossId in bossEnemies) {
       pois.add(
         placePoi(
           box: box,
-          poiId: 'poi_enemy_${box.zoneId}_$enemyId',
+          poiId: 'poi_enemy_${box.zoneId}_$bossId',
           type: 'enemy',
-          targetId: enemyId,
-          preferred: enemySpots,
+          targetId: bossId,
+          preferred: bossSpots,
+          minSpacing: 2,
         ),
       );
     }
@@ -630,12 +693,13 @@ void main() {
           type: 'hidden_site',
           targetId: id,
           preferred: hiddenSpots,
+          minSpacing: 2,
         ),
       );
     }
   }
 
-  // Decorate empty walkable tiles with scenic Eastern props (never blocking POIs or roads)
+  // Decorate empty walkable tiles with scenic Eastern props
   for (final box in _zoneBoxes) {
     for (var r = box.minRow; r <= box.maxRow; r++) {
       for (var c = box.minCol; c <= box.maxCol; c++) {
@@ -648,32 +712,32 @@ void main() {
             usedPoiTiles.contains(t.key)) {
           continue;
         }
-        final h = (c * 37 + r * 91) % 13;
+        final h = (c * 37 + r * 91) % 15;
         if (box.zoneId == 'node_01_thanh_khe_thon') {
-          if (h == 1 || h == 7) t.prop = 'house_thatch';
-          if (h == 3) t.prop = 'well';
-          if (h == 5 || h == 10) t.prop = 'bamboo_clump';
-          if (h == 9) t.prop = 'lantern';
+          if (h == 1 || h == 8) t.prop = 'house_thatch';
+          if (h == 4) t.prop = 'well';
+          if (h == 6 || h == 12) t.prop = 'bamboo_clump';
+          if (h == 10) t.prop = 'lantern';
         } else if (box.isHub) {
-          if (h == 1 || h == 6) t.prop = 'house_tile';
-          if (h == 4 || h == 11) t.prop = 'lantern';
-          if (h == 8) t.prop = 'well';
+          if (h == 1 || h == 7) t.prop = 'house_tile';
+          if (h == 4 || h == 12) t.prop = 'lantern';
+          if (h == 9) t.prop = 'well';
         } else if (box.zoneId == 'node_02_bo_suoi_thanh_khe') {
-          if (h == 2 || h == 9) t.prop = 'bamboo_clump';
+          if (h == 2 || h == 10) t.prop = 'bamboo_clump';
           if (h == 5) t.prop = 'rock';
-          if (h == 11) t.prop = 'pine_tree';
+          if (h == 13) t.prop = 'pine_tree';
         } else if (box.zoneId == 'node_03_rung_sau_ngoai_vi') {
-          if (h == 1 || h == 5 || h == 9) t.prop = 'pine_tree';
-          if (h == 3 || h == 10) t.prop = 'bamboo_clump';
-          if (h == 7) t.prop = 'rock';
+          if (h == 1 || h == 6 || h == 11) t.prop = 'pine_tree';
+          if (h == 3 || h == 12) t.prop = 'bamboo_clump';
+          if (h == 8) t.prop = 'rock';
         } else if (box.zoneId == 'node_05_trai_son_tac') {
-          if (h == 2 || h == 8) t.prop = 'house_thatch';
-          if (h == 4 || h == 10) t.prop = 'rock';
-          if (h == 6) t.prop = 'lantern';
+          if (h == 2 || h == 9) t.prop = 'house_thatch';
+          if (h == 5 || h == 12) t.prop = 'rock';
+          if (h == 7) t.prop = 'lantern';
         } else {
-          if (h == 2 || h == 7) t.prop = 'tomb_pillar';
-          if (h == 4 || h == 10) t.prop = 'lantern';
-          if (h == 12) t.prop = 'rock';
+          if (h == 2 || h == 8) t.prop = 'tomb_pillar';
+          if (h == 5 || h == 11) t.prop = 'lantern';
+          if (h == 14) t.prop = 'rock';
         }
       }
     }
@@ -711,15 +775,14 @@ void main() {
 
   _verifyTopology(output, rawNodes);
 
-  final outFile = File('assets/data/world_map.json');
-  outFile.writeAsStringSync(
+  File('assets/data/world_map.json').writeAsStringSync(
     '${const JsonEncoder.withIndent('  ').convert(output)}\n',
   );
 
   final walkableCount =
       tilesJson.where((Map<String, dynamic> t) => t['walkable'] == true).length;
   stdout.writeln(
-    'Generated assets/data/world_map.json: '
+    'Generated v2.1 assets/data/world_map.json: '
     '${zonesJson.length} zones, ${tilesJson.length} tiles '
     '($walkableCount walkable), ${pois.length} POIs.',
   );
@@ -768,14 +831,8 @@ List<_OffsetPos> _spiralOffsets(
   final result = <_OffsetPos>[];
   final startR = (box.minRow + topOffset).clamp(box.minRow, box.maxRow);
   final colOrder = leftSide
-      ? List<int>.generate(
-          box.maxCol - box.minCol + 1,
-          (int i) => box.minCol + i,
-        )
-      : List<int>.generate(
-          box.maxCol - box.minCol + 1,
-          (int i) => box.maxCol - i,
-        );
+      ? List<int>.generate(box.maxCol - box.minCol + 1, (int i) => box.minCol + i)
+      : List<int>.generate(box.maxCol - box.minCol + 1, (int i) => box.maxCol - i);
   for (var dr = 0; dr <= box.maxRow - box.minRow; dr++) {
     final r = box.minRow + ((startR - box.minRow + dr) % (box.maxRow - box.minRow + 1));
     for (final c in colOrder) {

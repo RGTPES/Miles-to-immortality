@@ -960,5 +960,118 @@ void main() {
       session = container.read(gameSessionControllerProvider).requireValue;
       expect(session.player.completedQuestIds, contains('q_test'));
     });
+
+    test('fightRandomNormalEnemy requires hunt_pool proximity and picks only non-boss enemy', () async {
+      final repo = AssetDataRepository(
+        bundle: _FakeAssetBundle(<String, String>{
+          AssetDataRepository.statsProgressionPath: jsonEncode(<String, dynamic>{
+            'step_rewards': <String, dynamic>{
+              'milestone_1000_exp': 30,
+              'milestone_2000_exp': 50,
+              'secluded_cultivation_exp_per_ap': 25,
+            },
+            'levels': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'lv': 1,
+                'realm_name': 'Phàm Nhân',
+                'required_exp': 0,
+                'required_items': const <Map<String, dynamic>>[],
+                'base_stats': <String, dynamic>{'str': 2, 'dex': 2, 'con': 2, 'spi': 0},
+                'free_stat_points': 0,
+              },
+            ],
+          }),
+          AssetDataRepository.nodesPath: jsonEncode(<Map<String, dynamic>>[
+            <String, dynamic>{
+              'node_id': 'node_01_thanh_khe_thon',
+              'name': 'Thanh Khê Thôn',
+              'recommended_lv': 1,
+              'unlock_ap_cost': 0,
+              'required_flags': const <String>[],
+              'connected_nodes': const <String>[],
+              'gather_activities': const <Map<String, dynamic>>[],
+              'secret_events': const <Map<String, dynamic>>[],
+              'enemy_ids': const <String>['enemy_creep_a', 'enemy_boss_z'],
+              'npc_ids': const <String>[],
+              'description': 'Test.',
+            },
+          ]),
+          AssetDataRepository.npcsPath: '[]',
+          AssetDataRepository.questsPath: '[]',
+          AssetDataRepository.itemsPath: '[]',
+          AssetDataRepository.recipesPath: '[]',
+          AssetDataRepository.enemiesPath: jsonEncode(<Map<String, dynamic>>[
+            <String, dynamic>{
+              'enemy_id': 'enemy_creep_a',
+              'name': 'Rắn Nhỏ',
+              'lv': 1,
+              'is_boss': false,
+              'stats': <String, dynamic>{'max_hp': 4, 'atk': 1, 'def': 0, 'spd': 1, 'crit_rate': 0.0},
+              'silver_reward': 5,
+              'exp_reward': 2,
+              'loot_table': const <Map<String, dynamic>>[],
+            },
+            <String, dynamic>{
+              'enemy_id': 'enemy_boss_z',
+              'name': 'Thủ Lĩnh',
+              'lv': 3,
+              'is_boss': true,
+              'stats': <String, dynamic>{'max_hp': 99, 'atk': 15, 'def': 5, 'spd': 5, 'crit_rate': 0.0},
+              'silver_reward': 50,
+              'exp_reward': 20,
+              'loot_table': const <Map<String, dynamic>>[],
+            },
+          ]),
+          AssetDataRepository.worldMapPath: jsonEncode(<String, dynamic>{
+            'map_id': 'hunt_test',
+            'region_name': 'Test',
+            'vision_radius': 2,
+            'zones': const <Map<String, dynamic>>[
+              <String, dynamic>{
+                'zone_id': 'node_01_thanh_khe_thon',
+                'name': 'Thanh Khê Thôn',
+                'is_hub': true,
+                'label_q': 0,
+                'label_r': 0,
+                'spawn_q': 0,
+                'spawn_r': 0,
+                'required_flags': <String>[],
+              },
+            ],
+            'tiles': const <Map<String, dynamic>>[
+              <String, dynamic>{'q': 0, 'r': 0, 'zone_id': 'node_01_thanh_khe_thon', 'terrain': 'grass', 'walkable': true, 'prop': null, 'gate_required_flags': <String>[]},
+              <String, dynamic>{'q': 1, 'r': 0, 'zone_id': 'node_01_thanh_khe_thon', 'terrain': 'grass', 'walkable': true, 'prop': null, 'gate_required_flags': <String>[]},
+              <String, dynamic>{'q': 2, 'r': 0, 'zone_id': 'node_01_thanh_khe_thon', 'terrain': 'grass', 'walkable': true, 'prop': null, 'gate_required_flags': <String>[]},
+            ],
+            'pois': const <Map<String, dynamic>>[
+              <String, dynamic>{'poi_id': 'p_hunt', 'type': 'hunt_pool', 'target_id': 'node_01_thanh_khe_thon', 'zone_id': 'node_01_thanh_khe_thon', 'q': 2, 'r': 0},
+            ],
+          }),
+        }),
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          assetDataRepositoryProvider.overrideWithValue(repo),
+          saveManagerProvider.overrideWith((Ref ref) async => saveManager),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(gameSessionControllerProvider.future);
+      final controller = container.read(gameSessionControllerProvider.notifier);
+
+      // Too far (distance 2) -> rejected
+      expect(await controller.fightRandomNormalEnemy(), isNull);
+
+      // Move closer (distance 1) -> fights normal creep, never Boss
+      await controller.movePlayerAlongPath(const <HexCoord>[HexCoord(1, 0)]);
+      final foughtId = await controller.fightRandomNormalEnemy();
+      expect(foughtId, 'enemy_creep_a');
+      expect(
+        container.read(gameSessionControllerProvider).requireValue.lastCombatResult?.victory,
+        isTrue,
+      );
+    });
   });
 }

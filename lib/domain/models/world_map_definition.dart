@@ -32,6 +32,7 @@ enum MapPoiType {
   npc('npc'),
   gather('gather'),
   enemy('enemy'),
+  huntPool('hunt_pool'),
   station('station'),
   hiddenSite('hidden_site');
 
@@ -286,6 +287,22 @@ class WorldMapDefinition {
       for (final entry in grouped.entries)
         entry.key: List<HexTile>.unmodifiable(entry.value),
     });
+  }
+
+  /// Finds all POIs matching [type] and optional [targetId] / [zoneId].
+  List<MapPoi> findPois({
+    required MapPoiType type,
+    String? targetId,
+    String? zoneId,
+  }) {
+    return pois
+        .where(
+          (MapPoi poi) =>
+              poi.type == type &&
+              (targetId == null || poi.targetId == targetId) &&
+              (zoneId == null || poi.zoneId == zoneId),
+        )
+        .toList();
   }
 
   /// Finds the first POI matching [type] and [targetId] (optionally scoped to [zoneId]).

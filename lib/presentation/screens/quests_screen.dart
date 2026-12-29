@@ -57,6 +57,18 @@ class _QuestsScreenState extends ConsumerState<QuestsScreen> {
             type: MapPoiType.enemy,
             targetId: obj.targetId,
           );
+          if (targetPoi == null) {
+            for (final n in catalog.nodes) {
+              if (n.enemyIds.contains(obj.targetId)) {
+                targetPoi = worldMap.findPoi(
+                  type: MapPoiType.huntPool,
+                  targetId: n.nodeId,
+                  zoneId: n.nodeId,
+                );
+                if (targetPoi != null) break;
+              }
+            }
+          }
           label = catalog.enemiesById[obj.targetId]?.name ?? obj.targetId;
           break;
         }

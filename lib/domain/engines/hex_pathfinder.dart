@@ -38,10 +38,10 @@ class HexPathfinder {
   static const int revealedStepCost = 25;
   static const int unrevealedStepCost = 150;
 
-  /// Finds the shortest walkable path from [start] to [goal] inside `revealed ∪ shrouded`.
+  /// Finds the shortest walkable path from [start] to [goal] across any walkable tile not blocked by locked story gates.
   ///
   /// Simulates BFS fog reveal step-by-step along the resulting path so preview cost matches
-  /// the exact Step Bank deduction when executing the move.
+  /// the exact Step Bank deduction when executing the move (`150` unrevealed / `25` revealed).
   static HexPathPlan findPath({
     required HexCoord start,
     required HexCoord goal,
@@ -66,23 +66,7 @@ class HexPathfinder {
       return const HexPathPlan.unreachable('Không thể đi vào địa hình này.');
     }
 
-    final shroudedKeys = HexGridUtils.computeShroudedKeys(
-      revealedKeys: revealedKeys,
-      worldMap: worldMap,
-      storyFlags: storyFlags,
-    );
-    final allowedKeys = <String>{
-      ...revealedKeys,
-      ...shroudedKeys,
-    };
-
-    if (!allowedKeys.contains(goal.key)) {
-      return const HexPathPlan.unreachable(
-        'Khu vực còn phủ kín sương mù. Hãy tiến lại gần để khai phá trước.',
-      );
-    }
-
-    // A* search with admissible heuristic (distance * min step cost)
+    // A* search across all walkable, unlocked tiles (players can plot multi-tile routes into unrevealed terrain).
     final openSet = <String>{start.key};
     final cameFrom = <String, HexCoord>{};
     final gScore = <String, int>{start.key: 0};
@@ -119,9 +103,6 @@ class HexPathfinder {
       final currentG = gScore[currentKey] ?? (1 << 30);
 
       for (final next in HexGridUtils.neighbors(current)) {
-        if (!allowedKeys.contains(next.key)) {
-          continue;
-        }
         final nextTile = worldMap.tilesByKey[next.key];
         if (nextTile == null ||
             !nextTile.walkable ||
@@ -142,7 +123,9 @@ class HexPathfinder {
       }
     }
 
-    return const HexPathPlan.unreachable('Không tìm thấy lối đi tới ô đã chọn.');
+    return const HexPathPlan.unreachable(
+      'Lối đi tới khu vực này đang bị chặn bởi cổng cốt truyện hoặc địa hình.',
+    );
   }
 
   /// Finds the cheapest path from [start] to any walkable tile within `hexDistance <= 1` of [target].

@@ -5,6 +5,7 @@ import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/widgets/hero_pixel_avatar.dart';
+import 'package:miles_to_immortality/presentation/widgets/world_map/tile_inspect_card.dart';
 
 /// Floating HUD overlay for `WorldMapScreen`, safe for both `360×800` portrait and `800×360` landscape.
 class WorldMapHud extends StatelessWidget {
@@ -22,6 +23,7 @@ class WorldMapHud extends StatelessWidget {
     required this.isSyncing,
     this.activeMainQuestTitle,
     this.previewPlan,
+    this.inspectCard,
     this.isMoving = false,
     this.onConfirmMove,
     this.onCancelMove,
@@ -36,6 +38,7 @@ class WorldMapHud extends StatelessWidget {
   final bool isMoving;
   final String? activeMainQuestTitle;
   final HexPathPlan? previewPlan;
+  final TileInspectCard? inspectCard;
   final VoidCallback onToggleOverview;
   final VoidCallback onRecenter;
   final VoidCallback onSyncSteps;
@@ -112,8 +115,11 @@ class WorldMapHud extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                // Path preview confirmation bar (when player selected a destination hex)
-                if (previewPlan != null &&
+                // Rich tile/POI inspection card (shown when tapping any tile, near or far)
+                if (inspectCard != null) ...<Widget>[
+                  inspectCard!,
+                  const SizedBox(height: 8),
+                ] else if (previewPlan != null &&
                     previewPlan!.reachable &&
                     previewPlan!.steps.isNotEmpty) ...<Widget>[
                   _MoveConfirmBar(

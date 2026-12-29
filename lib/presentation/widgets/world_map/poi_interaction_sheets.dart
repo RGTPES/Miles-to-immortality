@@ -38,6 +38,9 @@ Future<void> showPoiInteractionSheet({
       title =
           catalog.enemiesById[poi.targetId]?.name ?? GameMessages.nodeTabHunt;
       content = HuntTab(node: node, enemyIdFilter: poi.targetId);
+    case MapPoiType.huntPool:
+      title = GameMessages.huntPoolModalTitle;
+      content = HuntTab(node: node, randomPoolMode: true);
     case MapPoiType.station:
       final station = CraftStation.fromJson(poi.targetId);
       title = station == CraftStation.tiemRen

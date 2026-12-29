@@ -1,3 +1,4 @@
+export 'enemy_appearance.dart';
 export 'enemy_definition.dart';
 export 'game_catalog.dart';
 export 'hero_appearance.dart';

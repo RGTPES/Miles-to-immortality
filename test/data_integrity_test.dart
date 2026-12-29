@@ -873,11 +873,28 @@ void main() {
               .toList();
           expect(matches.length, 1, reason: 'Gather ${g.activityId} must have 1 POI in ${node.nodeId}');
         }
-        for (final enemyId in node.enemyIds) {
+        final normalEnemyIds = node.enemyIds
+            .where((String id) => catalog.enemiesById[id]?.isBoss != true)
+            .toList();
+        final bossEnemyIds = node.enemyIds
+            .where((String id) => catalog.enemiesById[id]?.isBoss == true)
+            .toList();
+        if (normalEnemyIds.isNotEmpty) {
+          final huntPools = worldMap.findPois(
+            type: MapPoiType.huntPool,
+            zoneId: node.nodeId,
+          );
+          expect(
+            huntPools,
+            isNotEmpty,
+            reason: 'Zone ${node.nodeId} with normal enemies must have >= 1 hunt_pool POI',
+          );
+        }
+        for (final bossId in bossEnemyIds) {
           final matches = worldMap.pois
-              .where((MapPoi p) => p.type == MapPoiType.enemy && p.targetId == enemyId && p.zoneId == node.nodeId)
+              .where((MapPoi p) => p.type == MapPoiType.enemy && p.targetId == bossId && p.zoneId == node.nodeId)
               .toList();
-          expect(matches.length, 1, reason: 'Enemy $enemyId must have 1 POI in ${node.nodeId}');
+          expect(matches.length, 1, reason: 'Boss $bossId must have 1 enemy POI in ${node.nodeId}');
         }
         for (final station in node.availableStations) {
           final matches = worldMap.pois
@@ -1010,6 +1027,31 @@ void main() {
 
       // Must stay well under 2 MB budget
       expect(totalBytes, lessThan(2 * 1024 * 1024));
+    });
+
+    test('covers all 18 Region 1 enemies plus fallback with valid 32x32 PNG sprites under 2 MB budget', () {
+      const pngSignature = <int>[137, 80, 78, 71, 13, 10, 26, 10];
+      for (final enemy in enemies) {
+        expect(
+          EnemyAppearance.dedicatedEnemyIds.contains(enemy.enemyId),
+          isTrue,
+          reason: 'Missing dedicated pixel sprite for ${enemy.enemyId}',
+        );
+      }
+
+      var totalEnemyBytes = 0;
+      for (final path in EnemyAppearance.allManifestAssetPaths()) {
+        final file = File(path);
+        expect(file.existsSync(), isTrue, reason: 'Missing enemy sprite: $path');
+        final bytes = file.readAsBytesSync();
+        expect(bytes.length, greaterThan(24), reason: 'Truncated PNG: $path');
+        expect(bytes.sublist(0, 8), pngSignature, reason: 'Invalid PNG: $path');
+        final header = ByteData.sublistView(bytes, 16, 24);
+        expect(header.getUint32(0, Endian.big), 32, reason: 'Width != 32 in $path');
+        expect(header.getUint32(4, Endian.big), 32, reason: 'Height != 32 in $path');
+        totalEnemyBytes += bytes.length;
+      }
+      expect(totalEnemyBytes, lessThan(512 * 1024));
     });
   });
 }

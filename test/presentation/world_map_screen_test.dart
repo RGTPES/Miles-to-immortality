@@ -102,7 +102,7 @@ void main() {
         final surfaceOrigin =
             tester.getTopLeft(find.byKey(const Key('world_map_tap_surface')));
 
-        // Tap locked gate at (2, 0)
+        // Tap locked gate at (2, 0) -> shows rich TileInspectCard explaining locked gate
         final gateScreen = surfaceOrigin +
             MatrixUtils.transformPoint(
               transform,
@@ -110,7 +110,9 @@ void main() {
             );
         await tester.tapAt(gateScreen);
         await tester.pumpAndSettle();
+        expect(find.byKey(const Key('tile_inspect_card')), findsOneWidget);
         expect(find.text(GameMessages.worldMapGateLockedNotice), findsOneWidget);
+        expect(find.text(GameMessages.terrainDisplayName(HexTerrain.bridge)), findsOneWidget);
 
         // Tap adjacent NPC Trưởng Thôn at (-1, 0) -> opens bottom sheet immediately
         final npcScreen = surfaceOrigin +
@@ -124,6 +126,20 @@ void main() {
 
         await tester.tap(find.byKey(const Key('poi_sheet_close_button')));
         await tester.pumpAndSettle();
+
+        // Tap empty walkable village tile at (0, 0) -> shows terrain info in TileInspectCard
+        final selfScreen = surfaceOrigin +
+            MatrixUtils.transformPoint(
+              transform,
+              HexLayout.hexToPixel(const HexCoord(0, 0), origin: origin),
+            );
+        await tester.tapAt(selfScreen);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('tile_inspect_card')), findsOneWidget);
+        expect(
+          find.text(GameMessages.terrainDisplayName(HexTerrain.villageGround)),
+          findsOneWidget,
+        );
       },
     );
 

@@ -86,6 +86,70 @@ class GameMessages {
   static String questsLocateTargetMessage(String label) =>
       'Đã định vị $label trên Bản Đồ.';
 
+  // v2.1 Tile Inspection & Random Hunt Pools
+  static const String tileInspectEmptyRevealed = 'Đã khám phá — có thể đi qua';
+  static const String tileInspectEmptyUnrevealed =
+      'Chưa khám phá — sẽ tự vén sương mù khi đặt chân tới';
+  static const String tileInspectBlockedTerrain =
+      'Địa hình tự nhiên — không thể đi vào';
+  static const String tileInspectGateLocked =
+      'Cổng bị phong tỏa — hoàn thành nhiệm vụ liên quan để mở';
+  static const String tileInspectNpcReady = 'Sẵn sàng trả nhiệm vụ (?)';
+  static const String tileInspectNpcAvailable = 'Có nhiệm vụ mới (!)';
+  static const String tileInspectNpcTalk = 'Có thể đối thoại (0 AP)';
+  static const String tileInspectHuntPoolTitle = 'Bãi Săn Quái Ngẫu Nhiên';
+  static const String tileInspectHuntPoolHint =
+      'Tới nơi để gặp ngẫu nhiên quái thường (0 AP)';
+  static const String tileInspectRandomButton = 'Săn Quái Ngẫu Nhiên (0 AP)';
+  static const String tileInspectStationCraftZeroAp = 'Chế tác: 0 AP';
+  static const String tileInspectGatherHint = 'Thu thập nguyên liệu';
+  static const String tileInspectHiddenSiteTitle = 'Bí Cảnh Ẩn';
+  static const String tileInspectHiddenSiteHint = 'Có thể khám phá cơ duyên';
+  static const String tileInspectCurrentPos = 'Vị trí hiện tại của bạn';
+  static const String tileInspectOpenNowButton = 'Tương tác ngay';
+  static const String tileInspectRouteBlocked = 'Chưa thể đi tới ô này';
+  static const String huntRandomSectionTitle = 'Quái thường có thể gặp';
+  static const String huntPoolModalTitle = 'Bãi Săn Quái Ngẫu Nhiên';
+
+  static String terrainDisplayName(HexTerrain terrain) {
+    switch (terrain) {
+      case HexTerrain.grass:
+        return 'Đồng Cỏ';
+      case HexTerrain.path:
+        return 'Đường Mòn';
+      case HexTerrain.water:
+        return 'Mặt Nước';
+      case HexTerrain.bridge:
+        return 'Cầu Gỗ';
+      case HexTerrain.forest:
+        return 'Rừng Rậm';
+      case HexTerrain.bamboo:
+        return 'Rừng Trúc';
+      case HexTerrain.mountain:
+        return 'Vách Núi';
+      case HexTerrain.stone:
+        return 'Đường Đá';
+      case HexTerrain.villageGround:
+        return 'Đất Làng';
+      case HexTerrain.townGround:
+        return 'Phố Trấn';
+      case HexTerrain.palaceFloor:
+        return 'Sân Võ Phủ';
+      case HexTerrain.tombFloor:
+        return 'Hành Lang Cổ Lăng';
+      case HexTerrain.mistWall:
+        return 'Vách Sương Trắng';
+    }
+  }
+
+  static String tileInspectStepCostTag(int cost) => '$cost bước/ô';
+
+  static String tileInspectCraftableSummary(int craftable, int total) =>
+      'Hiện chế được: $craftable / $total công thức';
+
+  static String tileInspectLvRange(int minLv, int maxLv) =>
+      minLv == maxLv ? 'Lv $minLv' : 'Lv $minLv–$maxLv';
+
   static String healthSynced(int apGained, int expGained) {
     return 'Đồng bộ bước chân: +$apGained AP, +$expGained Tu Vi.';
   }

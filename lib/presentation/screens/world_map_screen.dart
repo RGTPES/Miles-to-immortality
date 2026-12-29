@@ -14,6 +14,7 @@ import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/hex_layout.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/hex_world_painter.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/poi_interaction_sheets.dart';
+import 'package:miles_to_immortality/presentation/widgets/world_map/tile_inspect_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/world_map_hud.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/world_tile_atlas.dart';
 
@@ -269,32 +270,22 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
     }
 
     final revealedKeys = Set<String>.from(session.player.revealedTiles);
-    final shroudedKeys = HexGridUtils.computeShroudedKeys(
-      revealedKeys: revealedKeys,
-      worldMap: worldMap,
-      storyFlags: session.player.storyFlags,
-    );
 
     if (_isOverview) {
-      final zoneTiles = worldMap.tilesByZoneId[tile.zoneId] ?? const <HexTile>[];
-      final hasVisible = zoneTiles.any(
-        (HexTile t) => revealedKeys.contains(t.key) || shroudedKeys.contains(t.key),
+      final targetZone = worldMap.zonesById[tile.zoneId];
+      final zoomPoint = HexLayout.hexToPixel(
+        targetZone?.labelCoord ?? coord,
+        origin: _origin,
       );
-      if (hasVisible) {
-        final targetZone = worldMap.zonesById[tile.zoneId];
-        final zoomPoint = HexLayout.hexToPixel(
-          targetZone?.labelCoord ?? coord,
-          origin: _origin,
-        );
-        setState(() {
-          _isOverview = false;
-        });
-        _animateCameraTo(zoomPoint, WorldMapScreen.detailZoomScale);
-      }
+      _animateCameraTo(
+        zoomPoint,
+        WorldMapScreen.detailZoomScale,
+        forceOverview: false,
+      );
       return;
     }
 
-    // Detail mode tap handling
+    // Detail mode tap handling — every tap shows rich TileInspectCard (or opens adjacent POI immediately)
     final questEngine = ref.read(questEngineProvider);
     final explorationEngine = ref.read(explorationEngineProvider);
 
@@ -310,8 +301,8 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
       final dist = HexGridUtils.distance(session.player.playerHex, visiblePoi.coord);
       if (dist <= 1) {
         setState(() {
-          _selectedCoord = null;
-          _previewPlan = null;
+          _selectedCoord = coord;
+          _previewPlan = const HexPathPlan.empty();
           _pendingPoiOnArrival = null;
         });
         unawaited(
@@ -324,6 +315,14 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
         return;
       }
 
+      if (_selectedCoord == coord &&
+          _previewPlan != null &&
+          _previewPlan!.reachable &&
+          _previewPlan!.steps.isNotEmpty) {
+        unawaited(_executePlannedMove(session));
+        return;
+      }
+
       final approach = HexPathfinder.findApproachPathToCoord(
         start: session.player.playerHex,
         target: visiblePoi.coord,
@@ -331,56 +330,51 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
         revealedKeys: revealedKeys,
         storyFlags: session.player.storyFlags,
       );
-      if (!approach.reachable) {
-        _showMapMessage(
-          approach.blockedReason ?? GameMessages.worldMapUnseenTileNotice,
-        );
-        return;
-      }
-      if (_selectedCoord == coord && _previewPlan != null) {
-        unawaited(_executePlannedMove(session));
-        return;
-      }
       setState(() {
         _selectedCoord = coord;
         _previewPlan = approach;
-        _pendingPoiOnArrival = visiblePoi;
+        _pendingPoiOnArrival = approach.reachable ? visiblePoi : null;
       });
       return;
     }
 
-    // Non-POI tile
+    // Player's current tile
     if (coord == session.player.playerHex) {
       setState(() {
-        _selectedCoord = null;
-        _previewPlan = null;
+        _selectedCoord = coord;
+        _previewPlan = const HexPathPlan.empty();
         _pendingPoiOnArrival = null;
       });
       return;
     }
 
+    // Locked gate or non-walkable terrain -> display rich TileInspectCard explaining why
     if (HexGridUtils.isGateLocked(tile, session.player.storyFlags)) {
-      _showMapMessage(GameMessages.worldMapGateLockedNotice);
+      setState(() {
+        _selectedCoord = coord;
+        _previewPlan = const HexPathPlan.unreachable(
+          GameMessages.worldMapGateLockedNotice,
+        );
+        _pendingPoiOnArrival = null;
+      });
       return;
     }
     if (!tile.walkable) {
-      _showMapMessage(GameMessages.worldMapNonWalkableNotice);
+      setState(() {
+        _selectedCoord = coord;
+        _previewPlan = const HexPathPlan.unreachable(
+          GameMessages.worldMapNonWalkableNotice,
+        );
+        _pendingPoiOnArrival = null;
+      });
       return;
     }
 
-    final fog = HexGridUtils.fogStateFor(
-      coord: coord,
-      revealedKeys: revealedKeys,
-      worldMap: worldMap,
-      storyFlags: session.player.storyFlags,
-    );
-    if (fog == TileFogState.unseen) {
-      _showMapMessage(GameMessages.worldMapUnseenTileNotice);
-      return;
-    }
-
-    // Second tap on same selected tile confirms move
-    if (_selectedCoord == coord && _previewPlan != null && _previewPlan!.reachable) {
+    // Second tap on same selected walkable tile confirms multi-tile movement
+    if (_selectedCoord == coord &&
+        _previewPlan != null &&
+        _previewPlan!.reachable &&
+        _previewPlan!.steps.isNotEmpty) {
       unawaited(_executePlannedMove(session));
       return;
     }
@@ -392,12 +386,6 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
       revealedKeys: revealedKeys,
       storyFlags: session.player.storyFlags,
     );
-    if (!plan.reachable) {
-      _showMapMessage(
-        plan.blockedReason ?? GameMessages.worldMapUnseenTileNotice,
-      );
-      return;
-    }
     setState(() {
       _selectedCoord = coord;
       _previewPlan = plan;
@@ -462,6 +450,62 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
         );
       }
     }
+  }
+
+  TileInspectCard? _buildInspectCard(
+    GameSessionState session,
+    Set<String> revealedKeys,
+  ) {
+    final coord = _selectedCoord;
+    if (coord == null) {
+      return null;
+    }
+    final tile = session.catalog.worldMap.tilesByKey[coord.key];
+    if (tile == null) {
+      return null;
+    }
+    final questEngine = ref.read(questEngineProvider);
+    final explorationEngine = ref.read(explorationEngineProvider);
+    final craftingEngine = ref.read(craftingEngineProvider);
+    final isRevealed = revealedKeys.contains(tile.key);
+    final poi = _firstVisiblePoiAtTile(
+      tileKey: tile.key,
+      session: session,
+      revealedKeys: revealedKeys,
+      questEngine: questEngine,
+      explorationEngine: explorationEngine,
+    );
+    return TileInspectCard(
+      tile: tile,
+      catalog: session.catalog,
+      player: session.player,
+      questEngine: questEngine,
+      craftingEngine: craftingEngine,
+      explorationEngine: explorationEngine,
+      isRevealed: isRevealed,
+      isMoving: _isWalking,
+      poi: poi,
+      plan: _previewPlan,
+      onConfirmMove: () => _executePlannedMove(session),
+      onCancel: () {
+        setState(() {
+          _selectedCoord = null;
+          _previewPlan = null;
+          _pendingPoiOnArrival = null;
+        });
+      },
+      onOpenPoiNow: poi == null
+          ? null
+          : () {
+              unawaited(
+                showPoiInteractionSheet(
+                  context: context,
+                  poi: poi,
+                  catalog: session.catalog,
+                ),
+              );
+            },
+    );
   }
 
   MapPoi? _firstVisiblePoiAtTile({
@@ -672,6 +716,9 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
                     isMoving: _isWalking,
                     activeMainQuestTitle: activeMainQuest?.title,
                     previewPlan: _previewPlan,
+                    inspectCard: (!_isOverview && _selectedCoord != null)
+                        ? _buildInspectCard(session, revealedKeys)
+                        : null,
                     onToggleOverview: () => _handleToggleOverview(session),
                     onRecenter: () => _handleRecenter(session),
                     onSyncSteps: _handleSyncSteps,

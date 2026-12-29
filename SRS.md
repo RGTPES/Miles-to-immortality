@@ -24,14 +24,15 @@
 - **FR-01.5 (Quỹ Bước Chân di chuyển — `step_bank`):** Chạy song song cùng `AP` và mốc `1k/2k` từ cùng `deltaSteps`: mỗi ngày lịch sử xử lý trong tối đa 14 ngày bù trừ cộng trực tiếp `deltaSteps` vào `step_bank` (chỉ giới hạn bình chứa `max_step_bank = 8000`, **không** có trần ngày và **không** phụ thuộc trần `12 AP/ngày` hay `100 AP`). Nhân vật mới và save v1.2 migrate khởi đầu với `initial_step_bank = 500`.
 
 ### FR-02: Bản Đồ Lục Giác 2D Pixel & Semantic Zoom (`ExplorationEngine` / `WorldMapScreen`)
-- **FR-02.1 (Bản đồ hex liền mạch & 9 khu vực):** Nạp từ `assets/data/world_map.json` theo hệ tọa độ Pointy-Top Axial `(q, r)` chia thành 9 `zones` khớp 1-1 với `nodes.json` (4 Hub: `node_01`, `04`, `06`, `07`; 5 vùng hoang dã/chiến địa). Mọi NPC, hoạt động thu thập, quái/Boss, trạm chế tác (`y_quan`, `tiem_ren`) và `hidden_site` đều có đúng 1 POI trên bản đồ.
-- **FR-02.2 (Di chuyển từng ô bằng Bước Chân, A* & Cổng cốt truyện):**
+- **FR-02.1 (Bản đồ hex liền mạch & 9 khu vực):** Nạp từ `assets/data/world_map.json` theo hệ tọa độ Pointy-Top Axial `(q, r)` (`38×30` thoáng đãng, cầu/cổng rộng 2 ô) chia thành 9 `zones` khớp 1-1 với `nodes.json` (4 Hub: `node_01`, `04`, `06`, `07`; 5 vùng hoang dã/chiến địa). Mọi NPC, hoạt động thu thập, **Boss (`enemy`)**, trạm chế tác (`y_quan`, `tiem_ren`) và `hidden_site` đều có đúng 1 POI trên bản đồ; khu vực có quái thường bố trí **1–2 bãi săn ngẫu nhiên (`hunt_pool`)** thay vì tách lẻ từng quái thường.
+- **FR-02.2 (Di chuyển đa ô tự do bằng Bước Chân, A* & Cổng cốt truyện):**
   - Bước vào **ô chưa vén sương mù** tốn **`150 bước/ô`** và tự vén sương mù theo **BFS giới hạn `depth <= 2`** (`vision_radius = 2`, hiển thị ô rào chắn nhưng **không duyệt xuyên qua** `mist_wall` hay cổng `gate_required_flags` đang khóa).
   - Bước vào **ô đã vén sương mù** tốn **`25 bước/ô`**. Không còn dịch chuyển tức thời `0 AP` trong luồng chơi chính.
   - Ranh giới giữa khu `N` và `N+1` khóa bằng ô cổng `gate_required_flags` khớp `nodes.json -> required_flags`. Khi đủ cờ, cổng tự thông đường đi qua bằng Bước Chân (**không** thu thêm `unlock_ap_cost`; trường này trong `nodes.json` được đánh dấu `deprecated`).
-  - Tìm đường A* chỉ đi qua tập ô `walkable` ∈ (`revealed` ∪ `shrouded`), không xuyên qua `unseen` hoặc cổng khóa; chi phí preview được mô phỏng tuần tự từng bước kèm vén sương mù.
-- **FR-02.3 (Sương mù 3 lớp & Semantic Zoom 2 tầng):**
-  - 3 trạng thái ô: `revealed` (sáng rõ), `shrouded` (viền tối mờ thấy thấp thoáng địa hình), `unseen` (tối đen).
+  - Tìm đường A* cho phép đi đa ô tới **mọi ô `walkable` không bị cổng khóa chặn** (kể cả ô chưa vén sương mù để bản đồ không bị tù); chi phí preview được mô phỏng tuần tự từng bước kèm vén sương mù `150`/`25`.
+- **FR-02.3 (Sương mù mở 3 lớp, Thẻ Thông Tin Ô & Semantic Zoom 2 tầng):**
+  - 3 trạng thái ô: `revealed` (sáng rõ, hiện POI), `shrouded` (viền tối mờ nhẹ), `unseen` (vẫn hiện dáng địa hình & đường mòn phủ màn sương tối sâu giống ảnh tham chiếu, ẩn POI cho tới khi vén sương).
+  - **Thẻ xem trước ô (`TileInspectCard`):** Chạm bất kỳ ô nào (xa hay gần, ô trống, địa hình chặn, cổng khóa hay POI) đều hiển thị thông tin cơ bản của ô (tên địa hình + khu vực, trạng thái NPC/nhiệm vụ, bậc & số công thức chế được tại trạm, tài nguyên thu thập, ảnh pixel quái thường ngẫu nhiên ở `hunt_pool`, hoặc ảnh pixel & chỉ số Boss) kèm nút **`Đi tới (-X bước)`**.
   - **Cận Cảnh (`scale >= 0.72`):** Tileset pixel `FilterQuality.none`, `HeroPixelAvatar` đi bộ dọc đường path, bubble icon POI.
   - **Toàn Cảnh (`scale < 0.72`):** Bản đồ phẳng tối giản, **đường biên giới vàng đồng (`#C2A36B`)** giữa các khu vực, nhãn tên 4 Hub kiểu `──◆──` và 5 vùng hoang dã in hoa giãn chữ. Nút `[🗺️]` chuyển đổi mượt giữa 2 mức zoom.
 - **FR-02.4 (Kỳ ngộ đột hiện & Bí cảnh ẩn):** `secret_events` giữ 2 chế độ (`trigger_mode`):
@@ -352,7 +353,7 @@ Mẫu phần tử trong `secret_events` (`trigger_mode`: `hidden_site` tốn `2 
   ]
 }
 ```
-*(Ghi chú: `terrain` thuộc `{grass, path, water, bridge, forest, bamboo, mountain, stone, village_ground, town_ground, palace_floor, tomb_floor, mist_wall}`; `poi.type` thuộc `{npc, gather, enemy, station, hidden_site}`; với `station`, `target_id` là `"y_quan"` hoặc `"tiem_ren"`.)*
+*(Ghi chú: `terrain` thuộc `{grass, path, water, bridge, forest, bamboo, mountain, stone, village_ground, town_ground, palace_floor, tomb_floor, mist_wall}`; `poi.type` thuộc `{npc, gather, enemy, hunt_pool, station, hidden_site}`; với `station`, `target_id` là `"y_quan"` hoặc `"tiem_ren"`; với `hunt_pool`, `target_id` là `zone_id`.)*
 
 ---
 
@@ -374,7 +375,7 @@ Tệp lưu cục bộ (`Hive` / `SharedPreferences`) lưu trữ đầy đủ cá
 
 ## 5. Luồng Màn hình MVP & Yêu cầu Phi chức năng
 - **Thanh điều hướng 4 tab chính:** (1) **Nhiệm Vụ** (`QuestsScreen`, badge đỏ `!`, 3 bộ lọc `Đang làm` / `Có thể nhận` / `Đã xong`, chỉ định vị — không nhận/trả từ xa), (2) **Bản Đồ** (`WorldMapScreen`, mặc định — hex map 2D pixel, Semantic Zoom Cận Cảnh/Toàn Cảnh, HUD nổi ở đáy với `Avatar+HP/EXP` và `Bước/8.000 | AP/100 | Đồng Bộ`, modal tương tác POI), (3) **Động Phủ** (`HomeDashboardScreen`, hiển thị thêm `step_bank / 8.000`, mốc 1k/2k bước, Bế quan tu luyện, `DebugStepSimulator` trong `kDebugMode`), (4) **Nhân Vật** (`CharacterInventoryScreen`, sân khấu pixel `32×48` + 3 ô trang bị + 3 mục Túi Đồ / Chỉ Số / Đột Phá). Kèm màn khởi động **Splash & Permission Gate** và **Turn-based Combat Modal**.
-- **Assets bản đồ pixel:** Bộ tileset lục giác Thủy Mặc Cổ Phong (`assets/images/world/`, sinh bằng `tool/generate_world_tiles.dart`, tổng dung lượng bộ assets bản đồ `< 2 MB`).
+- **Assets bản đồ pixel & Quái vật:** Bộ tileset lục giác Thủy Mặc Cổ Phong (`assets/images/world/`, sinh bằng `tool/generate_world_tiles.dart`) cùng **18 sprite quái/Boss `32×32`** (`assets/images/enemies/`, sinh bằng `tool/generate_enemy_sprites.dart`, kèm `enemy_default.png` dự phòng); tổng dung lượng bộ assets bản đồ + quái vật `< 2 MB`.
 - **Nhân vật chính 2D Pixel & Trang Nhân Vật:**
   - Bộ sprite đa lớp chuẩn pixel `32×48` PNG nền trong suốt trong `assets/images/hero/` (hiển thị với `FilterQuality.none`, không mờ nhòe): lớp thân nam võ sinh phàm tục (`body_idle_0..3.png`, đứng yên thở nhẹ 4 nhịp), lớp giáp (`armor_<item_id>_f0/f1.png` cho đủ 15 bộ giáp) và lớp vũ khí (`weapon_<item_id>_f0/f1.png` cho đủ 15 vũ khí), kèm icon `24×24` (`assets/images/hero/icons/`) và nền sân khấu `96×128` (`stage_backdrop.png`).
   - **Quy tắc hiển thị ngoại hình:** Ngoại hình nhân vật **chỉ thay đổi khi mặc/tháo `armor` hoặc `weapon`**; không đổi theo cảnh giới Lv 1–9 và không đổi theo `accessory`. Tuyệt đối tuân thủ Lore Guardrails Vùng 1 (thuần võ lâm phàm tục, không áo tiên/hào quang tiên gia).

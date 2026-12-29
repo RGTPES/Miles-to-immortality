@@ -46,7 +46,8 @@ class HexWorldPainter extends CustomPainter {
   final double pulseValue;
   final MapFocusTarget? focusTarget;
 
-  static const Color _fogShrouded = Color(0xA6121417);
+  static const Color _fogShrouded = Color(0x88121417);
+  static const Color _fogUnseen = Color(0xBC121417);
   static const Color _goldHighlight = Color(0xFFE9C46A);
   static const Color _bronzeBorderLight = Color(0xFFC2A36B);
 
@@ -79,23 +80,17 @@ class HexWorldPainter extends CustomPainter {
 
     final pixelPaint = Paint()..filterQuality = FilterQuality.none;
     final fogShroudPaint = Paint()..color = _fogShrouded;
-    final fogUnseenPaint = Paint()..color = AppColors.inkBackground;
+    final fogUnseenPaint = Paint()..color = _fogUnseen;
     final strokePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0
       ..color = AppColors.inkBackground.withValues(alpha: 0.45);
 
-    // 1. Base hex tiles + 3-layer fog
+    // 1. Base hex tiles + open 3-layer fog (unrevealed landscape remains visible dimmed, POIs stay hidden)
     for (final tile in sortedTiles) {
       final center = HexLayout.hexToPixel(tile.coord, origin: origin);
       final isRevealed = revealedKeys.contains(tile.key);
       final isShrouded = !isRevealed && shroudedKeys.contains(tile.key);
-
-      if (!isRevealed && !isShrouded) {
-        final unseenPath = _buildHexPath(center, HexLayout.hexRadius + 0.5);
-        canvas.drawPath(unseenPath, fogUnseenPaint);
-        continue;
-      }
 
       final terrainImg = atlas.terrainImage(tile.terrain);
       if (terrainImg != null) {
@@ -167,11 +162,11 @@ class HexWorldPainter extends CustomPainter {
         );
       }
 
-      // Shrouded border veil
-      if (isShrouded) {
+      // Fog veil (keep mist_wall pale & mysterious; tint far unrevealed terrain deeper than near shroud)
+      if (!isRevealed && tile.terrain != HexTerrain.mistWall) {
         canvas.drawPath(
           _buildHexPath(center, HexLayout.hexRadius + 0.5),
-          fogShroudPaint,
+          isShrouded ? fogShroudPaint : fogUnseenPaint,
         );
       }
     }
@@ -245,18 +240,17 @@ class HexWorldPainter extends CustomPainter {
   }
 
   void _paintOverview(Canvas canvas) {
-    // 1. Flat muted hex fills
+    // 1. Flat muted hex fills (dimmed unrevealed terrain remains faintly readable in Overview too)
     for (final tile in worldMap.tiles) {
       final isRevealed = revealedKeys.contains(tile.key);
       final isShrouded = !isRevealed && shroudedKeys.contains(tile.key);
-      if (!isRevealed && !isShrouded) {
-        continue;
-      }
       final center = HexLayout.hexToPixel(tile.coord, origin: origin);
       final base = _terrainFallbackColor(tile.terrain);
       final color = isRevealed
-          ? Color.lerp(base, AppColors.inkBackground, 0.25)!
-          : Color.lerp(base, AppColors.inkBackground, 0.65)!;
+          ? Color.lerp(base, AppColors.inkBackground, 0.2)!
+          : (isShrouded
+              ? Color.lerp(base, AppColors.inkBackground, 0.55)!
+              : Color.lerp(base, AppColors.inkBackground, 0.78)!);
       canvas.drawPath(
         _buildHexPath(center, HexLayout.hexRadius + 0.8),
         Paint()..color = color,
@@ -265,7 +259,7 @@ class HexWorldPainter extends CustomPainter {
 
     // 2. Bronze border segments along zone boundaries
     final borderPaint = Paint()
-      ..color = _bronzeBorderLight
+      ..color = _bronzeBorderLight.withValues(alpha: 0.9)
       ..strokeWidth = 3.2
       ..strokeCap = StrokeCap.round;
 
@@ -280,11 +274,6 @@ class HexWorldPainter extends CustomPainter {
     ];
 
     for (final tile in worldMap.tiles) {
-      final tileVisible =
-          revealedKeys.contains(tile.key) || shroudedKeys.contains(tile.key);
-      if (!tileVisible) {
-        continue;
-      }
       final center = HexLayout.hexToPixel(tile.coord, origin: origin);
       final corners = HexLayout.hexCorners(center, radius: HexLayout.hexRadius);
       for (var i = 0; i < 6; i++) {
@@ -321,17 +310,8 @@ class HexWorldPainter extends CustomPainter {
         ..strokeWidth = 2.0,
     );
 
-    // 4. Zone labels (Hub: ──◆──, Wild: SPACED UPPERCASE)
+    // 4. Zone labels (all 9 regions readable in Overview so player understands the world layout)
     for (final zone in worldMap.zones) {
-      final zoneTiles = worldMap.tilesByZoneId[zone.zoneId] ?? const <HexTile>[];
-      final hasVisibleTile = zoneTiles.any(
-        (HexTile t) => revealedKeys.contains(t.key) || shroudedKeys.contains(t.key),
-      );
-      final isFocused = focusTarget?.zoneId == zone.zoneId;
-      if (!hasVisibleTile && !isFocused) {
-        continue;
-      }
-
       final pos = HexLayout.hexToPixel(zone.labelCoord, origin: origin);
       if (zone.isHub) {
         _drawHubLabel(canvas, pos, zone.name);
@@ -469,6 +449,8 @@ class HexWorldPainter extends CustomPainter {
           return null;
         }
         return enemy.isBoss ? 'boss' : 'enemy';
+      case MapPoiType.huntPool:
+        return 'enemy';
       case MapPoiType.station:
         return poi.targetId == CraftStation.tiemRen.jsonValue
             ? 'tiem_ren'
@@ -540,6 +522,7 @@ class HexWorldPainter extends CustomPainter {
         oldDelegate.playerRenderPosition != playerRenderPosition ||
         oldDelegate.pulseValue != pulseValue ||
         oldDelegate.focusTarget != focusTarget ||
-        oldDelegate.revealedKeys.length != revealedKeys.length;
+        oldDelegate.revealedKeys.length != revealedKeys.length ||
+        !oldDelegate.revealedKeys.containsAll(revealedKeys);
   }
 }

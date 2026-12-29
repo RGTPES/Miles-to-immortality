@@ -63,18 +63,32 @@ void main() {
       expect(plan.newlyRevealedKeys, containsAll(<String>['2,0', '3,0', '4,0']));
     });
 
-    test('blocks unseen targets and locked story gates', () {
+    test('allows open multi-tile path across unrevealed terrain while strictly blocking locked story gates', () {
       final map = _buildCorridorMap();
       final revealed = <String>{'0,0', '1,0'};
 
-      final unseenPlan = HexPathfinder.findPath(
+      // Multi-tile path crosses unrevealed (2,0) -> unlocked gate (3,0) -> (4,0)
+      final openPlan = HexPathfinder.findPath(
         start: const HexCoord(0, 0),
         goal: const HexCoord(4, 0),
         worldMap: map,
         revealedKeys: revealed,
         storyFlags: const <String>['flag_gate'],
       );
-      expect(unseenPlan.reachable, isFalse);
+      expect(openPlan.reachable, isTrue);
+      expect(openPlan.steps.last, const HexCoord(4, 0));
+      // (1,0) revealed=25, (2,0) unrevealed=150 (reveals 3,0 & 4,0), (3,0) now revealed=25, (4,0) now revealed=25 => 225
+      expect(openPlan.totalStepCost, 225);
+
+      // Without flag_gate, path to (4,0) AND directly to (3,0) MUST be blocked
+      final bypassPlan = HexPathfinder.findPath(
+        start: const HexCoord(0, 0),
+        goal: const HexCoord(4, 0),
+        worldMap: map,
+        revealedKeys: revealed,
+        storyFlags: const <String>[],
+      );
+      expect(bypassPlan.reachable, isFalse);
 
       final lockedPlan = HexPathfinder.findPath(
         start: const HexCoord(2, 0),
