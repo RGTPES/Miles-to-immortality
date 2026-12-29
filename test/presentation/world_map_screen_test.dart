@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/screens/world_map_screen.dart';
+import 'package:miles_to_immortality/presentation/widgets/world_map/hero_map_token.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/hex_layout.dart';
 
 import 'widget_test_harness.dart';
@@ -11,7 +12,7 @@ import 'widget_test_harness.dart';
 void main() {
   group('WorldMapScreen', () {
     testWidgets(
-      'renders Detail Mode with HeroPixelAvatar, toggles Overview Mode, and exposes debug +1k QA button in kDebugMode',
+      'renders Detail Mode with HeroMapToken, toggles Overview Mode, and exposes debug +1k QA button in kDebugMode',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(420, 840);
         tester.view.devicePixelRatio = 1.0;
@@ -27,6 +28,13 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('world_map_hero_avatar')), findsOneWidget);
+        expect(
+          tester.widget<HeroMapToken>(
+            find.byKey(const Key('world_map_hero_avatar')),
+          ),
+          isA<HeroMapToken>(),
+        );
+        expect(find.byType(HeroMapToken), findsNWidgets(2)); // map token + HUD portrait
         expect(find.byKey(const Key('world_map_overview_toggle_button')), findsOneWidget);
         expect(find.byKey(const Key('world_map_recenter_button')), findsOneWidget);
         expect(find.byKey(const Key('world_map_sync_button')), findsOneWidget);
@@ -35,7 +43,7 @@ void main() {
           kDebugMode ? findsOneWidget : findsNothing,
         );
 
-        // Toggle to Overview Mode -> HeroPixelAvatar hides on macro view
+        // Toggle to Overview Mode -> HeroMapToken hides on macro view
         await tester.tap(find.byKey(const Key('world_map_overview_toggle_button')));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('world_map_hero_avatar')), findsNothing);
@@ -44,6 +52,13 @@ void main() {
         await tester.tap(find.byKey(const Key('world_map_overview_toggle_button')));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('world_map_hero_avatar')), findsOneWidget);
+        expect(
+          tester.widget<HeroMapToken>(
+            find.byKey(const Key('world_map_hero_avatar')),
+          ),
+          isA<HeroMapToken>(),
+        );
+        expect(find.byType(HeroMapToken), findsNWidgets(2)); // map token + HUD portrait
         expect(tester.takeException(), isNull);
       },
     );

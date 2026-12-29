@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/app_theme.dart';
+import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
@@ -10,7 +11,8 @@ import 'package:miles_to_immortality/presentation/widgets/world_map/hex_layout.d
 import 'package:miles_to_immortality/presentation/widgets/world_map/world_tile_atlas.dart';
 
 /// Paints both Semantic Zoom modes of the Region 1 Pointy-Top Axial Hex World Map:
-/// - **Detail Mode** (`!isOverview`): pixel tiles, props, 3-layer fog, path preview, POI bubbles.
+/// - **Detail Mode** (`!isOverview`): seamless 2.5D pixel hex tiles (`64×88`), winding roads, shoreline foam,
+///   cool twilight fog with luminous frontier, dotted glowing path preview with floating cost pill, on-tile sprites.
 /// - **Overview Mode** (`isOverview`): flat muted terrain, bronze zone borders, Hub `──◆──` and wild uppercase labels.
 class HexWorldPainter extends CustomPainter {
   HexWorldPainter({
@@ -28,6 +30,9 @@ class HexWorldPainter extends CustomPainter {
     required this.selectedCoord,
     required this.playerRenderPosition,
     required this.pulseValue,
+    this.previewStepCost,
+    this.canAffordPreview = true,
+    this.isSelectedBlocked = false,
     this.focusTarget,
   });
 
@@ -45,12 +50,27 @@ class HexWorldPainter extends CustomPainter {
   final HexCoord? selectedCoord;
   final Offset playerRenderPosition;
   final double pulseValue;
+  final int? previewStepCost;
+  final bool canAffordPreview;
+  final bool isSelectedBlocked;
   final MapFocusTarget? focusTarget;
 
-  static const Color _fogShrouded = Color(0x88121417);
-  static const Color _fogUnseen = Color(0xBC121417);
+  static const Color _fogShrouded = Color(0x740D1920);
+  static const Color _fogUnseen = Color(0xA60B151C);
   static const Color _goldHighlight = Color(0xFFE9C46A);
   static const Color _bronzeBorderLight = Color(0xFFC2A36B);
+  static const Color _roadBorder = Color(0xFF786342);
+  static const Color _roadCore = Color(0xFFD6C39A);
+  static const Color _waterFoam = Color(0xB8C7F5F4);
+
+  static const List<HexCoord> _hexEdgeDirs = <HexCoord>[
+    HexCoord(1, 0), // edge 0 -> 1 (E)
+    HexCoord(0, 1), // edge 1 -> 2 (SE)
+    HexCoord(-1, 1), // edge 2 -> 3 (SW)
+    HexCoord(-1, 0), // edge 3 -> 4 (W)
+    HexCoord(0, -1), // edge 4 -> 5 (NW)
+    HexCoord(1, -1), // edge 5 -> 0 (NE)
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -87,20 +107,17 @@ class HexWorldPainter extends CustomPainter {
       ..strokeWidth = 1.0
       ..color = AppColors.inkBackground.withValues(alpha: 0.45);
 
-    // 1. Base hex tiles + open 3-layer fog (unrevealed landscape remains visible dimmed, POIs stay hidden)
+    // 1. Base seamless 2.5D hex tiles (back-to-front by row)
     for (final tile in sortedTiles) {
       final center = HexLayout.hexToPixel(tile.coord, origin: origin);
-      final isRevealed = revealedKeys.contains(tile.key);
-      final isShrouded = !isRevealed && shroudedKeys.contains(tile.key);
-
       final terrainImg = atlas.terrainImage(tile.terrain);
       if (terrainImg != null) {
-        // Source is 64x72 where top hex spans 64x56 centered around y=28
+        // Source is 64x88 matching HexLayout.hexRadius = 36.0 with top hex centered at (32, 37)
         const dstW = 64.0;
-        const dstH = 72.0;
+        const dstH = 88.0;
         final dstRect = Rect.fromLTWH(
           center.dx - dstW / 2.0,
-          center.dy - 28.0,
+          center.dy - 37.0,
           dstW,
           dstH,
         );
@@ -120,7 +137,36 @@ class HexWorldPainter extends CustomPainter {
         canvas.drawPath(hexPath, strokePaint);
       }
 
-      // Draw decorative prop overlays
+      // Subtle shoreline foam highlight along water edges bordering land
+      if (tile.terrain == HexTerrain.water) {
+        final foamCenter = Offset(center.dx, center.dy + 5.0);
+        final insetCorners = HexLayout.hexCorners(
+          foamCenter,
+          radius: HexLayout.hexRadius - 1.8,
+        );
+        final foamPaint = Paint()
+          ..color = _waterFoam
+          ..strokeWidth = 2.0
+          ..strokeCap = StrokeCap.round;
+        for (var i = 0; i < 6; i++) {
+          final d = _hexEdgeDirs[i];
+          final nb = worldMap.tilesByKey['${tile.q + d.q},${tile.r + d.r}'];
+          if (nb != null && nb.terrain != HexTerrain.water) {
+            canvas.drawLine(insetCorners[i], insetCorners[(i + 1) % 6], foamPaint);
+          }
+        }
+      }
+    }
+
+    // 1b. Connected winding dirt roads across path/bridge/hub-spawn tiles
+    _paintWindingRoads(canvas, sortedTiles);
+
+    // 1c. Decorative props, locked gate seals & cool twilight fog-of-war
+    for (final tile in sortedTiles) {
+      final center = HexLayout.hexToPixel(tile.coord, origin: origin);
+      final isRevealed = revealedKeys.contains(tile.key);
+      final isShrouded = !isRevealed && shroudedKeys.contains(tile.key);
+
       if (tile.prop != null) {
         final propImg = atlas.propImage(tile.prop);
         if (propImg != null) {
@@ -145,7 +191,6 @@ class HexWorldPainter extends CustomPainter {
         }
       }
 
-      // Locked gate visual seal
       if (HexGridUtils.isGateLocked(tile, player.storyFlags)) {
         final sealPath = _buildHexPath(center, HexLayout.hexRadius - 2);
         canvas.drawPath(
@@ -163,42 +208,38 @@ class HexWorldPainter extends CustomPainter {
         );
       }
 
-      // Fog veil (keep mist_wall pale & mysterious; tint far unrevealed terrain deeper than near shroud)
       if (!isRevealed && tile.terrain != HexTerrain.mistWall) {
         canvas.drawPath(
-          _buildHexPath(center, HexLayout.hexRadius + 0.5),
+          _buildHexPath(center, HexLayout.hexRadius + 0.6),
           isShrouded ? fogShroudPaint : fogUnseenPaint,
         );
       }
     }
 
-    // 2. Highlight selected coordinate & preview path
-    if (selectedCoord != null) {
-      final selCenter = HexLayout.hexToPixel(selectedCoord!, origin: origin);
-      canvas.drawPath(
-        _buildHexPath(selCenter, HexLayout.hexRadius - 2),
-        Paint()
-          ..color = _goldHighlight
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5,
-      );
-    }
-
-    if (previewPath.isNotEmpty) {
-      final dotPaint = Paint()..color = _goldHighlight;
-      final linePaint = Paint()
-        ..color = _goldHighlight.withValues(alpha: 0.65)
-        ..strokeWidth = 2.5
-        ..style = PaintingStyle.stroke;
-
-      var prev = playerRenderPosition;
-      for (final step in previewPath) {
-        final next = HexLayout.hexToPixel(step, origin: origin);
-        canvas.drawLine(prev, next, linePaint);
-        canvas.drawCircle(next, 4.5, dotPaint);
-        prev = next;
+    // 1d. Luminous warm-gold frontier border around revealed area
+    final frontierPaint = Paint()
+      ..color = _goldHighlight.withValues(alpha: 0.30)
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round;
+    for (final tile in sortedTiles) {
+      if (!revealedKeys.contains(tile.key)) {
+        continue;
+      }
+      final center = HexLayout.hexToPixel(tile.coord, origin: origin);
+      final corners = HexLayout.hexCorners(center, radius: HexLayout.hexRadius);
+      for (var i = 0; i < 6; i++) {
+        final d = _hexEdgeDirs[i];
+        final nb = worldMap.tilesByKey['${tile.q + d.q},${tile.r + d.r}'];
+        if (nb != null &&
+            nb.terrain != HexTerrain.mistWall &&
+            !revealedKeys.contains(nb.key)) {
+          canvas.drawLine(corners[i], corners[(i + 1) % 6], frontierPaint);
+        }
       }
     }
+
+    // 2. Upgraded route tint, dotted glowing breadcrumb trail, destination beacon & floating cost pill
+    _paintSelectionAndPath(canvas);
 
     // 3. Draw dedicated on-tile pixel sprites directly on revealed POI hex tiles (no circular icon bubbles)
     for (final poi in worldMap.pois) {
@@ -206,6 +247,203 @@ class HexWorldPainter extends CustomPainter {
         continue;
       }
       _drawPoiOnTile(canvas, poi, pixelPaint);
+    }
+  }
+
+  void _paintWindingRoads(Canvas canvas, List<HexTile> sortedTiles) {
+    final roadKeys = <String>{};
+    for (final tile in sortedTiles) {
+      if (tile.terrain == HexTerrain.path || tile.terrain == HexTerrain.bridge) {
+        roadKeys.add(tile.key);
+      }
+    }
+    for (final zone in worldMap.zones) {
+      if (zone.isHub) {
+        roadKeys.add(zone.spawn.key);
+      }
+    }
+    if (roadKeys.isEmpty) {
+      return;
+    }
+
+    final borderPaint = Paint()
+      ..color = _roadBorder.withValues(alpha: 0.85)
+      ..strokeWidth = 11.0
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+    final corePaint = Paint()
+      ..color = _roadCore.withValues(alpha: 0.90)
+      ..strokeWidth = 7.0
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+
+    // Draw border pass then core pass so junctions merge seamlessly without seams
+    final segments = <(Offset, Offset)>[];
+    final junctions = <Offset>[];
+    for (final key in roadKeys) {
+      final tile = worldMap.tilesByKey[key];
+      if (tile == null) continue;
+      final isBridge = tile.terrain == HexTerrain.bridge;
+      final c = HexLayout.hexToPixel(tile.coord, origin: origin);
+      if (!isBridge) {
+        junctions.add(c);
+      }
+      for (final d in _hexEdgeDirs) {
+        final nbKey = '${tile.q + d.q},${tile.r + d.r}';
+        if (!roadKeys.contains(nbKey) || nbKey.compareTo(key) <= 0) {
+          continue;
+        }
+        final nbTile = worldMap.tilesByKey[nbKey];
+        if (nbTile == null) continue;
+        final nc = HexLayout.hexToPixel(nbTile.coord, origin: origin);
+        if (isBridge && nbTile.terrain == HexTerrain.bridge) {
+          continue;
+        }
+        segments.add((c, nc));
+      }
+    }
+
+    for (final seg in segments) {
+      canvas.drawLine(seg.$1, seg.$2, borderPaint);
+    }
+    for (final seg in segments) {
+      canvas.drawLine(seg.$1, seg.$2, corePaint);
+    }
+    final dotBorder = Paint()..color = _roadBorder.withValues(alpha: 0.72);
+    final dotCore = Paint()..color = _roadCore.withValues(alpha: 0.88);
+    for (final j in junctions) {
+      canvas.drawCircle(j, 5.2, dotBorder);
+      canvas.drawCircle(j, 3.4, dotCore);
+    }
+  }
+
+  void _paintSelectionAndPath(Canvas canvas) {
+    final accent = (isSelectedBlocked || !canAffordPreview)
+        ? AppColors.cinnabarAccent
+        : _goldHighlight;
+
+    if (previewPath.isNotEmpty) {
+      // Soft route tile highlight
+      final tileTint = Paint()
+        ..color = accent.withValues(alpha: 0.16)
+        ..style = PaintingStyle.fill;
+      for (final step in previewPath) {
+        final c = HexLayout.hexToPixel(step, origin: origin);
+        canvas.drawPath(_buildHexPath(c, HexLayout.hexRadius - 2.0), tileTint);
+      }
+
+      // Glowing dotted breadcrumb line connecting hero -> every waypoint
+      final haloPaint = Paint()..color = AppColors.inkBackground.withValues(alpha: 0.75);
+      final dotPaint = Paint()..color = accent;
+      var prev = playerRenderPosition;
+      for (var s = 0; s < previewPath.length; s++) {
+        final next = HexLayout.hexToPixel(previewPath[s], origin: origin);
+        final delta = next - prev;
+        final dist = delta.distance;
+        if (dist > 4.0) {
+          final dir = delta / dist;
+          const spacing = 11.0;
+          final animOffset = (pulseValue * spacing) % spacing;
+          for (var t = animOffset; t < dist - 5.0; t += spacing) {
+            final pt = prev + dir * t;
+            canvas.drawCircle(pt, 3.0, haloPaint);
+            canvas.drawCircle(pt, 1.8, dotPaint);
+          }
+        }
+        // Stepping-stone waypoint dot
+        canvas.drawCircle(next, 5.5, haloPaint);
+        canvas.drawCircle(next, 3.5, dotPaint);
+        canvas.drawCircle(next, 1.4, Paint()..color = AppColors.parchmentText);
+
+        // Directional arrowhead pointing into destination hex
+        if (s == previewPath.length - 1 && dist > 12.0) {
+          final dir = delta / dist;
+          final perp = Offset(-dir.dy, dir.dx);
+          final tip = next - dir * 8.0;
+          final arrow = Path()
+            ..moveTo(tip.dx, tip.dy)
+            ..lineTo(tip.dx - dir.dx * 8 + perp.dx * 5.5, tip.dy - dir.dy * 8 + perp.dy * 5.5)
+            ..lineTo(tip.dx - dir.dx * 8 - perp.dx * 5.5, tip.dy - dir.dy * 8 - perp.dy * 5.5)
+            ..close();
+          canvas.drawPath(arrow, haloPaint);
+          canvas.drawPath(arrow, dotPaint);
+        }
+        prev = next;
+      }
+    }
+
+    if (selectedCoord != null) {
+      final selCenter = HexLayout.hexToPixel(selectedCoord!, origin: origin);
+      final selPath = _buildHexPath(selCenter, HexLayout.hexRadius - 2.0);
+      final pulseAlpha = 0.14 + math.sin(pulseValue * math.pi * 2).abs() * 0.12;
+      canvas.drawPath(
+        selPath,
+        Paint()
+          ..color = accent.withValues(alpha: pulseAlpha)
+          ..style = PaintingStyle.fill,
+      );
+      canvas.drawPath(
+        selPath,
+        Paint()
+          ..color = AppColors.inkBackground.withValues(alpha: 0.78)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4.6,
+      );
+      canvas.drawPath(
+        selPath,
+        Paint()
+          ..color = accent
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.4,
+      );
+
+      // Floating step-cost pill directly above the destination hex
+      if (previewPath.isNotEmpty &&
+          previewStepCost != null &&
+          previewStepCost! > 0) {
+        final label = GameMessages.worldMapFloatingStepCost(previewStepCost!);
+        final tp = TextPainter(
+          text: TextSpan(
+            text: label,
+            style: TextStyle(
+              color: canAffordPreview ? accent : AppColors.parchmentText,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.2,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        final pillW = tp.width + 14.0;
+        final pillH = tp.height + 6.0;
+        final pillRect = Rect.fromCenter(
+          center: Offset(selCenter.dx, selCenter.dy - HexLayout.hexRadius - 10.0),
+          width: pillW,
+          height: pillH,
+        );
+        final rrect = RRect.fromRectAndRadius(pillRect, const Radius.circular(10));
+        canvas.drawRRect(
+          rrect,
+          Paint()
+            ..color = canAffordPreview
+                ? AppColors.woodCard.withValues(alpha: 0.96)
+                : AppColors.cinnabarAccent.withValues(alpha: 0.94),
+        );
+        canvas.drawRRect(
+          rrect,
+          Paint()
+            ..color = accent
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.2,
+        );
+        tp.paint(
+          canvas,
+          Offset(pillRect.left + 7.0, pillRect.top + 3.0),
+        );
+        tp.dispose();
+      }
     }
   }
 
@@ -720,6 +958,9 @@ class HexWorldPainter extends CustomPainter {
         oldDelegate.atlas != atlas ||
         oldDelegate.selectedCoord != selectedCoord ||
         oldDelegate.previewPath != previewPath ||
+        oldDelegate.previewStepCost != previewStepCost ||
+        oldDelegate.canAffordPreview != canAffordPreview ||
+        oldDelegate.isSelectedBlocked != isSelectedBlocked ||
         oldDelegate.playerRenderPosition != playerRenderPosition ||
         oldDelegate.pulseValue != pulseValue ||
         oldDelegate.focusTarget != focusTarget ||

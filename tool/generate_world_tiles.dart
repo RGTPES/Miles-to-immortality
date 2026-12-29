@@ -5,14 +5,18 @@ import 'dart:typed_data';
 
 // Pure-Dart pixel art generator for Region 1 Hex World Map ("Thủy Mặc Cổ Phong").
 // Produces:
-// - assets/images/world/terrain_<name>.png (64x72 pointy-top hex tile with 2.5D bevel)
+// - assets/images/world/terrain_<name>.png (64x88 pointy-top hex tile matching HexLayout.hexRadius = 36.0 exactly)
 // - assets/images/world/prop_<name>.png (48x48 transparent Eastern prop overlay)
-// - assets/images/world/poi_<name>.png (24x24 transparent POI bubble icon)
-// Optional: --preview <output.png> writes a nearest-neighbor contact sheet.
+// - assets/images/world/poi_<name>.png / badge_<name>.png (transparent on-tile sprites)
+// Optional: --preview <output.png> writes a nearest-neighbor contact sheet + 5x4 honeycomb diorama.
 
 const int _tileW = 64;
-const int _tileH = 72;
-const int _hexTopH = 56;
+const int _tileH = 88;
+const double _hexCx = 32.0;
+const double _hexCy = 37.0;
+const double _hexHw = 31.6;
+const double _hexHh = 36.6;
+const int _skirtDepth = 11;
 const int _propSize = 48;
 
 // Thủy Mặc Cổ Phong palette
@@ -184,32 +188,35 @@ _Canvas _makeHexTile({
   bool hasGrassBlades = false,
   bool hasBambooHint = false,
   bool hasForestHint = false,
+  bool isVillageMeadow = false,
 }) {
   final c = _Canvas(_tileW, _tileH);
-  const cx = _tileW / 2.0;
-  const cy = _hexTopH / 2.0;
-  const hw = _tileW / 2.0 - 1.0;
-  const hh = _hexTopH / 2.0 - 1.0;
-  const depth = _tileH - _hexTopH - 2;
+  final cy = isWater ? _hexCy + 5.0 : _hexCy;
+  const cx = _hexCx;
+  const hw = _hexHw;
+  const hh = _hexHh;
+  final depth = isWater ? 5 : _skirtDepth;
 
-  // 1. Extruded 2.5D bottom skirt bevel
+  // 1. Extruded 2.5D bottom cliff/earth skirt directly under lower hex edges
   for (var y = 0; y < _tileH; y++) {
     for (var x = 0; x < _tileW; x++) {
-      final inTop = _inPointyHex(x + 0.5, y + 0.5, cx, cy, hw, hh);
-      if (inTop) continue;
+      if (_inPointyHex(x + 0.5, y + 0.5, cx, cy, hw, hh)) continue;
       for (var d = 1; d <= depth; d++) {
         if (_inPointyHex(x + 0.5, y + 0.5 - d, cx, cy, hw, hh)) {
-          final shade = d > depth - 2 ? -18 : (d > depth ~/ 2 ? -8 : 0);
-          final n = (_hash(x, y, seed + 17) % 9) - 4;
-          c.set(x, y, rimColor.shift(shade + (n ~/ 2)));
+          final isLeftFace = x < cx;
+          final baseSkirt = isLeftFace ? rimColor.shift(6) : rimColor.shift(-10);
+          final verticalShade = d > depth - 2 ? -18 : (d > depth ~/ 2 ? -7 : 0);
+          final strata = ((y % 4 == 0) ? -5 : 0);
+          final n = (_hash(x, y, seed + 17) % 5) - 2;
+          c.set(x, y, baseSkirt.shift(verticalShade + strata + n));
           break;
         }
       }
     }
   }
 
-  // 2. Top hex face with watercolor pixel dithering
-  for (var y = 0; y < _hexTopH; y++) {
+  // 2. Top hex face with sunlit painterly gradient (replacing noisy dithering)
+  for (var y = 0; y < _tileH; y++) {
     for (var x = 0; x < _tileW; x++) {
       if (!_inPointyHex(x + 0.5, y + 0.5, cx, cy, hw, hh)) continue;
       final isEdge = !_inPointyHex(x + 0.5, y - 0.5, cx, cy, hw, hh) ||
@@ -217,55 +224,78 @@ _Canvas _makeHexTile({
           !_inPointyHex(x - 0.5, y + 0.5, cx, cy, hw, hh) ||
           !_inPointyHex(x + 1.5, y + 0.5, cx, cy, hw, hh);
       if (isEdge) {
-        c.set(x, y, borderColor);
+        final isTopEdge = y < cy;
+        c.set(
+          x,
+          y,
+          isTopEdge ? borderColor.shift(12) : borderColor.shift(-8),
+        );
         continue;
       }
 
-      final n = _hash(x, y, seed) % 100;
-      var col = topBase;
-      if (n < 22) {
-        col = col.shift(-9);
-      } else if (n > 80) {
-        col = col.shift(8);
-      }
+      // Smooth directional sunlight from top-left to bottom-right (no hard polka-dot patches)
+      final sunDot = (((cx - x) / hw) * 0.48 + ((cy - y) / hh) * 0.52);
+      var col = topBase.shift((sunDot * 10).round());
 
       if (isWater) {
-        final ripple = ((x + y * 2) % 14 == 0 && (y % 7 < 3));
-        if (ripple) {
-          col = col.mix(_Rgba.hex(0xFF9BE4DF), 0.55);
+        final wave1 = math.sin(y * 0.48 + math.sin(x * 0.16 + seed) * 1.2);
+        if (wave1 > 0.68 && ((x + (y ~/ 4) * 9) % 18) < 7) {
+          col = col.mix(_Rgba.hex(0xFFCFF7F6), 0.58);
+        } else if (wave1 < -0.66) {
+          col = col.shift(-10);
         }
-        if ((x - cx).abs() < 18 && (y - cy).abs() < 14 && (x + y * 3) % 19 == 0) {
-          col = col.shift(18);
+        final glint = ((x * 5 + y * 11 + seed * 3) % 47 == 0) && (x - cx).abs() < 22;
+        if (glint) {
+          col = col.mix(_Rgba.hex(0xFFE8FCFC), 0.65);
         }
       } else if (isMist) {
-        final wave = math.sin(y * 0.34 + math.sin(x * 0.14) * 1.6);
-        final band = (x * 0.08 + y * 0.25).sinClamped;
-        if (wave > 0.35 || (band > 0.65 && y < 38)) {
-          col = col.mix(_parchment, 0.52);
-        } else if (wave < -0.45) {
-          col = col.mix(_Rgba.hex(0xFF7B8B94), 0.42);
+        final wave = math.sin(y * 0.28 + math.sin(x * 0.11) * 1.8);
+        final puff = (x * 0.08 + y * 0.22).sinClamped;
+        if (wave > 0.30 || (puff > 0.58 && y < 48)) {
+          col = col.mix(_Rgba.hex(0xFFE8EEF0), 0.62);
+        } else if (wave < -0.42) {
+          col = col.mix(_Rgba.hex(0xFF8396A0), 0.40);
         } else {
-          col = col.mix(_Rgba.hex(0xFF9EB0B8), 0.28);
+          col = col.mix(_Rgba.hex(0xFFB4C5CC), 0.30);
         }
       } else if (isPaved) {
-        final grout = (y % 9 == 0) || (((y ~/ 9).isEven ? x : x + 6) % 12 == 0);
-        if (grout) col = col.shift(-22);
+        final rowH = 10;
+        final rowIdx = y ~/ rowH;
+        final colOffset = rowIdx.isEven ? 0 : 7;
+        final localY = y % rowH;
+        final localX = (x + colOffset) % 14;
+        if (localY == 0 || localX == 0) {
+          col = col.shift(-22);
+        } else if (localY == 1 || localX == 1) {
+          col = col.shift(11);
+        } else if (localY == rowH - 1) {
+          col = col.shift(-7);
+        }
       } else if (hasPathTint) {
-        if (n % 7 == 0) col = col.mix(_bronzeDark, 0.28);
+        final n = _hash(x, y, seed) % 29;
+        if (n == 0) {
+          col = col.mix(_Rgba.hex(0xFFAD996E), 0.55);
+        } else if (n == 11) {
+          col = col.shift(7);
+        }
       } else if (isBridge) {
-        final plank = y % 5 == 0;
-        col = plank ? col.shift(-28) : (y % 5 == 1 ? col.shift(10) : col);
+        final plank = y % 6 == 0;
+        if (plank) {
+          col = col.shift(-28);
+        } else if (y % 6 == 1) {
+          col = col.shift(14);
+        }
       } else if (isMountain) {
-        final p1 = (x - (cx - 4)).abs() * 0.95 + (y - (cy - 6)).abs() * 1.2;
-        final p2 = (x - (cx + 9)).abs() * 1.05 + (y - (cy + 1)).abs() * 1.25;
-        if (p1 < 7) {
-          col = _parchmentDim.mix(col, 0.28);
-        } else if (p1 < 18) {
-          col = x < (cx - 4) ? col.shift(16) : col.shift(-20);
-        } else if (p2 < 6) {
-          col = _parchmentDim.mix(col, 0.45);
-        } else if (p2 < 14) {
-          col = x < (cx + 9) ? col.shift(10) : col.shift(-22);
+        final p1 = (x - (cx - 5)).abs() * 0.90 + (y - (cy - 10)).abs() * 1.15;
+        final p2 = (x - (cx + 10)).abs() * 1.00 + (y - (cy + 1)).abs() * 1.20;
+        if (p1 < 8) {
+          col = _parchment.mix(col, 0.25);
+        } else if (p1 < 22) {
+          col = x < (cx - 5) ? col.shift(18) : col.shift(-22);
+        } else if (p2 < 7) {
+          col = _parchmentDim.mix(col, 0.35);
+        } else if (p2 < 17) {
+          col = x < (cx + 10) ? col.shift(12) : col.shift(-24);
         }
       }
 
@@ -273,44 +303,58 @@ _Canvas _makeHexTile({
     }
   }
 
-  // 3. Subtle surface detail motifs
+  // 3. Clean painterly surface tufts & accents (away from edges)
   if (hasGrassBlades) {
-    final bladeDark = topBase.shift(-24);
-    final bladeHi = topBase.shift(22);
-    for (var i = 0; i < 8; i++) {
+    final bladeDark = topBase.shift(-22);
+    final bladeHi = isVillageMeadow ? _Rgba.hex(0xFFC7DA7B) : topBase.shift(24);
+    for (var i = 0; i < 6; i++) {
       final bx = 14 + (_hash(i, 1, seed) % 36);
-      final by = 14 + (_hash(i, 2, seed) % 28);
+      final by = 18 + (_hash(i, 2, seed) % 38);
+      if (!_inPointyHex(bx.toDouble(), by.toDouble(), cx, cy, hw - 4, hh - 5)) {
+        continue;
+      }
       c.set(bx, by, bladeDark);
+      c.set(bx + 1, by, bladeDark);
       c.set(bx, by - 1, bladeHi);
-      c.set(bx + 1, by, bladeHi);
+      c.set(bx + 2, by - 1, bladeHi);
+      if (isVillageMeadow && i == 2) {
+        c.set(bx - 1, by - 1, _gold);
+      }
     }
   }
   if (hasBambooHint) {
-    final bCol = _Rgba.hex(0xFF4F8762);
-    for (var i = 0; i < 5; i++) {
-      final bx = 14 + (_hash(i, 5, seed) % 36);
-      final by = 12 + (_hash(i, 7, seed) % 30);
-      c.rect(bx, by, 2, 4, bCol);
-      c.set(bx - 1, by + 1, bCol.shift(18));
+    final bDark = _Rgba.hex(0xFF2F5E3F);
+    final bHi = _Rgba.hex(0xFF72B57D);
+    for (var i = 0; i < 4; i++) {
+      final bx = 16 + (_hash(i, 5, seed) % 32);
+      final by = 20 + (_hash(i, 7, seed) % 34);
+      if (!_inPointyHex(bx.toDouble(), by.toDouble(), cx, cy, hw - 5, hh - 6)) {
+        continue;
+      }
+      c.rect(bx, by, 2, 5, bDark);
+      c.set(bx + 2, by + 1, bHi);
+      c.set(bx - 1, by + 2, bHi);
     }
   }
   if (hasForestHint) {
-    final leafDark = _Rgba.hex(0xFF284232);
-    final leafHi = _Rgba.hex(0xFF4B704D);
-    for (var i = 0; i < 7; i++) {
-      final bx = 14 + (_hash(i, 9, seed) % 36);
-      final by = 12 + (_hash(i, 11, seed) % 28);
+    final leafDark = _Rgba.hex(0xFF27452C);
+    final leafHi = _Rgba.hex(0xFF5D8A4E);
+    for (var i = 0; i < 5; i++) {
+      final bx = 15 + (_hash(i, 9, seed) % 34);
+      final by = 20 + (_hash(i, 11, seed) % 34);
+      if (!_inPointyHex(bx.toDouble(), by.toDouble(), cx, cy, hw - 5, hh - 6)) {
+        continue;
+      }
       c.circle(bx, by, 2, leafDark);
       c.set(bx - 1, by - 1, leafHi);
     }
   }
 
   if (isBridge) {
-    // Timber side rails hinting at Eastern wooden bridge
-    c.rect(10, 18, 44, 3, _bronzeDark);
-    c.rect(10, 36, 44, 3, _bronzeDark);
-    c.rect(10, 18, 44, 1, _bronzeHi);
-    c.rect(10, 36, 44, 1, _bronzeHi);
+    c.rect(10, 26, 44, 3, _bronzeDark);
+    c.rect(10, 46, 44, 3, _bronzeDark);
+    c.rect(10, 26, 44, 1, _bronzeHi);
+    c.rect(10, 46, 44, 1, _bronzeHi);
   }
 
   return c;
@@ -652,93 +696,94 @@ _Canvas _makeBadgeBossCrown() {
 
 Map<String, _Canvas> _buildTerrains() => <String, _Canvas>{
       'terrain_grass': _makeHexTile(
-        topBase: _Rgba.hex(0xFF6B8451),
-        rimColor: _Rgba.hex(0xFF425232),
-        borderColor: _Rgba.hex(0xFF53693D),
+        topBase: _Rgba.hex(0xFF779854),
+        rimColor: _Rgba.hex(0xFF4E6334),
+        borderColor: _Rgba.hex(0xFF617F42),
         seed: 1,
         hasGrassBlades: true,
       ),
       'terrain_path': _makeHexTile(
-        topBase: _Rgba.hex(0xFFA9936D),
-        rimColor: _Rgba.hex(0xFF6E5D42),
-        borderColor: _Rgba.hex(0xFF8C7756),
+        topBase: _Rgba.hex(0xFF8A965E),
+        rimColor: _Rgba.hex(0xFF5D533C),
+        borderColor: _Rgba.hex(0xFF747D4D),
         seed: 2,
         hasPathTint: true,
       ),
       'terrain_water': _makeHexTile(
-        topBase: _Rgba.hex(0xFF3E8C9E),
-        rimColor: _Rgba.hex(0xFF235261),
-        borderColor: _Rgba.hex(0xFF2D6D7D),
+        topBase: _Rgba.hex(0xFF4EA8C2),
+        rimColor: _Rgba.hex(0xFF2A5E73),
+        borderColor: _Rgba.hex(0xFF3889A6),
         seed: 3,
         isWater: true,
       ),
       'terrain_bridge': _makeHexTile(
-        topBase: _Rgba.hex(0xFF8A6542),
-        rimColor: _Rgba.hex(0xFF4D3723),
-        borderColor: _Rgba.hex(0xFF5C422A),
+        topBase: _Rgba.hex(0xFF8C6239),
+        rimColor: _Rgba.hex(0xFF4D341F),
+        borderColor: _Rgba.hex(0xFF5E4126),
         seed: 4,
         isBridge: true,
       ),
       'terrain_forest': _makeHexTile(
-        topBase: _Rgba.hex(0xFF435E43),
-        rimColor: _Rgba.hex(0xFF293B2A),
-        borderColor: _Rgba.hex(0xFF334A34),
+        topBase: _Rgba.hex(0xFF486A42),
+        rimColor: _Rgba.hex(0xFF2D422A),
+        borderColor: _Rgba.hex(0xFF385434),
         seed: 5,
         hasForestHint: true,
       ),
       'terrain_bamboo': _makeHexTile(
-        topBase: _Rgba.hex(0xFF527858),
-        rimColor: _Rgba.hex(0xFF324C36),
-        borderColor: _Rgba.hex(0xFF406146),
+        topBase: _Rgba.hex(0xFF548358),
+        rimColor: _Rgba.hex(0xFF335237),
+        borderColor: _Rgba.hex(0xFF426B46),
         seed: 6,
         hasBambooHint: true,
       ),
       'terrain_mountain': _makeHexTile(
-        topBase: _Rgba.hex(0xFF4F5559),
-        rimColor: _Rgba.hex(0xFF2E3235),
-        borderColor: _Rgba.hex(0xFF3C4145),
+        topBase: _Rgba.hex(0xFF555D63),
+        rimColor: _Rgba.hex(0xFF2B2E30),
+        borderColor: _Rgba.hex(0xFF3B4147),
         seed: 7,
         isMountain: true,
       ),
       'terrain_stone': _makeHexTile(
-        topBase: _Rgba.hex(0xFF70706C),
-        rimColor: _Rgba.hex(0xFF484744),
-        borderColor: _Rgba.hex(0xFF585753),
+        topBase: _Rgba.hex(0xFF7A7A73),
+        rimColor: _Rgba.hex(0xFF4A4945),
+        borderColor: _Rgba.hex(0xFF5E5E59),
         seed: 8,
         isPaved: true,
       ),
       'terrain_village_ground': _makeHexTile(
-        topBase: _Rgba.hex(0xFF8D9C5D),
-        rimColor: _Rgba.hex(0xFF576138),
-        borderColor: _Rgba.hex(0xFF717E48),
+        topBase: _Rgba.hex(0xFF96B05E),
+        rimColor: _Rgba.hex(0xFF61703B),
+        borderColor: _Rgba.hex(0xFF7B944A),
         seed: 9,
         hasGrassBlades: true,
+        isVillageMeadow: true,
       ),
       'terrain_town_ground': _makeHexTile(
-        topBase: _Rgba.hex(0xFF8D8576),
-        rimColor: _Rgba.hex(0xFF575248),
-        borderColor: _Rgba.hex(0xFF70695C),
+        topBase: _Rgba.hex(0xFF9A907D),
+        rimColor: _Rgba.hex(0xFF5F584B),
+        borderColor: _Rgba.hex(0xFF7A7161),
         seed: 10,
         isPaved: true,
       ),
       'terrain_palace_floor': _makeHexTile(
-        topBase: _Rgba.hex(0xFFB3A997),
-        rimColor: _Rgba.hex(0xFF756E61),
-        borderColor: _Rgba.hex(0xFF948B7B),
+        topBase: _Rgba.hex(0xFFBFB4A0),
+        rimColor: _Rgba.hex(0xFF7A7263),
+        borderColor: _Rgba.hex(0xFF9C9280),
         seed: 11,
         isPaved: true,
       ),
       'terrain_tomb_floor': _makeHexTile(
-        topBase: _Rgba.hex(0xFF3A4146),
-        rimColor: _Rgba.hex(0xFF21262A),
-        borderColor: _Rgba.hex(0xFF2C3236),
+        topBase: _Rgba.hex(0xFF424A52),
+        rimColor: _Rgba.hex(0xFF23282E),
+        borderColor: _Rgba.hex(0xFF31383F),
         seed: 12,
         isPaved: true,
       ),
       'terrain_mist_wall': _makeHexTile(
-        topBase: _Rgba.hex(0xFFB5C0C4),
-        rimColor: _Rgba.hex(0xFF6B777D),
-        borderColor: _Rgba.hex(0xFF93A0A6),
+        topBase: _Rgba.hex(0xFFCBD6DA),
+        rimColor: _Rgba.hex(0xFF7A8C94),
+        borderColor: _Rgba.hex(0xFFA2B2B8),
         seed: 13,
         isMist: true,
       ),
@@ -818,7 +863,7 @@ void main(List<String> args) {
   final previewIdx = args.indexOf('--preview');
   if (previewIdx != -1 && previewIdx + 1 < args.length) {
     final previewPath = args[previewIdx + 1];
-    final sheet = _Canvas(560, 420);
+    final sheet = _Canvas(560, 620);
     sheet.rect(0, 0, sheet.width, sheet.height, _ink);
     var x = 8;
     var y = 8;
@@ -827,29 +872,48 @@ void main(List<String> args) {
       x += _tileW + 6;
       if (x + _tileW > sheet.width) {
         x = 8;
-        y += _tileH + 6;
+        y += _tileH + 4;
       }
     }
     x = 8;
-    y += _tileH + 16;
+    y += _tileH + 14;
     for (final p in props.values) {
       sheet.blit(p, x, y);
       x += _propSize + 4;
       if (x + _propSize > sheet.width) {
         x = 8;
-        y += _propSize + 6;
+        y += _propSize + 4;
       }
     }
-    x = 8;
-    y += _propSize + 14;
-    for (final icon in pois.values) {
-      sheet.blit(icon, x, y, scale: 1);
-      x += icon.width + 8;
-      if (x + 56 > sheet.width) {
-        x = 8;
-        y += 52;
+
+    // 5x4 interlocking honeycomb diorama verifying zero seams & recessed riverbanks
+    const diorama = <List<String>>[
+      <String>['terrain_mountain', 'terrain_forest', 'terrain_grass', 'terrain_water', 'terrain_forest'],
+      <String>['terrain_village_ground', 'terrain_village_ground', 'terrain_path', 'terrain_bridge', 'terrain_grass'],
+      <String>['terrain_village_ground', 'terrain_path', 'terrain_village_ground', 'terrain_water', 'terrain_bamboo'],
+      <String>['terrain_grass', 'terrain_grass', 'terrain_water', 'terrain_water', 'terrain_grass'],
+    ];
+    final dioOriginX = 24;
+    final dioOriginY = 355;
+    for (var row = 0; row < diorama.length; row++) {
+      final rowShift = row.isOdd ? 31 : 0;
+      for (var col = 0; col < diorama[row].length; col++) {
+        final key = diorama[row][col];
+        final tile = terrains[key]!;
+        sheet.blit(
+          tile,
+          dioOriginX + col * 62 + rowShift,
+          dioOriginY + row * 54,
+        );
       }
     }
+    // Add sample props onto diorama
+    sheet.blit(props['prop_house_thatch']!, dioOriginX + 8, dioOriginY + 42);
+    sheet.blit(props['prop_pine_tree']!, dioOriginX + 68, dioOriginY - 6);
+    sheet.blit(props['prop_well']!, dioOriginX + 70, dioOriginY + 98);
+    sheet.blit(pois['poi_rest_house']!, dioOriginX + 38, dioOriginY + 98);
+    sheet.blit(pois['poi_station_y_quan']!, dioOriginX + 132, dioOriginY + 98);
+
     File(previewPath)
       ..parent.createSync(recursive: true)
       ..writeAsBytesSync(_encodePng(sheet));

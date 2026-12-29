@@ -9,8 +9,8 @@ import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
-import 'package:miles_to_immortality/presentation/widgets/hero_pixel_avatar.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
+import 'package:miles_to_immortality/presentation/widgets/world_map/hero_map_token.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/hex_layout.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/hex_world_painter.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/poi_interaction_sheets.dart';
@@ -38,10 +38,11 @@ class WorldMapScreen extends ConsumerStatefulWidget {
 }
 
 class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   final TransformationController _transformController =
       TransformationController();
   late final AnimationController _cameraAnimController;
+  late final AnimationController _walkAnimController;
   Animation<Matrix4>? _cameraAnimation;
 
   WorldTileAtlas _atlas = const WorldTileAtlas.empty();
@@ -55,6 +56,11 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
   HexPathPlan? _previewPlan;
   MapPoi? _pendingPoiOnArrival;
   Offset? _animatedHeroOffset;
+  List<HexCoord> _walkWaypoints = const <HexCoord>[];
+  List<HexCoord> _walkRemainingSteps = const <HexCoord>[];
+  Set<String>? _walkVisualRevealed;
+  int _lastWalkRevealIdx = 0;
+  double _walkHopOffset = 0.0;
   int _lastFocusSequence = 0;
 
   Timer? _pulseTimer;
@@ -76,6 +82,12 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
           _syncOverviewFlagFromMatrix();
         }
       });
+
+    // Finite walk glide animation (never .repeat()) so pumpAndSettle completes cleanly.
+    _walkAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 160),
+    )..addListener(_onWalkTick);
 
     _transformController.addListener(_syncOverviewFlagFromMatrix);
 
@@ -115,6 +127,7 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
     _transformController.removeListener(_syncOverviewFlagFromMatrix);
     _transformController.dispose();
     _cameraAnimController.dispose();
+    _walkAnimController.dispose();
     if (_ownsAtlas) {
       _atlas.dispose();
     }
@@ -393,9 +406,67 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
     });
   }
 
+  void _onWalkTick() {
+    if (!mounted || !_isWalking || _walkWaypoints.length < 2) {
+      return;
+    }
+    final segCount = _walkWaypoints.length - 1;
+    final scaled = (_walkAnimController.value * segCount).clamp(0.0, segCount.toDouble());
+    final segIdx = math.min(scaled.floor(), segCount - 1);
+    final rawFrac = (scaled - segIdx).clamp(0.0, 1.0);
+    final easedFrac = Curves.easeInOut.transform(rawFrac);
+
+    final p0 = HexLayout.hexToPixel(_walkWaypoints[segIdx], origin: _origin);
+    final p1 = HexLayout.hexToPixel(_walkWaypoints[segIdx + 1], origin: _origin);
+    final nextOffset = Offset.lerp(p0, p1, easedFrac)!;
+    final hop = -math.sin(rawFrac * math.pi) * 5.0;
+
+    final arrivedIdx = rawFrac >= 0.99 ? segIdx + 1 : segIdx;
+    final nextRevealed = _walkVisualRevealed;
+    if (nextRevealed != null && arrivedIdx > _lastWalkRevealIdx) {
+      final latest = ref.read(gameSessionControllerProvider).asData?.value;
+      if (latest != null) {
+        for (var i = _lastWalkRevealIdx + 1; i <= arrivedIdx; i++) {
+          nextRevealed.addAll(
+            HexGridUtils.computeRevealedFrom(
+              origin: _walkWaypoints[i],
+              worldMap: latest.catalog.worldMap,
+              storyFlags: latest.player.storyFlags,
+            ),
+          );
+        }
+      }
+      _lastWalkRevealIdx = arrivedIdx;
+    }
+
+    final remainingStart = (segIdx + 1).clamp(1, _walkWaypoints.length);
+    setState(() {
+      _animatedHeroOffset = nextOffset;
+      _walkHopOffset = hop;
+      _walkRemainingSteps = remainingStart < _walkWaypoints.length
+          ? _walkWaypoints.sublist(remainingStart)
+          : const <HexCoord>[];
+    });
+
+    // Gently keep token inside comfortable 22% viewport margin while gliding
+    final matrix = _transformController.value;
+    final screenPt = MatrixUtils.transformPoint(matrix, nextOffset);
+    final marginX = _viewportSize.width * 0.22;
+    final marginY = _viewportSize.height * 0.24;
+    if (_viewportSize.width > 0 &&
+        _viewportSize.height > 0 &&
+        !_cameraAnimController.isAnimating &&
+        (screenPt.dx < marginX ||
+            screenPt.dx > _viewportSize.width - marginX ||
+            screenPt.dy < marginY ||
+            screenPt.dy > _viewportSize.height - marginY)) {
+      final scale = matrix.storage[0];
+      _jumpCameraTo(nextOffset, scale);
+    }
+  }
+
   Future<void> _executePlannedMove(GameSessionState session) async {
     final plan = _previewPlan;
-    final poiToOpen = _pendingPoiOnArrival;
     if (plan == null || !plan.reachable || plan.steps.isEmpty || _isWalking) {
       return;
     }
@@ -404,8 +475,17 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
       return;
     }
 
+    final startHex = session.player.playerHex;
+    final beforeRevealed = Set<String>.from(session.player.revealedTiles);
+
     setState(() {
       _isWalking = true;
+      _walkWaypoints = <HexCoord>[startHex, ...plan.steps];
+      _walkRemainingSteps = List<HexCoord>.from(plan.steps);
+      _walkVisualRevealed = beforeRevealed;
+      _lastWalkRevealIdx = 0;
+      _animatedHeroOffset = HexLayout.hexToPixel(startHex, origin: _origin);
+      _walkHopOffset = 0.0;
     });
 
     final ok = await ref
@@ -417,35 +497,37 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
     }
 
     if (ok) {
-      for (final step in plan.steps) {
-        if (!mounted) {
-          return;
-        }
-        setState(() {
-          _animatedHeroOffset = HexLayout.hexToPixel(step, origin: _origin);
-        });
-        await Future<void>.delayed(const Duration(milliseconds: 110));
-      }
+      _walkAnimController.duration = Duration(
+        milliseconds: (plan.steps.length * 155).clamp(160, 1400),
+      );
+      await _walkAnimController.forward(from: 0);
     }
 
     if (!mounted) {
       return;
     }
 
+    final pendingOnFinish = _pendingPoiOnArrival;
+
     setState(() {
       _isWalking = false;
       _animatedHeroOffset = null;
+      _walkHopOffset = 0.0;
+      _walkWaypoints = const <HexCoord>[];
+      _walkRemainingSteps = const <HexCoord>[];
+      _walkVisualRevealed = null;
+      _lastWalkRevealIdx = 0;
       _selectedCoord = null;
       _previewPlan = null;
       _pendingPoiOnArrival = null;
     });
 
-    if (ok && poiToOpen != null && mounted) {
+    if (ok && pendingOnFinish != null && mounted) {
       final latest = ref.read(gameSessionControllerProvider).asData?.value;
       if (latest != null) {
         await showPoiInteractionSheet(
           context: context,
-          poi: poiToOpen,
+          poi: pendingOnFinish,
           catalog: latest.catalog,
         );
       }
@@ -604,7 +686,7 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
         _worldBounds = HexLayout.computeWorldBounds(worldMap);
         _origin = Offset(-_worldBounds.left, -_worldBounds.top);
 
-        final revealedKeys = Set<String>.from(player.revealedTiles);
+        final revealedKeys = _walkVisualRevealed ?? Set<String>.from(player.revealedTiles);
         final shroudedKeys = HexGridUtils.computeShroudedKeys(
           revealedKeys: revealedKeys,
           worldMap: worldMap,
@@ -613,6 +695,17 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
 
         final heroWorldPos = _animatedHeroOffset ??
             HexLayout.hexToPixel(player.playerHex, origin: _origin);
+
+        final effectivePreviewPath = _isWalking
+            ? _walkRemainingSteps
+            : (_previewPlan?.steps ?? const <HexCoord>[]);
+        final previewCost = (_isWalking || _previewPlan == null || !_previewPlan!.reachable)
+            ? null
+            : _previewPlan!.totalStepCost;
+        final canAffordPreview = _previewPlan == null ||
+            !_previewPlan!.reachable ||
+            player.stepBank >= _previewPlan!.totalStepCost;
+        final isSelectedBlocked = _previewPlan != null && !_previewPlan!.reachable;
 
         final activeMainQuest = session.catalog.quests
             .where(
@@ -677,27 +770,29 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
                                 questEngine: ref.read(questEngineProvider),
                                 explorationEngine:
                                     ref.read(explorationEngineProvider),
-                                previewPath:
-                                    _previewPlan?.steps ?? const <HexCoord>[],
+                                previewPath: effectivePreviewPath,
                                 selectedCoord: _selectedCoord,
                                 playerRenderPosition: heroWorldPos,
                                 pulseValue: _pulseValue,
+                                previewStepCost: previewCost,
+                                canAffordPreview: canAffordPreview,
+                                isSelectedBlocked: isSelectedBlocked,
                                 focusTarget: session.mapFocusTarget,
                               ),
                             ),
                             if (!_isOverview && worldMap.tiles.isNotEmpty)
                               Positioned(
-                                left: heroWorldPos.dx - 19,
-                                top: heroWorldPos.dy - 46,
+                                left: heroWorldPos.dx - 21,
+                                top: heroWorldPos.dy - 21 - 3 + _walkHopOffset,
                                 child: IgnorePointer(
-                                  child: HeroPixelAvatar(
+                                  child: HeroMapToken(
                                     key: const Key('world_map_hero_avatar'),
                                     weaponItemId:
                                         player.equippedItems[EquipSlot.weapon],
                                     armorItemId:
                                         player.equippedItems[EquipSlot.armor],
-                                    width: 38,
-                                    height: 56,
+                                    diameter: 42.0,
+                                    isWalking: _isWalking,
                                   ),
                                 ),
                               ),

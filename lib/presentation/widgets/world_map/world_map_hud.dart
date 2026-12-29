@@ -4,7 +4,7 @@ import 'package:miles_to_immortality/core/constants/app_theme.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
-import 'package:miles_to_immortality/presentation/widgets/hero_pixel_avatar.dart';
+import 'package:miles_to_immortality/presentation/widgets/world_map/hero_map_token.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/tile_inspect_card.dart';
 
 /// Floating HUD overlay for `WorldMapScreen`, safe for both `360×800` portrait and `800×360` landscape.
@@ -167,26 +167,13 @@ class WorldMapHud extends StatelessWidget {
                           child: _HudBox(
                             child: Row(
                               children: <Widget>[
-                                Container(
-                                  width: compact ? 42 : 48,
-                                  height: compact ? 48 : 54,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.inkBackground,
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: AppColors.bronzeBorder,
-                                    ),
-                                  ),
-                                  clipBehavior: Clip.antiAlias,
-                                  child: HeroPixelAvatar(
-                                    weaponItemId:
-                                        player.equippedItems[EquipSlot.weapon],
-                                    armorItemId:
-                                        player.equippedItems[EquipSlot.armor],
-                                    width: compact ? 42 : 48,
-                                    height: compact ? 48 : 54,
-                                    animate: false,
-                                  ),
+                                HeroMapToken(
+                                  weaponItemId:
+                                      player.equippedItems[EquipSlot.weapon],
+                                  armorItemId:
+                                      player.equippedItems[EquipSlot.armor],
+                                  diameter: compact ? 44 : 50,
+                                  showShadow: false,
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(

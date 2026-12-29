@@ -92,3 +92,11 @@ Bám sát nguồn chân lý tại [AGENTS.md](AGENTS.md) và đặc tả tại [
 - [x] Vẽ lại 4 sprite gỗ thành hình cây trong `tool/generate_resource_sprites.dart` và Visual QA.
 - [x] Cập nhật `GameMessages`, `GameSessionController`, `HexWorldPainter`, `TileInspectCard`, `PoiInteractionSheets`, `HuntTab`, `GatherTab`, `CharacterInventoryScreen`.
 - [x] Cập nhật/mở rộng toàn bộ test, chạy `.\scripts\verify.ps1`, `Independent Diff Reviewer v2.3` 0 Blocker, commit sạch.
+
+## Phase 6.4 — World Map Visual Overhaul v2.4 (Gạch lục giác 2.5D liền khít, đường uốn lượn, sương mù hoàng hôn, huy hiệu nhân vật tròn & di chuyển lướt mượt)
+- [x] Cập nhật `SRS.md` & `PLAN.md` cho giao diện bản đồ v2.4 và `HeroMapToken`.
+- [x] Sửa tỷ lệ tileset `64×88` khớp `HexLayout.hexRadius = 36.0`, hạ lòng sông, tinh chỉnh màu sắc/props trong `tool/generate_world_tiles.dart` + Visual QA diorama `5×4`.
+- [x] Tạo `HeroMapToken` (huy hiệu chân dung tròn viền vàng đồng) và cập nhật chân dung tròn trên `WorldMapHud`.
+- [x] Nâng cấp `HexWorldPainter`: nối đường đất uốn lượn, viền bọt nước, sương mù hoàng hôn + viền sáng biên, đường chấm phát sáng + thẻ chi phí bước nổi trên ô đích.
+- [x] Thêm hoạt ảnh lướt mượt theo từng ô kèm vén sương dần và lia camera nhẹ trong `WorldMapScreen`.
+- [x] Kiểm tra `.\scripts\verify.ps1`, `Independent Diff Reviewer v2.4` 0 Blocker, commit sạch.

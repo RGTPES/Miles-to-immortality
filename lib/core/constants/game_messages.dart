@@ -48,6 +48,8 @@ class GameMessages {
   static String worldMapConfirmMoveButton(int cost) =>
       'Đi tới (-$cost bước)';
 
+  static String worldMapFloatingStepCost(int cost) => '$cost bước';
+
   static String worldMapMovePreviewLabel(int stepsCount, int cost, bool canAfford) {
     final base = '$stepsCount ô • $cost bước';
     return canAfford ? base : '$base ($worldMapNotEnoughStepsShort)';
