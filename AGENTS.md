@@ -29,7 +29,7 @@ Tài liệu này là nguồn chân lý duy nhất (Single Source of Truth) cho m
 4. **Bảng chi phí di chuyển & Hành Lực:**
    - Di chuyển trên bản đồ lục giác (`world_map.json`): tiêu hao **Bước Chân** từ `step_bank` — bước vào **ô chưa vén sương mù** tốn **`150 bước/ô`** (tự vén tầm nhìn BFS giới hạn `depth <= 2`, dừng tại `mist_wall` và cổng khóa); bước vào **ô đã vén sương mù** tốn **`25 bước/ô`**. Bỏ dịch chuyển tức thời `0 AP` và bỏ `unlock_ap_cost` bằng AP khi qua cổng (chỉ cần đủ `story_flags`).
    - Đối thoại NPC, nhận/trả nhiệm vụ *(phải đứng ngay trên ô NPC `hexDistance == 0`)*, đánh quái/Boss cốt truyện, **chế tác (bào chế thuốc, rèn trang bị)**, **nghỉ ngơi tại Nhà Nghỉ / Khách Điếm** *(tốn Bạc hồi đầy Sinh Lực)*: `0 AP` *(chế tác chỉ tiêu hao Bạc và Nguyên liệu)*.
-   - Thu thập (Hái thuốc, Khai khoáng, Câu cá, Chặt gỗ): `1 AP / lượt`.
+   - Thu thập (Hái thuốc, Khai khoáng, Câu cá, Chặt gỗ): `1 AP / lượt` *(mỗi điểm thu thập giới hạn **`2–3` lượt** trước khi cạn kiệt; hồi lại khi đi bộ `150 bước`, nghỉ tại Nhà Nghỉ, hoặc sang ngày mới; tích hợp **Cấp Kỹ Năng Thu Thập** `Hái Lượm`, `Đào Quặng`, `Chặt Gỗ`, `Câu Cá` Lv 1–8)*.
    - Khám phá Bí cảnh ẩn: `2 - 3 AP` (Kỳ ngộ đột hiện `0 AP` cấp sự kiện, lựa chọn `0 - 3 AP`).
    - Bế quan tu luyện (tùy chọn đổi trực tiếp lấy Tu Vi): `1 - 5 AP`.
 
@@ -63,7 +63,7 @@ Tài liệu này là nguồn chân lý duy nhất (Single Source of Truth) cho m
 ### D. Hệ Thống Trang Bị & Bản Đồ Lục Giác 9 Khu Vực Vùng 1 (`Biên Hoang Chi Địa`)
 - **Giới hạn 3 ô trang bị cố định (MVP):** `weapon`, `armor`, `accessory`. Điều kiện mặc: `player.lv >= req.lv`, `player.str >= req.req_str`, `player.dex >= req.req_dex`.
 - **9 Khu vực nối liền trên bản đồ hex (`assets/data/world_map.json`):** `node_01_thanh_khe_thon`, `node_02_bo_suoi_thanh_khe`, `node_03_rung_sau_ngoai_vi`, `node_04_hac_thach_tran`, `node_05_trai_son_tac`, `node_06_lac_nhat_vo_phu`, `node_07_hoang_do_thien_khai`, `node_08_hoang_lang_cam_dia`, `node_09_hoang_that_mat_that`.
-- **Tương tác POI & Nhiệm Vụ (v2.2):** Mọi thao tác NPC, thu thập (hái thuốc, khai khoáng, câu cá, chặt gỗ), quái/Boss, trạm chế tác, **nhà nghỉ (`rest`)** và bí cảnh ẩn yêu cầu đứng ngay trên ô POI (**`hexDistance == 0`**). Danh sách nhiệm vụ tách riêng ở tab `Nhiệm Vụ`, nhưng bắt buộc đi bộ quay lại đứng trên ô NPC trên bản đồ để Nhận/Trả nhiệm vụ.
+- **Tương tác POI & Nhiệm Vụ (v2.3):** Mọi thao tác NPC, thu thập (hái thuốc, khai khoáng, câu cá, chặt gỗ), quái/Boss, trạm chế tác, **nhà nghỉ (`rest`)** và bí cảnh ẩn yêu cầu đứng ngay trên ô POI (**`hexDistance == 0`**). **Mỗi quái thường và Boss có đúng 1 ô `enemy` riêng trên bản đồ** (bỏ bãi săn ngẫu nhiên `hunt_pool`). Địa hình đặt điểm thu thập khớp thực tế: **cá ở ô `water` nông đi vào được**, **thảo dược & cây gỗ ở đất/cỏ/rừng tự nhiên**, **quặng ở đất đá**. Danh sách nhiệm vụ tách riêng ở tab `Nhiệm Vụ`, nhưng bắt buộc đi bộ quay lại đứng trên ô NPC trên bản đồ để Nhận/Trả nhiệm vụ.
 
 ## 4. Ràng Buộc Thế Giới Quan & Quy Ước Code
 - **Lore Guardrails:** Vùng 1 (Nút 1–8) thuần võ lâm phàm tục, cấm đưa tiên gia/pháp bảo vào sớm. NVC là người chuyển sinh từ Trái Đất, bị khóa ký ức kiếp trước và Mệnh Tủy cũ ngủ say; cấm nhắc tới *Thiên Lô*, *Mệnh Tủy*, *Đại Kiếp Thu Hoạch* ở Vùng 1 (chỉ cài cắm ẩn ý qua bức tường sương mù sau làng và thủ ký Tiên Đế ở Nút 9).

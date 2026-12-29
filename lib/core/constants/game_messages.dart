@@ -97,10 +97,6 @@ class GameMessages {
   static const String tileInspectNpcReady = 'Sẵn sàng trả nhiệm vụ (?)';
   static const String tileInspectNpcAvailable = 'Có nhiệm vụ mới (!)';
   static const String tileInspectNpcTalk = 'Có thể đối thoại (0 AP)';
-  static const String tileInspectHuntPoolTitle = 'Bãi Săn Quái Ngẫu Nhiên';
-  static const String tileInspectHuntPoolHint =
-      'Tới nơi để gặp ngẫu nhiên quái thường (0 AP)';
-  static const String tileInspectRandomButton = 'Săn Quái Ngẫu Nhiên (0 AP)';
   static const String tileInspectStationCraftZeroAp = 'Chế tác: 0 AP';
   static const String tileInspectGatherHint = 'Thu thập nguyên liệu';
   static const String tileInspectHiddenSiteTitle = 'Bí Cảnh Ẩn';
@@ -108,10 +104,46 @@ class GameMessages {
   static const String tileInspectCurrentPos = 'Vị trí hiện tại của bạn';
   static const String tileInspectOpenNowButton = 'Tương tác ngay';
   static const String tileInspectRouteBlocked = 'Chưa thể đi tới ô này';
-  static const String huntRandomSectionTitle = 'Quái thường có thể gặp';
-  static const String huntPoolModalTitle = 'Bãi Săn Quái Ngẫu Nhiên';
 
-  // v2.2 Rest House / Inn & Detailed Gather Feedback
+  // v2.2 & v2.3 Rest House, Gather Charges & Gather Skills
+  static const String gatherSkillsSectionTitle = 'Kỹ Năng Thu Thập';
+  static const String gatherDepletedLabel = 'Đã cạn kiệt';
+  static const String gatherSkillMaxLabel = 'Đạt cấp tối đa';
+
+  static String gatherSkillName(GatherSkillType skill) {
+    switch (skill) {
+      case GatherSkillType.herbalism:
+        return 'Hái Lượm';
+      case GatherSkillType.mining:
+        return 'Đào Quặng';
+      case GatherSkillType.woodcutting:
+        return 'Chặt Gỗ';
+      case GatherSkillType.fishing:
+        return 'Câu Cá';
+    }
+  }
+
+  static String gatherChargesLabel(int remaining, int max) =>
+      'Còn $remaining/$max lượt';
+
+  static String gatherRespawnHint(int steps) =>
+      'Đi bộ thêm $steps bước, nghỉ Nhà Nghỉ hoặc sang ngày mới để hồi lại.';
+
+  static String gatherSkillLevelBadge(String skillName, int lv) =>
+      '$skillName · Lv $lv';
+
+  static String gatherSkillRequiredLabel(
+    String skillName,
+    int requiredLv,
+    int currentLv,
+  ) =>
+      'Cần $skillName Lv $requiredLv (hiện Lv $currentLv)';
+
+  static String gatherSkillExpProgress(int exp, int needed) =>
+      'KN: $exp / $needed';
+
+  static String gatherSkillBonusSummary(int dropPct, bool hasBonusQty) =>
+      '+$dropPct% tỷ lệ rơi${hasBonusQty ? ' • +1 sản lượng' : ''}';
   static const String restHouseDefaultTitle = 'Nhà Nghỉ';
   static const String restHouseDescription =
       'Thuê phòng nghỉ ngơi để hồi đầy toàn bộ Sinh Lực (0 AP).';

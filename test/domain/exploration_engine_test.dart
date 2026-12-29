@@ -253,7 +253,12 @@ void main() {
       expect(pityHit.success, isTrue);
       expect(pityHit.state.currentAp, 0);
       expect(pityHit.droppedItems.single.itemId, 'item_mat_co_chi_huyet');
-      expect(pityHit.message, 'Thu thập được: Cỏ Chỉ Huyết x1.');
+      expect(pityHit.message, contains('Thu thập được: Cỏ Chỉ Huyết x1'));
+      expect(pityHit.message, contains('+15 KN Hái Lượm'));
+      expect(pityHit.skillExpGained, 15);
+      expect(pityHit.skillLeveledUp, isTrue);
+      expect(pityHit.newSkillLv, 2);
+      expect(pityHit.state.gatherSkillLevel(GatherSkillType.herbalism), 2);
       expect(
         pityHit.state.pityCounters['gather_herbs_node_02:item_mat_co_chi_huyet'],
         0,
@@ -774,6 +779,170 @@ void main() {
       expect(ok.state.currentAp, 3);
       expect(ok.message, contains('20'));
       expect(ok.message, contains('5'));
+    });
+
+    test('enforces max gather charges (2-3x), depletes cleanly, respawns on walking 150 steps or Inn rest, and checks gather skill levels & +1 bonus yield', () {
+      const node = NodeDefinition(
+        nodeId: 'node_test_gather',
+        name: 'Rừng Thử Nghiệm',
+        recommendedLv: 1,
+        unlockApCost: 0,
+        requiredFlags: <String>[],
+        connectedNodes: <String>[],
+        gatherActivities: <GatherActivity>[
+          GatherActivity(
+            activityId: 'gather_wood_test',
+            name: 'Chặt cây thử',
+            apCost: 1,
+            skillType: GatherSkillType.woodcutting,
+            requiredSkillLv: 1,
+            maxCharges: 2,
+            lootTable: <LootDropEntry>[
+              LootDropEntry(
+                itemId: 'item_mat_co_chi_huyet',
+                dropRate: 1.0,
+                minQty: 1,
+                maxQty: 1,
+                pityLimit: 1,
+              ),
+            ],
+          ),
+          GatherActivity(
+            activityId: 'gather_wood_high',
+            name: 'Chặt cây bậc cao',
+            apCost: 1,
+            skillType: GatherSkillType.woodcutting,
+            requiredSkillLv: 2,
+            maxCharges: 2,
+            lootTable: <LootDropEntry>[
+              LootDropEntry(
+                itemId: 'item_mat_co_chi_huyet',
+                dropRate: 1.0,
+                minQty: 1,
+                maxQty: 1,
+                pityLimit: 1,
+              ),
+            ],
+          ),
+        ],
+        secretEvents: <SecretEventDefinition>[],
+        enemyIds: <String>[],
+        npcIds: <String>[],
+        description: 'Test.',
+      );
+
+      final map = WorldMapDefinition(
+        mapId: 'respawn_map',
+        regionName: 'Test',
+        visionRadius: 2,
+        zones: const <MapZone>[
+          MapZone(
+            zoneId: 'node_test_gather',
+            name: 'Test',
+            isHub: true,
+            labelQ: 0,
+            labelR: 0,
+            spawnQ: 0,
+            spawnR: 0,
+          ),
+        ],
+        tiles: const <HexTile>[
+          HexTile(q: 0, r: 0, zoneId: 'node_test_gather', terrain: HexTerrain.grass, walkable: true),
+          HexTile(q: 1, r: 0, zoneId: 'node_test_gather', terrain: HexTerrain.grass, walkable: true),
+        ],
+        pois: const <MapPoi>[],
+      );
+
+      var state = PlayerState.initial(initialDate: '2026-12-29').copyWith(
+        currentAp: 10,
+        silver: 50,
+        currentHp: 10,
+        stepBank: 500,
+        revealedTiles: const <String>['0,0'], // (1,0) unrevealed => 150 steps
+      );
+
+      // Skill Lv 1 cannot gather Lv 2 wood node
+      final locked = engine.gather(
+        state: state,
+        node: node,
+        activityId: 'gather_wood_high',
+        itemsById: itemsById,
+        random: _FixedRandom(0.0),
+      );
+      expect(locked.success, isFalse);
+      expect(locked.state.currentAp, 10);
+
+      // Gather 2 times -> depletes after 2nd charge, also levels woodcutting 1 -> 2 (15+15=30 EXP)
+      final g1 = engine.gather(
+        state: state,
+        node: node,
+        activityId: 'gather_wood_test',
+        itemsById: itemsById,
+        random: _FixedRandom(0.0),
+      );
+      expect(g1.success, isTrue);
+      expect(engine.remainingGatherCharges(state: g1.state, activity: node.gatherActivities.first), 1);
+
+      final g2 = engine.gather(
+        state: g1.state,
+        node: node,
+        activityId: 'gather_wood_test',
+        itemsById: itemsById,
+        random: _FixedRandom(0.0),
+      );
+      expect(g2.success, isTrue);
+      expect(g2.skillLeveledUp, isTrue);
+      expect(g2.state.gatherSkillLevel(GatherSkillType.woodcutting), 2);
+      expect(engine.remainingGatherCharges(state: g2.state, activity: node.gatherActivities.first), 0);
+      expect(g2.state.gatherRemainingRespawnSteps('gather_wood_test'), 150);
+
+      // 3rd attempt rejected without consuming AP
+      final depleted = engine.gather(
+        state: g2.state,
+        node: node,
+        activityId: 'gather_wood_test',
+        itemsById: itemsById,
+        random: _FixedRandom(0.0),
+      );
+      expect(depleted.success, isFalse);
+      expect(depleted.state.currentAp, g2.state.currentAp);
+
+      // Walking 150 steps (stepping onto unrevealed (1,0)) replenishes the node!
+      final walked = engine.moveAlongPath(
+        state: g2.state,
+        path: const <HexCoord>[HexCoord(1, 0)],
+        worldMap: map,
+      );
+      expect(walked.success, isTrue);
+      expect(
+        engine.remainingGatherCharges(state: walked.state, activity: node.gatherActivities.first),
+        2,
+      );
+
+      // Skill Lv 3 (+2 above req Lv 1) grants +1 bonus yield!
+      final lv3 = walked.state.copyWith(
+        gatherSkillLevels: const <String, int>{'woodcutting': 3},
+        gatherChargesUsed: const <String, int>{'gather_wood_test': 2},
+        gatherRespawnSteps: const <String, int>{'gather_wood_test': 120},
+      );
+      final rested = engine.restAtInn(
+        state: lv3,
+        silverCost: 5,
+        derived: const DerivedStats(str: 2, dex: 2, con: 2, spi: 0, maxHp: 20, atk: 2, def: 1, spd: 2),
+      );
+      expect(rested.success, isTrue);
+      expect(rested.state.gatherChargesUsed, isEmpty);
+      expect(rested.state.gatherRespawnSteps, isEmpty);
+
+      final bonusGather = engine.gather(
+        state: rested.state,
+        node: node,
+        activityId: 'gather_wood_test',
+        itemsById: itemsById,
+        random: _FixedRandom(0.0),
+      );
+      expect(bonusGather.success, isTrue);
+      expect(bonusGather.droppedItems.single.quantity, 2); // base 1 + 1 bonus!
     });
   });
 }

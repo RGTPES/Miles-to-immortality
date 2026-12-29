@@ -103,6 +103,7 @@ void main() {
           'milestone_2000_exp': 50,
           'secluded_cultivation_exp_per_ap': 25,
         },
+        'gather_skills': GatherSkillsConfig.defaults.toJson(),
         'levels': <Map<String, dynamic>>[
           <String, dynamic>{
             'lv': 1,
@@ -141,6 +142,9 @@ void main() {
           <String, dynamic>{
             'activity_id': 'gather_herbs_node_02',
             'name': 'Hái thảo dược ven suối',
+            'skill_type': 'herbalism',
+            'required_skill_lv': 1,
+            'max_charges': 3,
             'ap_cost': 1,
             'loot_table': <Map<String, dynamic>>[
               <String, dynamic>{
@@ -288,16 +292,34 @@ void main() {
       final roundTrip = PlayerState.fromJson(state.toJson());
       expect(roundTrip.toJson(), equals(state.toJson()));
 
-      // Legacy v1.2 JSON without v2.0 hex/stepBank keys
+      // Legacy v1.2 JSON without v2.0 hex/stepBank keys or v2.3 gather skill keys
       final legacyJson = state.toJson()
         ..remove('step_bank')
         ..remove('player_hex_q')
         ..remove('player_hex_r')
-        ..remove('revealed_tiles');
+        ..remove('revealed_tiles')
+        ..remove('gather_skill_levels')
+        ..remove('gather_skill_exp')
+        ..remove('gather_charges_used')
+        ..remove('gather_respawn_steps');
       final migrated = PlayerState.fromJson(legacyJson);
       expect(migrated.stepBank, 500);
       expect(migrated.playerHex, const HexCoord(0, 0));
       expect(migrated.revealedTiles, isEmpty);
+      expect(migrated.gatherSkillLevel(GatherSkillType.herbalism), 1);
+      expect(migrated.gatherSkillExpFor(GatherSkillType.woodcutting), 0);
+      expect(migrated.gatherUsedCharges('gather_wood_node_01'), 0);
+      expect(migrated.gatherRemainingRespawnSteps('gather_wood_node_01'), 0);
+
+      // GatherSkillsConfig & GatherActivity defaults/serialization
+      const cfg = GatherSkillsConfig.defaults;
+      expect(GatherSkillsConfig.fromJson(cfg.toJson()).maxLv, 8);
+      expect(cfg.expNeededForNextLevel(1), 30);
+      expect(cfg.expNeededForNextLevel(8), 0);
+      expect(GatherSkillType.inferFromActivityId('gather_fish_node_01'), GatherSkillType.fishing);
+      expect(GatherSkillType.inferFromActivityId('gather_ore_node_02'), GatherSkillType.mining);
+      expect(GatherSkillType.inferFromActivityId('gather_wood_node_03'), GatherSkillType.woodcutting);
+      expect(GatherSkillType.inferFromActivityId('gather_herbs_node_01'), GatherSkillType.herbalism);
     });
 
     test('WorldMapDefinition and HexCoord serialize cleanly', () {

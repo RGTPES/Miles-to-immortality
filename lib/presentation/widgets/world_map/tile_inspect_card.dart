@@ -312,81 +312,6 @@ class TileInspectCard extends StatelessWidget {
           ],
         );
 
-      case MapPoiType.huntPool:
-        final node = catalog.nodesById[activePoi.zoneId];
-        final normalEnemies = (node?.enemyIds ?? const <String>[])
-            .map((String id) => catalog.enemiesById[id])
-            .whereType<EnemyDefinition>()
-            .where((EnemyDefinition e) => !e.isBoss)
-            .toList();
-        final minLv = normalEnemies.isEmpty
-            ? 1
-            : normalEnemies
-                .map((EnemyDefinition e) => e.lv)
-                .reduce((int a, int b) => a < b ? a : b);
-        final maxLv = normalEnemies.isEmpty
-            ? 1
-            : normalEnemies
-                .map((EnemyDefinition e) => e.lv)
-                .reduce((int a, int b) => a > b ? a : b);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    GameMessages.tileInspectHuntPoolTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: AppColors.parchmentText,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                StatusPill(
-                  label: GameMessages.tileInspectLvRange(minLv, maxLv),
-                  color: AppColors.cinnabarAccent,
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '$zoneName • ${GameMessages.tileInspectHuntPoolHint}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: AppColors.bronzeBorder,
-              ),
-            ),
-            if (normalEnemies.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: <Widget>[
-                  for (final enemy in normalEnemies)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        _enemySprite(enemy.enemyId, size: 28),
-                        const SizedBox(width: 4),
-                        Text(
-                          enemy.name,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: AppColors.parchmentText,
-                          ),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ],
-          ],
-        );
-
       case MapPoiType.enemy:
         final enemy = catalog.enemiesById[activePoi.targetId];
         if (enemy == null) {
@@ -522,6 +447,18 @@ class TileInspectCard extends StatelessWidget {
             activity != null && activity.lootTable.isNotEmpty
                 ? activity.lootTable.first.itemId
                 : null;
+        final remaining = activity == null
+            ? 0
+            : explorationEngine.remainingGatherCharges(
+                state: player,
+                activity: activity,
+              );
+        final maxCharges = activity?.maxCharges ?? 3;
+        final skillType = activity?.effectiveSkillType ?? GatherSkillType.herbalism;
+        final skillName = GameMessages.gatherSkillName(skillType);
+        final playerSkillLv = player.gatherSkillLevel(skillType);
+        final reqSkillLv = activity?.requiredSkillLv ?? 1;
+        final meetsSkill = playerSkillLv >= reqSkillLv;
         final drops = activity == null
             ? ''
             : activity.lootTable
@@ -541,19 +478,24 @@ class TileInspectCard extends StatelessWidget {
                 color: AppColors.inkBackground,
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: AppColors.bronzeBorder.withValues(alpha: 0.7),
+                  color: remaining > 0
+                      ? AppColors.bronzeBorder.withValues(alpha: 0.7)
+                      : AppColors.cinnabarAccent.withValues(alpha: 0.7),
                 ),
               ),
-              child: Image.asset(
-                ResourceAppearance.assetFor(primaryItemId ?? ''),
-                width: 32,
-                height: 32,
-                filterQuality: FilterQuality.none,
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => const Icon(
-                  Icons.spa_outlined,
-                  size: 18,
-                  color: AppColors.jadeAccent,
+              child: Opacity(
+                opacity: remaining > 0 ? 1.0 : 0.45,
+                child: Image.asset(
+                  ResourceAppearance.assetFor(primaryItemId ?? ''),
+                  width: 32,
+                  height: 32,
+                  filterQuality: FilterQuality.none,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.spa_outlined,
+                    size: 18,
+                    color: AppColors.jadeAccent,
+                  ),
                 ),
               ),
             ),
@@ -577,22 +519,26 @@ class TileInspectCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       StatusPill(
-                        label: GameMessages.secludedApChip(activity?.apCost ?? 1),
-                        color: AppColors.jadeAccent,
+                        label: remaining > 0
+                            ? GameMessages.gatherChargesLabel(remaining, maxCharges)
+                            : GameMessages.gatherDepletedLabel,
+                        color: remaining > 0
+                            ? AppColors.jadeAccent
+                            : AppColors.cinnabarAccent,
                       ),
                     ],
                   ),
-                  if (drops.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 2),
-                    Text(
-                      '$zoneName • ${GameMessages.gatherDropsLabel(drops)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: AppColors.bronzeBorder,
-                      ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${GameMessages.gatherSkillRequiredLabel(skillName, reqSkillLv, playerSkillLv)}${drops.isNotEmpty ? ' • $drops' : ''}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: meetsSkill
+                          ? AppColors.bronzeBorder
+                          : AppColors.cinnabarAccent,
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),

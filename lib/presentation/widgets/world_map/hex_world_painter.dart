@@ -239,15 +239,30 @@ class HexWorldPainter extends CustomPainter {
     switch (poi.type) {
       case MapPoiType.gather:
         final node = catalog.nodesById[poi.zoneId];
+        GatherActivity? activity;
         String? primaryItemId;
         if (node != null) {
           for (final a in node.gatherActivities) {
-            if (a.activityId == poi.targetId && a.lootTable.isNotEmpty) {
-              primaryItemId = a.lootTable.first.itemId;
+            if (a.activityId == poi.targetId) {
+              activity = a;
+              if (a.lootTable.isNotEmpty) {
+                primaryItemId = a.lootTable.first.itemId;
+              }
               break;
             }
           }
         }
+        final isDepleted = activity != null &&
+            explorationEngine.remainingGatherCharges(
+                  state: player,
+                  activity: activity,
+                ) <=
+                0;
+        final gatherPaint = isDepleted
+            ? (Paint()
+              ..filterQuality = FilterQuality.none
+              ..color = const Color.fromRGBO(255, 255, 255, 0.35))
+            : pixelPaint;
         _drawShadow(canvas, center, rx: 13, ry: 4.5);
         final img = atlas.resourceImage(primaryItemId ?? '');
         if (img != null) {
@@ -257,13 +272,16 @@ class HexWorldPainter extends CustomPainter {
             anchor: Offset(center.dx, center.dy + 10),
             width: 34,
             height: 34,
-            paint: pixelPaint,
+            paint: gatherPaint,
           );
         } else {
           canvas.drawCircle(
             Offset(center.dx, center.dy - 4),
             8,
-            Paint()..color = AppColors.jadeAccent,
+            Paint()
+              ..color = isDepleted
+                  ? AppColors.bronzeBorder.withValues(alpha: 0.45)
+                  : AppColors.jadeAccent,
           );
         }
 
@@ -284,6 +302,18 @@ class HexWorldPainter extends CustomPainter {
               ..color = AppColors.cinnabarAccent.withValues(alpha: 0.72)
               ..style = PaintingStyle.stroke
               ..strokeWidth = 2.0,
+          );
+        } else {
+          canvas.drawOval(
+            Rect.fromCenter(
+              center: Offset(center.dx, center.dy + 6),
+              width: 30,
+              height: 11,
+            ),
+            Paint()
+              ..color = AppColors.bronzeBorder.withValues(alpha: 0.75)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.6,
           );
         }
         _drawShadow(canvas, center, rx: isBoss ? 15 : 12, ry: 5);
@@ -315,48 +345,6 @@ class HexWorldPainter extends CustomPainter {
           canvas.drawCircle(
             Offset(center.dx, center.dy - 8),
             isBoss ? 11 : 8,
-            Paint()..color = AppColors.cinnabarAccent,
-          );
-        }
-
-      case MapPoiType.huntPool:
-        final node = catalog.nodesById[poi.zoneId];
-        final normalEnemies = (node?.enemyIds ?? const <String>[])
-            .map((String id) => catalog.enemiesById[id])
-            .whereType<EnemyDefinition>()
-            .where((EnemyDefinition e) => !e.isBoss)
-            .toList();
-        if (normalEnemies.isEmpty) {
-          return;
-        }
-        final trailing = int.tryParse(poi.poiId.split('_').last) ?? 0;
-        final showcase = normalEnemies[trailing % normalEnemies.length];
-        canvas.drawOval(
-          Rect.fromCenter(
-            center: Offset(center.dx, center.dy + 6),
-            width: 30,
-            height: 11,
-          ),
-          Paint()
-            ..color = AppColors.bronzeBorder.withValues(alpha: 0.75)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.6,
-        );
-        _drawShadow(canvas, center, rx: 12, ry: 4.5);
-        final img = atlas.enemyImage(showcase.enemyId);
-        if (img != null) {
-          _drawSprite(
-            canvas,
-            img,
-            anchor: Offset(center.dx, center.dy + 9 + bob * 0.35),
-            width: 36,
-            height: 36,
-            paint: pixelPaint,
-          );
-        } else {
-          canvas.drawCircle(
-            Offset(center.dx, center.dy - 8),
-            8,
             Paint()..color = AppColors.cinnabarAccent,
           );
         }

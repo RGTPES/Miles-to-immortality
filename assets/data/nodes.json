@@ -21,7 +21,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "herbalism",
+        "required_skill_lv": 1,
+        "max_charges": 3
       },
       {
         "activity_id": "gather_fish_node_01",
@@ -35,7 +38,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "fishing",
+        "required_skill_lv": 1,
+        "max_charges": 3
       },
       {
         "activity_id": "gather_wood_node_01",
@@ -49,7 +55,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "woodcutting",
+        "required_skill_lv": 1,
+        "max_charges": 3
       }
     ],
     "secret_events": [
@@ -160,7 +169,10 @@
             "max_qty": 2,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "herbalism",
+        "required_skill_lv": 1,
+        "max_charges": 3
       },
       {
         "activity_id": "gather_fish_node_02",
@@ -174,7 +186,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "fishing",
+        "required_skill_lv": 1,
+        "max_charges": 3
       },
       {
         "activity_id": "gather_ore_node_02",
@@ -188,7 +203,10 @@
             "max_qty": 2,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "mining",
+        "required_skill_lv": 1,
+        "max_charges": 3
       },
       {
         "activity_id": "gather_wood_node_02",
@@ -202,7 +220,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "woodcutting",
+        "required_skill_lv": 1,
+        "max_charges": 3
       }
     ],
     "secret_events": [
@@ -328,7 +349,10 @@
             "max_qty": 1,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "herbalism",
+        "required_skill_lv": 2,
+        "max_charges": 3
       },
       {
         "activity_id": "gather_fish_node_03",
@@ -342,7 +366,10 @@
             "max_qty": 2,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "fishing",
+        "required_skill_lv": 2,
+        "max_charges": 3
       },
       {
         "activity_id": "gather_ore_node_03",
@@ -356,7 +383,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "mining",
+        "required_skill_lv": 2,
+        "max_charges": 3
       },
       {
         "activity_id": "gather_wood_node_03",
@@ -370,7 +400,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "woodcutting",
+        "required_skill_lv": 2,
+        "max_charges": 3
       }
     ],
     "secret_events": [
@@ -485,7 +518,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "mining",
+        "required_skill_lv": 2,
+        "max_charges": 3
       },
       {
         "activity_id": "gather_herbs_node_04",
@@ -506,7 +542,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "herbalism",
+        "required_skill_lv": 2,
+        "max_charges": 3
       },
       {
         "activity_id": "gather_wood_node_04",
@@ -520,7 +559,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "woodcutting",
+        "required_skill_lv": 2,
+        "max_charges": 3
       }
     ],
     "secret_events": [],
@@ -573,7 +615,10 @@
             "max_qty": 2,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "mining",
+        "required_skill_lv": 3,
+        "max_charges": 2
       },
       {
         "activity_id": "gather_herbs_node_05",
@@ -594,7 +639,10 @@
             "max_qty": 1,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "herbalism",
+        "required_skill_lv": 3,
+        "max_charges": 2
       },
       {
         "activity_id": "gather_wood_node_05",
@@ -608,7 +656,10 @@
             "max_qty": 2,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "woodcutting",
+        "required_skill_lv": 3,
+        "max_charges": 2
       }
     ],
     "secret_events": [
@@ -726,7 +777,10 @@
             "max_qty": 2,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "herbalism",
+        "required_skill_lv": 3,
+        "max_charges": 2
       },
       {
         "activity_id": "gather_fish_node_06",
@@ -740,7 +794,10 @@
             "max_qty": 2,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "fishing",
+        "required_skill_lv": 3,
+        "max_charges": 2
       },
       {
         "activity_id": "gather_ore_node_06",
@@ -754,7 +811,10 @@
             "max_qty": 2,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "mining",
+        "required_skill_lv": 3,
+        "max_charges": 2
       },
       {
         "activity_id": "gather_wood_node_06",
@@ -768,7 +828,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "woodcutting",
+        "required_skill_lv": 3,
+        "max_charges": 2
       }
     ],
     "secret_events": [
@@ -887,7 +950,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "mining",
+        "required_skill_lv": 4,
+        "max_charges": 2
       },
       {
         "activity_id": "gather_herbs_node_07",
@@ -901,7 +967,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "herbalism",
+        "required_skill_lv": 4,
+        "max_charges": 2
       },
       {
         "activity_id": "gather_fish_node_07",
@@ -915,7 +984,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "fishing",
+        "required_skill_lv": 4,
+        "max_charges": 2
       },
       {
         "activity_id": "gather_wood_node_07",
@@ -929,7 +1001,10 @@
             "max_qty": 2,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "woodcutting",
+        "required_skill_lv": 4,
+        "max_charges": 2
       }
     ],
     "secret_events": [
@@ -1044,7 +1119,10 @@
             "max_qty": 2,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "herbalism",
+        "required_skill_lv": 4,
+        "max_charges": 2
       },
       {
         "activity_id": "gather_fish_node_08",
@@ -1058,7 +1136,10 @@
             "max_qty": 2,
             "pity_limit": 3
           }
-        ]
+        ],
+        "skill_type": "fishing",
+        "required_skill_lv": 4,
+        "max_charges": 2
       },
       {
         "activity_id": "gather_ore_node_08",
@@ -1072,7 +1153,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "mining",
+        "required_skill_lv": 4,
+        "max_charges": 2
       },
       {
         "activity_id": "gather_wood_node_08",
@@ -1086,7 +1170,10 @@
             "max_qty": 2,
             "pity_limit": 2
           }
-        ]
+        ],
+        "skill_type": "woodcutting",
+        "required_skill_lv": 4,
+        "max_charges": 2
       }
     ],
     "secret_events": [

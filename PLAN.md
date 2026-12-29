@@ -84,3 +84,11 @@ Bám sát nguồn chân lý tại [AGENTS.md](AGENTS.md) và đặc tả tại [
 - [x] Sinh bộ sprite tài nguyên (`assets/images/resources/*.png`) & sprite POI đặt trực tiếp trên ô (`assets/images/world/*.png`), chạy Visual QA contact sheet.
 - [x] Cập nhật controller, `GameMessages`, `WorldTileAtlas`, `HexWorldPainter`, `WorldMapScreen`, `TileInspectCard`, `GatherTab`, thêm `RestHouseTab` và nối sheet.
 - [x] Cập nhật/mở rộng toàn bộ test, chạy `.\scripts\verify.ps1`, `Independent Diff Reviewer v2.2` 0 Blocker, commit sạch.
+
+## Phase 6.3 — Playtest Overhaul v2.3 (Giới hạn lượt 2–3x, Kỹ năng thu thập Lv 1–8, Gỗ hình cây, Địa hình khớp thực tế & Quái riêng từng ô)
+- [x] Cập nhật `AGENTS.md`, `SRS.md`, `PLAN.md` cho giới hạn lượt, kỹ năng thu thập, bỏ `hunt_pool`, và địa hình cá/thảo dược/cây/quặng.
+- [x] Thêm `gather_skills` vào `stats_progression.json`, `skill_type`/`required_skill_lv`/`max_charges` vào `nodes.json`, tái sinh `world_map.json` (1-1 `enemy`, cá trên `water`, thảo dược/cây trên cỏ/rừng, quặng trên đá).
+- [x] Cập nhật domain models/engines (`GatherSkillType`, `GatherSkillsConfig`, `PlayerState` v2.3, bỏ `MapPoiType.huntPool`, `LootRoller`, `ExplorationEngine`, `HealthStepCalculator`).
+- [x] Vẽ lại 4 sprite gỗ thành hình cây trong `tool/generate_resource_sprites.dart` và Visual QA.
+- [x] Cập nhật `GameMessages`, `GameSessionController`, `HexWorldPainter`, `TileInspectCard`, `PoiInteractionSheets`, `HuntTab`, `GatherTab`, `CharacterInventoryScreen`.
+- [x] Cập nhật/mở rộng toàn bộ test, chạy `.\scripts\verify.ps1`, `Independent Diff Reviewer v2.3` 0 Blocker, commit sạch.

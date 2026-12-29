@@ -334,50 +334,76 @@ _Canvas _luonDam() {
   return c;
 }
 
-// --- TIERED WOODS ---
-_Canvas _makeWood({
-  required _Rgba barkDark,
-  required _Rgba bark,
-  required _Rgba barkHi,
-  required _Rgba cutOuter,
-  required _Rgba cutInner,
-  _Rgba? leafAccent,
-  _Rgba? bandColor,
-  _Rgba? axeBlade,
-}) {
+// --- TIERED WOODS (rendered as 4 distinct trees matching Thủy Mặc Cổ Phong hierarchy) ---
+_Canvas _treePine() {
   final c = _Canvas(_size, _size);
-  // Stacked log pile / angled felled trunk with clear ring cross-section
-  // Back log (clean cylinder aligned to cut face)
-  c.rect(10, 9, 12, 7, bark);
-  c.rect(10, 9, 12, 2, barkHi);
-  c.rect(10, 14, 12, 2, barkDark);
-  c.ellipse(10, 12, 2, 3, barkDark);
-  c.ellipse(22, 12, 3, 4, cutOuter);
-  c.ellipse(22, 12, 1, 2, cutInner);
-  // Front thick log
-  c.rect(5, 16, 17, 9, bark);
-  c.rect(5, 16, 17, 2, barkHi);
-  c.rect(5, 22, 17, 3, barkDark);
-  c.ellipse(22, 20, 4, 5, cutOuter);
-  c.ellipse(22, 20, 2, 3, cutInner);
-  // Side end cap
-  c.ellipse(6, 20, 2, 4, barkDark);
+  // Tier 1: Evergreen Pine Tree (Gỗ Thông)
+  c.rect(14, 21, 4, 8, _Rgba.hex(0xFF704D30));
+  c.rect(14, 21, 2, 8, _Rgba.hex(0xFF966B45));
+  c.rect(12, 28, 8, 2, _Rgba.hex(0xFF523822));
+  // 3 stacked triangular pine boughs
+  for (var row = 0; row < 6; row++) {
+    c.rect(15 - row * 2, 16 + row, 2 + row * 4, 1, row.isEven ? _Rgba.hex(0xFF33663B) : _Rgba.hex(0xFF47874D));
+  }
+  for (var row = 0; row < 6; row++) {
+    c.rect(15 - (row + 1), 10 + row, 2 + (row + 1) * 2, 1, row.isEven ? _Rgba.hex(0xFF45874B) : _Rgba.hex(0xFF5AA85F));
+  }
+  for (var row = 0; row < 5; row++) {
+    c.rect(15 - row, 4 + row, 2 + row * 2, 1, row < 2 ? _Rgba.hex(0xFF7FD176) : _Rgba.hex(0xFF54A359));
+  }
+  c.outline(_ink);
+  return c;
+}
 
-  if (bandColor != null) {
-    c.rect(11, 15, 2, 11, bandColor);
-    c.rect(17, 15, 2, 11, bandColor);
-  }
-  if (leafAccent != null) {
-    c.circle(9, 10, 3, leafAccent);
-    c.circle(13, 8, 2, leafAccent);
-    c.set(12, 7, _Rgba.hex(0xFF8FD985));
-  }
-  if (axeBlade != null) {
-    // Woodcutter hatchet lodged cleanly in log top
-    c.line(15, 16, 9, 6, _bronzeHi);
-    c.rect(12, 11, 5, 5, axeBlade);
-    c.rect(13, 12, 2, 2, _parchment);
-  }
+_Canvas _treeLim() {
+  final c = _Canvas(_size, _size);
+  // Tier 2: Broad Sturdy Chestnut/Lim Tree (Gỗ Lim)
+  c.rect(13, 18, 6, 11, _Rgba.hex(0xFF593420));
+  c.rect(14, 18, 2, 11, _Rgba.hex(0xFF7D4B30));
+  c.rect(10, 27, 4, 2, _Rgba.hex(0xFF422516));
+  c.rect(18, 27, 4, 2, _Rgba.hex(0xFF422516));
+  c.ellipse(16, 14, 10, 7, _Rgba.hex(0xFF2B5233));
+  c.circle(10, 15, 6, _Rgba.hex(0xFF3A6B3F));
+  c.circle(22, 15, 6, _Rgba.hex(0xFF26472B));
+  c.ellipse(16, 10, 8, 5, _Rgba.hex(0xFF4C8748));
+  c.ellipse(13, 8, 4, 2, _Rgba.hex(0xFF73B562));
+  c.outline(_ink);
+  return c;
+}
+
+_Canvas _treeThietMoc() {
+  final c = _Canvas(_size, _size);
+  // Tier 3: Ancient Ironbark Tree (Gỗ Thiết Mộc) with bronze-iron trunk bands & jade canopy
+  c.rect(12, 17, 8, 12, _Rgba.hex(0xFF3A373B));
+  c.rect(13, 17, 3, 12, _Rgba.hex(0xFF5A5459));
+  c.rect(12, 22, 8, 2, _bronze);
+  c.rect(12, 25, 8, 1, _bronzeHi);
+  c.rect(9, 27, 5, 2, _Rgba.hex(0xFF2A272B));
+  c.rect(18, 27, 5, 2, _Rgba.hex(0xFF2A272B));
+  c.ellipse(16, 13, 11, 6, _jadeDark);
+  c.circle(9, 14, 5, _jadeDark);
+  c.circle(23, 14, 5, _Rgba.hex(0xFF1A4F4C));
+  c.ellipse(16, 9, 8, 5, _jade);
+  c.ellipse(14, 7, 4, 2, _jadeHi);
+  c.outline(_ink);
+  return c;
+}
+
+_Canvas _treeHuyenMoc() {
+  final c = _Canvas(_size, _size);
+  // Tier 4: Majestic Ebony Blackwood Tree (Gỗ Huyền Mộc) with gold sheen & crimson-gold crown
+  c.rect(12, 16, 8, 13, _Rgba.hex(0xFF1E1924));
+  c.rect(14, 16, 2, 13, _Rgba.hex(0xFF423652));
+  c.rect(12, 21, 8, 2, _gold);
+  c.rect(9, 27, 5, 2, _Rgba.hex(0xFF15121A));
+  c.rect(18, 27, 5, 2, _Rgba.hex(0xFF15121A));
+  c.ellipse(16, 13, 11, 6, _Rgba.hex(0xFF33233B));
+  c.circle(9, 14, 5, _cinnabarDark);
+  c.circle(23, 14, 5, _cinnabarDark);
+  c.ellipse(16, 9, 8, 5, _cinnabar);
+  c.circle(16, 7, 3, _gold);
+  c.set(11, 10, _gold);
+  c.set(21, 11, _gold);
   c.outline(_ink);
   return c;
 }
@@ -447,39 +473,11 @@ Map<String, _Canvas> _buildAllResources() => <String, _Canvas>{
         _gold,
         _cinnabarHi,
       ),
-      // Woods (4 clear tiers)
-      'item_mat_go_thong': _makeWood(
-        barkDark: _Rgba.hex(0xFF5E4229),
-        bark: _Rgba.hex(0xFF8C643E),
-        barkHi: _Rgba.hex(0xFFB58657),
-        cutOuter: _Rgba.hex(0xFFD9B782),
-        cutInner: _Rgba.hex(0xFFA67B48),
-        leafAccent: _Rgba.hex(0xFF49854D),
-      ),
-      'item_mat_go_lim': _makeWood(
-        barkDark: _Rgba.hex(0xFF3E2417),
-        bark: _Rgba.hex(0xFF663B25),
-        barkHi: _Rgba.hex(0xFF8C5336),
-        cutOuter: _Rgba.hex(0xFFC2905B),
-        cutInner: _Rgba.hex(0xFF7D4E2B),
-        axeBlade: _Rgba.hex(0xFF9AA3AB),
-      ),
-      'item_mat_go_thiet_moc': _makeWood(
-        barkDark: _Rgba.hex(0xFF2C2B2D),
-        bark: _Rgba.hex(0xFF4D4745),
-        barkHi: _Rgba.hex(0xFF706763),
-        cutOuter: _bronzeHi,
-        cutInner: _bronzeDark,
-        bandColor: _Rgba.hex(0xFF8D99A1),
-      ),
-      'item_mat_go_huyen_moc': _makeWood(
-        barkDark: _Rgba.hex(0xFF1A171C),
-        bark: _Rgba.hex(0xFF302A36),
-        barkHi: _Rgba.hex(0xFF504559),
-        cutOuter: _gold,
-        cutInner: _cinnabarDark,
-        bandColor: _bronzeHi,
-      ),
+      // Woods (4 clear tree tiers)
+      'item_mat_go_thong': _treePine(),
+      'item_mat_go_lim': _treeLim(),
+      'item_mat_go_thiet_moc': _treeThietMoc(),
+      'item_mat_go_huyen_moc': _treeHuyenMoc(),
       // Fallback
       'resource_default': _makeOre(
         _bronzeDark,

@@ -4,6 +4,15 @@
     "milestone_2000_exp": 90,
     "secluded_cultivation_exp_per_ap": 50
   },
+  "gather_skills": {
+    "max_lv": 8,
+    "exp_per_gather_base": 15,
+    "exp_per_tier_bonus": 5,
+    "drop_rate_bonus_per_lv": 0.05,
+    "bonus_qty_lv_advantage": 2,
+    "respawn_steps": 150,
+    "exp_to_next_lv": [30, 60, 100, 150, 220, 300, 400]
+  },
   "levels": [
     {
       "lv": 1,

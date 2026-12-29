@@ -1,5 +1,6 @@
 import 'package:miles_to_immortality/domain/models/hex_coord.dart';
 import 'package:miles_to_immortality/domain/models/item_definition.dart';
+import 'package:miles_to_immortality/domain/models/node_definition.dart';
 
 /// Canonical ordered Region 1 node IDs.
 const List<String> region1NodeIds = <String>[
@@ -124,6 +125,10 @@ class PlayerState {
     this.playerHexQ = 0,
     this.playerHexR = 0,
     this.revealedTiles = const <String>[],
+    this.gatherSkillLevels = const <String, int>{},
+    this.gatherSkillExp = const <String, int>{},
+    this.gatherChargesUsed = const <String, int>{},
+    this.gatherRespawnSteps = const <String, int>{},
   });
 
   factory PlayerState.initial({required String initialDate}) {
@@ -230,6 +235,19 @@ class PlayerState {
               ?.map((dynamic e) => e as String)
               .toList() ??
           const <String>[],
+      gatherSkillLevels: _readIntMap(json['gather_skill_levels']),
+      gatherSkillExp: _readIntMap(json['gather_skill_exp']),
+      gatherChargesUsed: _readIntMap(json['gather_charges_used']),
+      gatherRespawnSteps: _readIntMap(json['gather_respawn_steps']),
+    );
+  }
+
+  static Map<String, int> _readIntMap(Object? raw) {
+    if (raw is! Map<String, dynamic>) {
+      return const <String, int>{};
+    }
+    return raw.map(
+      (String k, dynamic v) => MapEntry<String, int>(k, (v as num).toInt()),
     );
   }
 
@@ -259,8 +277,24 @@ class PlayerState {
   final int playerHexQ;
   final int playerHexR;
   final List<String> revealedTiles;
+  final Map<String, int> gatherSkillLevels;
+  final Map<String, int> gatherSkillExp;
+  final Map<String, int> gatherChargesUsed;
+  final Map<String, int> gatherRespawnSteps;
 
   HexCoord get playerHex => HexCoord(playerHexQ, playerHexR);
+
+  int gatherSkillLevel(GatherSkillType type) =>
+      gatherSkillLevels[type.jsonValue] ?? 1;
+
+  int gatherSkillExpFor(GatherSkillType type) =>
+      gatherSkillExp[type.jsonValue] ?? 0;
+
+  int gatherUsedCharges(String activityId) =>
+      gatherChargesUsed[activityId] ?? 0;
+
+  int gatherRemainingRespawnSteps(String activityId) =>
+      gatherRespawnSteps[activityId] ?? 0;
 
   PlayerState copyWith({
     int? lv,
@@ -289,6 +323,10 @@ class PlayerState {
     int? playerHexQ,
     int? playerHexR,
     List<String>? revealedTiles,
+    Map<String, int>? gatherSkillLevels,
+    Map<String, int>? gatherSkillExp,
+    Map<String, int>? gatherChargesUsed,
+    Map<String, int>? gatherRespawnSteps,
   }) {
     return PlayerState(
       lv: lv ?? this.lv,
@@ -318,6 +356,10 @@ class PlayerState {
       playerHexQ: playerHexQ ?? this.playerHexQ,
       playerHexR: playerHexR ?? this.playerHexR,
       revealedTiles: revealedTiles ?? this.revealedTiles,
+      gatherSkillLevels: gatherSkillLevels ?? this.gatherSkillLevels,
+      gatherSkillExp: gatherSkillExp ?? this.gatherSkillExp,
+      gatherChargesUsed: gatherChargesUsed ?? this.gatherChargesUsed,
+      gatherRespawnSteps: gatherRespawnSteps ?? this.gatherRespawnSteps,
     );
   }
 
@@ -353,6 +395,10 @@ class PlayerState {
       'player_hex_q': playerHexQ,
       'player_hex_r': playerHexR,
       'revealed_tiles': revealedTiles,
+      'gather_skill_levels': gatherSkillLevels,
+      'gather_skill_exp': gatherSkillExp,
+      'gather_charges_used': gatherChargesUsed,
+      'gather_respawn_steps': gatherRespawnSteps,
     };
   }
 }

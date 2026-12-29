@@ -180,6 +180,38 @@ class SecretEventDefinition {
   }
 }
 
+/// Gather skill category associated with a resource gathering activity.
+enum GatherSkillType {
+  herbalism('herbalism'),
+  mining('mining'),
+  woodcutting('woodcutting'),
+  fishing('fishing');
+
+  const GatherSkillType(this.jsonValue);
+  final String jsonValue;
+
+  static GatherSkillType fromJson(String value) {
+    return GatherSkillType.values.firstWhere(
+      (GatherSkillType e) => e.jsonValue == value,
+      orElse: () => throw FormatException('Unknown GatherSkillType: $value'),
+    );
+  }
+
+  /// Infers skill type from conventional `gather_<type>_*` IDs when JSON omits `skill_type`.
+  static GatherSkillType inferFromActivityId(String activityId) {
+    if (activityId.startsWith('gather_ore_')) {
+      return GatherSkillType.mining;
+    }
+    if (activityId.startsWith('gather_wood_')) {
+      return GatherSkillType.woodcutting;
+    }
+    if (activityId.startsWith('gather_fish_')) {
+      return GatherSkillType.fishing;
+    }
+    return GatherSkillType.herbalism;
+  }
+}
+
 /// Resource gathering activity available at a map node.
 class GatherActivity {
   const GatherActivity({
@@ -187,14 +219,24 @@ class GatherActivity {
     required this.name,
     required this.apCost,
     required this.lootTable,
+    this.skillType,
+    this.requiredSkillLv = 1,
+    this.maxCharges = 3,
   });
 
   factory GatherActivity.fromJson(Map<String, dynamic> json) {
+    final activityId = json['activity_id'] as String;
     final rawLoot = json['loot_table'] as List<dynamic>? ?? const <dynamic>[];
+    final rawSkill = json['skill_type'] as String?;
     return GatherActivity(
-      activityId: json['activity_id'] as String,
+      activityId: activityId,
       name: json['name'] as String,
       apCost: (json['ap_cost'] as num).toInt(),
+      skillType: rawSkill != null
+          ? GatherSkillType.fromJson(rawSkill)
+          : GatherSkillType.inferFromActivityId(activityId),
+      requiredSkillLv: (json['required_skill_lv'] as num?)?.toInt() ?? 1,
+      maxCharges: (json['max_charges'] as num?)?.toInt() ?? 3,
       lootTable: rawLoot
           .map((dynamic e) => LootDropEntry.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -205,11 +247,21 @@ class GatherActivity {
   final String name;
   final int apCost;
   final List<LootDropEntry> lootTable;
+  final GatherSkillType? skillType;
+  final int requiredSkillLv;
+  final int maxCharges;
+
+  /// Effective gather skill type (falls back to inferring from [activityId]).
+  GatherSkillType get effectiveSkillType =>
+      skillType ?? GatherSkillType.inferFromActivityId(activityId);
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'activity_id': activityId,
       'name': name,
+      'skill_type': effectiveSkillType.jsonValue,
+      'required_skill_lv': requiredSkillLv,
+      'max_charges': maxCharges,
       'ap_cost': apCost,
       'loot_table': lootTable.map((LootDropEntry e) => e.toJson()).toList(),
     };

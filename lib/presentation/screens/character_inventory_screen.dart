@@ -460,10 +460,21 @@ class _CharacterInventoryScreenState
                   inventoryEngine: inventoryEngine,
                   filteredInventory: filteredInventory,
                 ),
-              _CharacterSubPanel.stats => _buildStatsCard(
-                  theme: theme,
-                  player: player,
-                  derived: derived,
+              _CharacterSubPanel.stats => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _buildStatsCard(
+                      theme: theme,
+                      player: player,
+                      derived: derived,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildGatherSkillsCard(
+                      theme: theme,
+                      player: player,
+                      skillsConfig: session.catalog.statsProgression.gatherSkills,
+                    ),
+                  ],
                 ),
               _CharacterSubPanel.breakthrough => _buildBreakthroughCard(
                   theme: theme,
@@ -685,6 +696,91 @@ class _CharacterInventoryScreenState
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGatherSkillsCard({
+    required ThemeData theme,
+    required PlayerState player,
+    required GatherSkillsConfig skillsConfig,
+  }) {
+    return InkCard(
+      key: const Key('character_gather_skills_card'),
+      title: GameMessages.gatherSkillsSectionTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (var i = 0; i < GatherSkillType.values.length; i++) ...<Widget>[
+            Builder(
+              builder: (BuildContext context) {
+                final skill = GatherSkillType.values[i];
+                final lv = player.gatherSkillLevel(skill);
+                final exp = player.gatherSkillExpFor(skill);
+                final needed = skillsConfig.expNeededForNextLevel(lv);
+                final ratio =
+                    needed <= 0 ? 1.0 : (exp / needed).clamp(0.0, 1.0);
+                final dropBonusPct =
+                    ((lv - 1) * skillsConfig.dropRateBonusPerLv * 100).round();
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            GameMessages.gatherSkillLevelBadge(
+                              GameMessages.gatherSkillName(skill),
+                              lv,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: AppColors.parchmentText,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          needed > 0
+                              ? GameMessages.gatherSkillExpProgress(exp, needed)
+                              : GameMessages.gatherSkillMaxLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.bronzeBorder,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: ratio,
+                        minHeight: 7,
+                        backgroundColor: AppColors.inkBackground,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.jadeAccent,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      GameMessages.gatherSkillBonusSummary(dropBonusPct, false),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppColors.jadeAccent,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            if (i < GatherSkillType.values.length - 1)
+              const SizedBox(height: 10),
+          ],
         ],
       ),
     );

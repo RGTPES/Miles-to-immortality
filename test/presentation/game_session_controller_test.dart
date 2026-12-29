@@ -545,7 +545,7 @@ void main() {
       await controller.simulateDebugSteps(5000); // 5 AP, 80 EXP
       await controller.gather('gather_herbs_node_01'); // 4 AP, +2 herbs
       var gatherState = container.read(gameSessionControllerProvider).requireValue;
-      expect(gatherState.lastMessage, 'Thu thập được: Cỏ Chỉ Huyết x2.');
+      expect(gatherState.lastMessage, contains('Thu thập được: Cỏ Chỉ Huyết x2'));
       expect(gatherState.lastGatherDrops.single.itemId, 'item_mat_co_chi_huyet');
       expect(gatherState.lastGatherSequence, 1);
       await controller.triggerSecretEvent('event_01', 'choice_01'); // 2 AP, +20 EXP, +10 silver
@@ -988,7 +988,7 @@ void main() {
       expect(session.player.silver, 5); // unchanged since full HP & silver < 6
     });
 
-    test('fightRandomNormalEnemy requires hunt_pool proximity and picks only non-boss enemy', () async {
+    test('enforces exact per-enemy tile combat (no random pool): standing on enemy_a fights enemy_a and rejects enemy_b', () async {
       final repo = AssetDataRepository(
         bundle: _FakeAssetBundle(<String, String>{
           AssetDataRepository.statsProgressionPath: jsonEncode(<String, dynamic>{
@@ -1018,7 +1018,7 @@ void main() {
               'connected_nodes': const <String>[],
               'gather_activities': const <Map<String, dynamic>>[],
               'secret_events': const <Map<String, dynamic>>[],
-              'enemy_ids': const <String>['enemy_creep_a', 'enemy_boss_z'],
+              'enemy_ids': const <String>['enemy_creep_a', 'enemy_creep_b'],
               'npc_ids': const <String>[],
               'description': 'Test.',
             },
@@ -1039,18 +1039,18 @@ void main() {
               'loot_table': const <Map<String, dynamic>>[],
             },
             <String, dynamic>{
-              'enemy_id': 'enemy_boss_z',
-              'name': 'Thủ Lĩnh',
-              'lv': 3,
-              'is_boss': true,
-              'stats': <String, dynamic>{'max_hp': 99, 'atk': 15, 'def': 5, 'spd': 5, 'crit_rate': 0.0},
-              'silver_reward': 50,
-              'exp_reward': 20,
+              'enemy_id': 'enemy_creep_b',
+              'name': 'Sói Hoang',
+              'lv': 1,
+              'is_boss': false,
+              'stats': <String, dynamic>{'max_hp': 6, 'atk': 2, 'def': 0, 'spd': 1, 'crit_rate': 0.0},
+              'silver_reward': 8,
+              'exp_reward': 4,
               'loot_table': const <Map<String, dynamic>>[],
             },
           ]),
           AssetDataRepository.worldMapPath: jsonEncode(<String, dynamic>{
-            'map_id': 'hunt_test',
+            'map_id': 'exact_enemy_test',
             'region_name': 'Test',
             'vision_radius': 2,
             'zones': const <Map<String, dynamic>>[
@@ -1071,7 +1071,8 @@ void main() {
               <String, dynamic>{'q': 2, 'r': 0, 'zone_id': 'node_01_thanh_khe_thon', 'terrain': 'grass', 'walkable': true, 'prop': null, 'gate_required_flags': <String>[]},
             ],
             'pois': const <Map<String, dynamic>>[
-              <String, dynamic>{'poi_id': 'p_hunt', 'type': 'hunt_pool', 'target_id': 'node_01_thanh_khe_thon', 'zone_id': 'node_01_thanh_khe_thon', 'q': 2, 'r': 0},
+              <String, dynamic>{'poi_id': 'p_a', 'type': 'enemy', 'target_id': 'enemy_creep_a', 'zone_id': 'node_01_thanh_khe_thon', 'q': 1, 'r': 0},
+              <String, dynamic>{'poi_id': 'p_b', 'type': 'enemy', 'target_id': 'enemy_creep_b', 'zone_id': 'node_01_thanh_khe_thon', 'q': 2, 'r': 0},
             ],
           }),
         }),
@@ -1088,21 +1089,20 @@ void main() {
       await container.read(gameSessionControllerProvider.future);
       final controller = container.read(gameSessionControllerProvider.notifier);
 
-      // Distance 2 -> rejected
-      expect(await controller.fightRandomNormalEnemy(), isNull);
-
-      // Distance 1 -> STILL rejected because hexDistance == 0 required!
+      // Move directly onto enemy_creep_a at (1,0)
       await controller.movePlayerAlongPath(const <HexCoord>[HexCoord(1, 0)]);
-      expect(await controller.fightRandomNormalEnemy(), isNull);
 
-      // Move directly onto hunt_pool tile (2,0) [distance 0] -> fights normal creep, never Boss
-      await controller.movePlayerAlongPath(const <HexCoord>[HexCoord(2, 0)]);
-      final foughtId = await controller.fightRandomNormalEnemy();
-      expect(foughtId, 'enemy_creep_a');
-      expect(
-        container.read(gameSessionControllerProvider).requireValue.lastCombatResult?.victory,
-        isTrue,
-      );
+      // Fighting enemy_creep_b from (1,0) MUST be rejected
+      await controller.fightEnemy('enemy_creep_b');
+      var session = container.read(gameSessionControllerProvider).requireValue;
+      expect(session.lastCombatResult, isNull);
+      expect(session.lastMessage, GameMessages.tooFarToInteract);
+
+      // Fighting enemy_creep_a on its exact tile succeeds!
+      await controller.fightEnemy('enemy_creep_a');
+      session = container.read(gameSessionControllerProvider).requireValue;
+      expect(session.lastCombatResult?.enemyId, 'enemy_creep_a');
+      expect(session.lastCombatResult?.victory, isTrue);
     });
   });
 }

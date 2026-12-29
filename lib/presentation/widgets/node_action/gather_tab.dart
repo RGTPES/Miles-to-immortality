@@ -9,7 +9,8 @@ import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
 
 /// Sub-tab 2: Resource gathering activities at the current node (1 AP),
-/// displaying dedicated pixel sprites and exact dropped items inline after each gather.
+/// displaying skill level/EXP, remaining harvest charges (2–3x), respawn hint,
+/// dedicated pixel sprites, and exact dropped items inline after each gather.
 class GatherTab extends ConsumerStatefulWidget {
   const GatherTab({
     super.key,
@@ -38,6 +39,8 @@ class _GatherTabState extends ConsumerState<GatherTab> {
 
     final player = session.player;
     final itemsById = session.catalog.itemsById;
+    final skillsConfig = session.catalog.statsProgression.gatherSkills;
+    final explorationEngine = ref.read(explorationEngineProvider);
     final theme = Theme.of(context);
 
     final activities = widget.activityIdFilter == null
@@ -62,6 +65,32 @@ class _GatherTabState extends ConsumerState<GatherTab> {
           Builder(
             builder: (BuildContext context) {
               final activity = activities[i];
+              final skillType = activity.effectiveSkillType;
+              final skillName = GameMessages.gatherSkillName(skillType);
+              final playerSkillLv = player.gatherSkillLevel(skillType);
+              final playerSkillExp = player.gatherSkillExpFor(skillType);
+              final neededExp = skillsConfig.expNeededForNextLevel(playerSkillLv);
+              final expRatio = neededExp <= 0
+                  ? 1.0
+                  : (playerSkillExp / neededExp).clamp(0.0, 1.0);
+              final dropBonusPct =
+                  ((playerSkillLv - 1) * skillsConfig.dropRateBonusPerLv * 100)
+                      .round();
+              final hasBonusQty = playerSkillLv >=
+                  activity.requiredSkillLv + skillsConfig.bonusQtyLvAdvantage;
+
+              final remaining = explorationEngine.remainingGatherCharges(
+                state: player,
+                activity: activity,
+              );
+              final respawnLeft =
+                  player.gatherRemainingRespawnSteps(activity.activityId);
+              final effectiveRespawn =
+                  respawnLeft > 0 ? respawnLeft : skillsConfig.respawnSteps;
+              final meetsSkill = playerSkillLv >= activity.requiredSkillLv;
+              final canAffordAp = player.currentAp >= activity.apCost;
+              final canGather = remaining > 0 && meetsSkill && canAffordAp;
+
               final primaryItemId = activity.lootTable.isNotEmpty
                   ? activity.lootTable.first.itemId
                   : '';
@@ -72,20 +101,80 @@ class _GatherTabState extends ConsumerState<GatherTab> {
                   )
                   .toSet()
                   .join(', ');
-              final canAfford = player.currentAp >= activity.apCost;
 
               return InkCard(
                 title: activity.name,
                 trailing: StatusPill(
-                  label: GameMessages.secludedApChip(activity.apCost),
-                  icon: Icons.bolt,
-                  color: canAfford
+                  label: remaining > 0
+                      ? GameMessages.gatherChargesLabel(
+                          remaining,
+                          activity.maxCharges,
+                        )
+                      : GameMessages.gatherDepletedLabel,
+                  color: remaining > 0
                       ? AppColors.jadeAccent
                       : AppColors.cinnabarAccent,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
+                    // Compact gather skill level + EXP header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            GameMessages.gatherSkillLevelBadge(
+                              skillName,
+                              playerSkillLv,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: AppColors.bronzeBorder,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          neededExp > 0
+                              ? GameMessages.gatherSkillExpProgress(
+                                  playerSkillExp,
+                                  neededExp,
+                                )
+                              : GameMessages.gatherSkillMaxLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.parchmentText,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: expRatio,
+                        minHeight: 6,
+                        backgroundColor: AppColors.inkBackground,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.jadeAccent,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      GameMessages.gatherSkillBonusSummary(
+                        dropBonusPct,
+                        hasBonusQty,
+                      ),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppColors.jadeAccent,
+                      ),
+                    ),
+                    const Divider(height: 18),
                     Row(
                       children: <Widget>[
                         Container(
@@ -96,38 +185,72 @@ class _GatherTabState extends ConsumerState<GatherTab> {
                             color: AppColors.inkBackground,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color:
-                                  AppColors.bronzeBorder.withValues(alpha: 0.7),
+                              color: remaining > 0
+                                  ? AppColors.bronzeBorder
+                                      .withValues(alpha: 0.7)
+                                  : AppColors.cinnabarAccent
+                                      .withValues(alpha: 0.7),
                             ),
                           ),
-                          child: Image.asset(
-                            ResourceAppearance.assetFor(primaryItemId),
-                            width: 32,
-                            height: 32,
-                            filterQuality: FilterQuality.none,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) => const Icon(
-                              Icons.spa_outlined,
-                              size: 20,
-                              color: AppColors.jadeAccent,
+                          child: Opacity(
+                            opacity: remaining > 0 ? 1.0 : 0.45,
+                            child: Image.asset(
+                              ResourceAppearance.assetFor(primaryItemId),
+                              width: 32,
+                              height: 32,
+                              filterQuality: FilterQuality.none,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) => const Icon(
+                                Icons.spa_outlined,
+                                size: 20,
+                                color: AppColors.jadeAccent,
+                              ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
-                            dropNames.isNotEmpty
-                                ? GameMessages.gatherDropsLabel(dropNames)
-                                : '',
-                            style: theme.textTheme.bodySmall,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                GameMessages.gatherSkillRequiredLabel(
+                                  skillName,
+                                  activity.requiredSkillLv,
+                                  playerSkillLv,
+                                ),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: meetsSkill
+                                      ? AppColors.jadeAccent
+                                      : AppColors.cinnabarAccent,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (dropNames.isNotEmpty) ...<Widget>[
+                                const SizedBox(height: 2),
+                                Text(
+                                  GameMessages.gatherDropsLabel(dropNames),
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                       ],
                     ),
+                    if (remaining <= 0) ...<Widget>[
+                      const SizedBox(height: 8),
+                      Text(
+                        GameMessages.gatherRespawnHint(effectiveRespawn),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.cinnabarAccent,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
                       key: Key('gather_btn_${activity.activityId}'),
-                      onPressed: canAfford
+                      onPressed: canGather
                           ? () async {
                               final prevSeq = ref
                                       .read(gameSessionControllerProvider)
@@ -235,7 +358,7 @@ class _GatherResultCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            aggregated.isEmpty ? GameMessages.gatherEmptyDropLabel : message,
+            message,
             style: theme.textTheme.bodySmall?.copyWith(
               color: AppColors.parchmentText,
             ),

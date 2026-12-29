@@ -375,5 +375,22 @@ void main() {
       expect(res.state.currentAp, 12);
       expect(res.state.stepBank, 8000);
     });
+
+    test('new calendar day clears gatherChargesUsed and gatherRespawnSteps', () {
+      final depleted = PlayerState.initial(initialDate: '2026-12-28').copyWith(
+        gatherChargesUsed: const <String, int>{'gather_wood_node_01': 3},
+        gatherRespawnSteps: const <String, int>{'gather_wood_node_01': 120},
+      );
+      final nextDay = calculator.syncDailySteps(
+        state: depleted,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-29', steps: 500),
+        ],
+        todayDateKey: '2026-12-29',
+        rewardsConfig: rewards,
+      );
+      expect(nextDay.state.gatherChargesUsed, isEmpty);
+      expect(nextDay.state.gatherRespawnSteps, isEmpty);
+    });
   });
 }

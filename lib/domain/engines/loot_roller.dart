@@ -22,6 +22,8 @@ class LootRoller {
     required List<LootDropEntry> lootTable,
     required Map<String, int> pityCounters,
     required Random random,
+    double dropRateBonus = 0.0,
+    int bonusQty = 0,
   }) {
     final nextCounters = Map<String, int>.from(pityCounters);
     final drops = <ItemQuantity>[];
@@ -29,14 +31,16 @@ class LootRoller {
     for (final entry in lootTable) {
       final key = '$sourceId:${entry.itemId}';
       final misses = nextCounters[key] ?? 0;
-      final hitByChance = random.nextDouble() < entry.dropRate;
+      final effectiveRate = (entry.dropRate + dropRateBonus).clamp(0.0, 1.0);
+      final hitByChance = random.nextDouble() < effectiveRate;
       final hitByPity = entry.pityLimit > 0 && (misses + 1) >= entry.pityLimit;
 
       if (hitByChance || hitByPity) {
         final span = entry.maxQty - entry.minQty;
-        final qty = span <= 0
+        final baseQty = span <= 0
             ? entry.minQty
             : entry.minQty + random.nextInt(span + 1);
+        final qty = baseQty + (bonusQty > 0 ? bonusQty : 0);
         drops.add(ItemQuantity(itemId: entry.itemId, quantity: qty));
         nextCounters[key] = 0;
       } else {

@@ -105,6 +105,8 @@ class HealthStepCalculator {
     var currentDate = state.lastSyncedDate;
     var dailyApEarned = state.dailyApEarnedToday;
     var syncedStepsToday = state.syncedStepsToday;
+    var gatherChargesUsed = state.gatherChargesUsed;
+    var gatherRespawnSteps = state.gatherRespawnSteps;
     final claimed = List<String>.from(state.claimedDailyMilestones);
 
     var totalApGained = 0;
@@ -120,6 +122,8 @@ class HealthStepCalculator {
         currentDate = dateKey;
         dailyApEarned = 0;
         syncedStepsToday = 0;
+        gatherChargesUsed = const <String, int>{};
+        gatherRespawnSteps = const <String, int>{};
       }
 
       final deltaSteps = max(0, safeSteps - syncedStepsToday);
@@ -185,6 +189,8 @@ class HealthStepCalculator {
       currentDate = todayDateKey;
       dailyApEarned = 0;
       syncedStepsToday = 0;
+      gatherChargesUsed = const <String, int>{};
+      gatherRespawnSteps = const <String, int>{};
     }
 
     final updated = state.copyWith(
@@ -196,6 +202,8 @@ class HealthStepCalculator {
       dailyApEarnedToday: dailyApEarned,
       claimedDailyMilestones: claimed,
       syncedStepsToday: syncedStepsToday,
+      gatherChargesUsed: gatherChargesUsed,
+      gatherRespawnSteps: gatherRespawnSteps,
     );
 
     return StepSyncResult(

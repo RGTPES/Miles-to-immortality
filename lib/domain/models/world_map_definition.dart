@@ -32,7 +32,6 @@ enum MapPoiType {
   npc('npc'),
   gather('gather'),
   enemy('enemy'),
-  huntPool('hunt_pool'),
   station('station'),
   rest('rest'),
   hiddenSite('hidden_site');

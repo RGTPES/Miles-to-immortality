@@ -24,7 +24,7 @@
 - **FR-01.5 (Quỹ Bước Chân di chuyển — `step_bank`):** Chạy song song cùng `AP` và mốc `1k/2k` từ cùng `deltaSteps`: mỗi ngày lịch sử xử lý trong tối đa 14 ngày bù trừ cộng trực tiếp `deltaSteps` vào `step_bank` (chỉ giới hạn bình chứa `max_step_bank = 8000`, **không** có trần ngày và **không** phụ thuộc trần `12 AP/ngày` hay `100 AP`). Nhân vật mới và save v1.2 migrate khởi đầu với `initial_step_bank = 500`.
 
 ### FR-02: Bản Đồ Lục Giác 2D Pixel & Semantic Zoom (`ExplorationEngine` / `WorldMapScreen`)
-- **FR-02.1 (Bản đồ hex liền mạch & 9 khu vực):** Nạp từ `assets/data/world_map.json` theo hệ tọa độ Pointy-Top Axial `(q, r)` (`38×30` thoáng đãng, cầu/cổng rộng 2 ô) chia thành 9 `zones` khớp 1-1 với `nodes.json` (4 Hub: `node_01`, `04`, `06`, `07`; 5 vùng hoang dã/chiến địa). Mỗi `zone` khai báo `rest_cost` và `rest_name` cho **1 Nhà Nghỉ / Khách Điếm (`rest`)**. Mọi NPC, hoạt động thu thập, **Boss (`enemy`)**, trạm chế tác (`y_quan`, `tiem_ren`), **Nhà Nghỉ (`rest`)** và `hidden_site` đều có đúng 1 POI trên bản đồ; khu vực có quái thường bố trí **1–2 bãi săn ngẫu nhiên (`hunt_pool`)** thay vì tách lẻ từng quái thường.
+- **FR-02.1 (Bản đồ hex liền mạch & 9 khu vực):** Nạp từ `assets/data/world_map.json` theo hệ tọa độ Pointy-Top Axial `(q, r)` (`38×30` thoáng đãng, cầu/cổng rộng 2 ô) chia thành 9 `zones` khớp 1-1 với `nodes.json` (4 Hub: `node_01`, `04`, `06`, `07`; 5 vùng hoang dã/chiến địa). Mỗi `zone` khai báo `rest_cost` và `rest_name` cho **1 Nhà Nghỉ / Khách Điếm (`rest`)**. Mọi NPC, hoạt động thu thập, **mỗi quái thường & Boss (`enemy`, đúng 1-1 theo `enemy_ids`, không còn bãi săn ngẫu nhiên `hunt_pool`)**, trạm chế tác (`y_quan`, `tiem_ren`), **Nhà Nghỉ (`rest`)** và `hidden_site` đều có đúng 1 POI trên bản đồ. Địa hình đặt điểm thu thập khớp thực tế: `gather_fish_*` nằm trên ô `water` nông (`walkable: true` ven bờ), `gather_herbs_*` & `gather_wood_*` nằm trên đất/cỏ/rừng tự nhiên (`grass`, `village_ground`, `forest`, `bamboo`), `gather_ore_*` nằm trên đá (`stone`, `town_ground`, `tomb_floor`, `path`).
 - **FR-02.2 (Di chuyển đa ô tự do bằng Bước Chân, A* & Cổng cốt truyện):**
   - Bước vào **ô chưa vén sương mù** tốn **`150 bước/ô`** và tự vén sương mù theo **BFS giới hạn `depth <= 2`** (`vision_radius = 2`, hiển thị ô rào chắn nhưng **không duyệt xuyên qua** `mist_wall` hay cổng `gate_required_flags` đang khóa).
   - Bước vào **ô đã vén sương mù** tốn **`25 bước/ô`**. Không còn dịch chuyển tức thời `0 AP` trong luồng chơi chính.
@@ -32,8 +32,8 @@
   - Tìm đường A* cho phép đi đa ô tới **mọi ô `walkable` không bị cổng khóa chặn** (kể cả ô chưa vén sương mù để bản đồ không bị tù); chi phí preview được mô phỏng tuần tự từng bước kèm vén sương mù `150`/`25`.
 - **FR-02.3 (Sương mù mở 3 lớp, Thẻ Thông Tin Ô & Semantic Zoom 2 tầng):**
   - 3 trạng thái ô: `revealed` (sáng rõ, hiện POI), `shrouded` (viền tối mờ nhẹ), `unseen` (vẫn hiện dáng địa hình & đường mòn phủ màn sương tối sâu giống ảnh tham chiếu, ẩn POI cho tới khi vén sương).
-  - **Thẻ xem trước ô (`TileInspectCard`):** Chạm bất kỳ ô nào (xa hay gần, ô trống, địa hình chặn, cổng khóa hay POI) đều hiển thị thông tin cơ bản của ô (tên địa hình + khu vực, trạng thái NPC/nhiệm vụ, bậc & số công thức chế được tại trạm, tài nguyên thu thập, ảnh pixel quái thường ngẫu nhiên ở `hunt_pool`, hoặc ảnh pixel & chỉ số Boss) kèm nút **`Đi tới (-X bước)`**.
-  - **Cận Cảnh (`scale >= 0.72`):** Tileset pixel `FilterQuality.none`, `HeroPixelAvatar` đi bộ dọc đường path, **sprite pixel riêng đặt trực tiếp trên từng ô POI** (nguyên liệu cụ thể cho thu thập, ảnh quái/Boss cho `enemy` & `hunt_pool`, nhân vật NPC kèm dấu `!`/`?` nổi nhỏ, kiến trúc Y Quán / Tiệm Rèn / Nhà Nghỉ / Miếu cổ).
+  - **Thẻ xem trước ô (`TileInspectCard`):** Chạm bất kỳ ô nào (xa hay gần, ô trống, địa hình chặn, cổng khóa hay POI) đều hiển thị thông tin cơ bản của ô (tên địa hình + khu vực, trạng thái NPC/nhiệm vụ, bậc & số công thức chế được tại trạm, tài nguyên thu thập kèm số lượt còn lại & cấp kỹ năng, hoặc ảnh pixel & chỉ số chính xác của quái/Boss tại ô đó) kèm nút **`Đi tới (-X bước)`**.
+  - **Cận Cảnh (`scale >= 0.72`):** Tileset pixel `FilterQuality.none`, `HeroPixelAvatar` đi bộ dọc đường path, **sprite pixel riêng đặt trực tiếp trên từng ô POI** (nguyên liệu cụ thể cho thu thập — **gỗ hiển thị hình cây**, điểm cạn kiệt làm mờ — ảnh chính xác từng quái/Boss cho `enemy`, nhân vật NPC kèm dấu `!`/`?` nổi nhỏ, kiến trúc Y Quán / Tiệm Rèn / Nhà Nghỉ / Miếu cổ).
   - **Toàn Cảnh (`scale < 0.72`):** Bản đồ phẳng tối giản, **đường biên giới vàng đồng (`#C2A36B`)** giữa các khu vực, nhãn tên 4 Hub kiểu `──◆──` và 5 vùng hoang dã in hoa giãn chữ. Nút `[🗺️]` chuyển đổi mượt giữa 2 mức zoom.
 - **FR-02.4 (Kỳ ngộ đột hiện & Bí cảnh ẩn):** `secret_events` giữ 2 chế độ (`trigger_mode`):
   - `encounter` (**Kỳ ngộ đột hiện**): Không đặt POI trên bản đồ; kích hoạt ngẫu nhiên sau `gather`/`combat` theo `trigger_chance` và `pity_limit`, mở hộp thoại *"Cơ Duyên Đột Hiện!"* (`ap_cost: 0` ở cấp sự kiện, `choice.ap_cost` trong `0..3`, ít nhất 1 lựa chọn `0 AP`).
@@ -61,7 +61,10 @@
   - **Thua:** Giữ nguyên tiến độ nhiệm vụ và bản đồ đã mở, không mất Bạc hay vật phẩm; nhân vật hồi phục về **`30% max_hp`** (làm tròn lên, tối thiểu `1 HP`) tại điểm nút hiện tại.
 
 ### FR-05: Thu thập, Chế tác, Túi đồ & Trang bị (`Crafting & Equipment`)
-- **FR-05.1 (Thu thập & Chặt gỗ):** Thực hiện hái thuốc, khai khoáng, câu cá, **chặt gỗ** tại các nút tương ứng với chi phí `1 AP / lượt`. Sau mỗi lượt thu thập, hệ thống hiển thị rõ tên và số lượng từng vật phẩm thực tế nhận được (ví dụ: `Thu thập được: Cỏ Chỉ Huyết x2.`).
+- **FR-05.1 (Thu thập, Giới hạn lượt & Cấp Kỹ Năng Thu Thập):** Thực hiện hái thuốc, khai khoáng, câu cá, **chặt gỗ** tại các nút tương ứng với chi phí `1 AP / lượt`.
+  - **Giới hạn `2–3` lượt/điểm (`max_charges`):** Nút 1–4 có `3 lượt`, Nút 5–8 có `2 lượt`. Khi dùng hết sẽ chuyển sang trạng thái **Đã cạn kiệt** (không trừ AP khi bấm) và tự hồi lại khi đi bộ đủ **`150 bước`** trên bản đồ, nghỉ tại **Nhà Nghỉ**, hoặc bước sang **ngày lịch mới**.
+  - **Kỹ năng Thu thập (`Lv 1–8`):** Gồm 4 kỹ năng riêng biệt: `herbalism` (*Hái Lượm*), `mining` (*Đào Quặng*), `woodcutting` (*Chặt Gỗ*), `fishing` (*Câu Cá*). Điểm thu thập yêu cầu `required_skill_lv` (`1` ở Nút 1–2, `2` ở Nút 3–4, `3` ở Nút 5–6, `4` ở Nút 7–8). Mỗi cấp vượt trên cấp 1 cộng `+(lv - 1) * 5%` tỷ lệ rơi đồ; khi cao hơn cấp yêu cầu từ **`+2` cấp** trở lên nhận chắc chắn **`+1` sản lượng**.
+  - Sau mỗi lượt thu thập, hệ thống hiển thị rõ tên và số lượng từng vật phẩm thực tế nhận được kèm kinh nghiệm kỹ năng & thông báo lên cấp (ví dụ: `Thu thập được: Cỏ Chỉ Huyết x2 (+15 KN Hái Lượm).`).
 - **FR-05.2 (Chế tác theo Hub, Bậc công thức & Gỗ phân bậc):** Tiêu hao nguyên liệu (gồm **4 bậc gỗ phàm giới phân cấp rõ ràng**: *Gỗ Thông* T1–2, *Gỗ Lim* T3–4, *Gỗ Thiết Mộc* T5–6, *Gỗ Huyền Mộc* T7–8) + Bạc (`silver_cost`) tại Y Quán (`y_quan`) hoặc Tiệm Rèn (`tiem_ren`) để tạo thuốc hồi phục, thuốc rèn thân và trang bị. Chế tác luôn tốn **`0 AP`**.
   - Các công thức `tiem_ren` bắt buộc tiêu hao loại gỗ đúng bậc tương ứng (vũ khí `2`, giáp/phụ kiện `1`). Công thức nấu nướng cơ bản (*Cá Suối Nướng*) cũng dùng *Gỗ Thông* làm củi.
   - Chỉ các điểm nút Hub có khai báo `available_stations` mới mở trạm chế tác tương ứng và chỉ hiển thị công thức có `required_tier <= node.max_craft_tier`: `node_01` (`y_quan`, bậc `2`), `node_04` (`y_quan` + `tiem_ren`, bậc `4`), `node_06` (`y_quan` + `tiem_ren`, bậc `6`), `node_07` (`y_quan` + `tiem_ren`, bậc `8`). Các nút hoang dã/chiến địa (`node_02`, `03`, `05`, `08`, `09`) không có trạm chế tác (`available_stations: []`, `max_craft_tier: 0`) và ẩn tab Chế tác.
@@ -142,13 +145,22 @@
 ```
 *(Ghi chú: `required_tier` nhận giá trị `1..8`, tuyệt đối cấm trường `ap_cost`.)*
 
-### 3.3. `stats_progression.json` (Cấu hình Tu Vi & Bảng Lv 1 – Lv 9)
+### 3.3. `stats_progression.json` (Cấu hình Tu Vi, Kỹ Năng Thu Thập & Bảng Lv 1 – Lv 9)
 ```json
 {
   "step_rewards": {
     "milestone_1000_exp": 30,
     "milestone_2000_exp": 50,
     "secluded_cultivation_exp_per_ap": 25
+  },
+  "gather_skills": {
+    "max_lv": 8,
+    "exp_per_gather_base": 15,
+    "exp_per_tier_bonus": 5,
+    "drop_rate_bonus_per_lv": 0.05,
+    "bonus_qty_lv_advantage": 2,
+    "respawn_steps": 150,
+    "exp_to_next_lv": [30, 60, 100, 150, 220, 300, 400]
   },
   "levels": [
     {
@@ -187,6 +199,9 @@
       {
         "activity_id": "gather_herbs_node_02",
         "name": "Hái thảo dược ven suối",
+        "skill_type": "herbalism",
+        "required_skill_lv": 1,
+        "max_charges": 3,
         "ap_cost": 1,
         "loot_table": [
           { "item_id": "item_mat_co_chi_huyet", "drop_rate": 0.7, "min_qty": 1, "max_qty": 2, "pity_limit": 3 }
@@ -354,7 +369,7 @@ Mẫu phần tử trong `secret_events` (`trigger_mode`: `hidden_site` tốn `2 
   ]
 }
 ```
-*(Ghi chú: `terrain` thuộc `{grass, path, water, bridge, forest, bamboo, mountain, stone, village_ground, town_ground, palace_floor, tomb_floor, mist_wall}`; `poi.type` thuộc `{npc, gather, enemy, hunt_pool, station, hidden_site}`; với `station`, `target_id` là `"y_quan"` hoặc `"tiem_ren"`; với `hunt_pool`, `target_id` là `zone_id`.)*
+*(Ghi chú: `terrain` thuộc `{grass, path, water, bridge, forest, bamboo, mountain, stone, village_ground, town_ground, palace_floor, tomb_floor, mist_wall}`; `poi.type` thuộc `{npc, gather, enemy, station, rest, hidden_site}`; với `station`, `target_id` là `"y_quan"` hoặc `"tiem_ren"`; với `rest`, `target_id` là `zone_id`.)*
 
 ---
 

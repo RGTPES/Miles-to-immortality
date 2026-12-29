@@ -1231,7 +1231,7 @@
       "q": 7,
       "r": 3,
       "zone_id": "node_01_thanh_khe_thon",
-      "terrain": "village_ground",
+      "terrain": "water",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -1240,9 +1240,9 @@
       "q": 8,
       "r": 3,
       "zone_id": "node_01_thanh_khe_thon",
-      "terrain": "village_ground",
-      "walkable": true,
-      "prop": "bamboo_clump",
+      "terrain": "water",
+      "walkable": false,
+      "prop": null,
       "gate_required_flags": []
     },
     {
@@ -1312,7 +1312,7 @@
       "q": 16,
       "r": 3,
       "zone_id": "node_02_bo_suoi_thanh_khe",
-      "terrain": "grass",
+      "terrain": "stone",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -1339,7 +1339,7 @@
       "q": 19,
       "r": 3,
       "zone_id": "node_02_bo_suoi_thanh_khe",
-      "terrain": "grass",
+      "terrain": "water",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -1348,8 +1348,8 @@
       "q": 20,
       "r": 3,
       "zone_id": "node_02_bo_suoi_thanh_khe",
-      "terrain": "grass",
-      "walkable": true,
+      "terrain": "water",
+      "walkable": false,
       "prop": null,
       "gate_required_flags": []
     },
@@ -1438,7 +1438,7 @@
       "q": 30,
       "r": 3,
       "zone_id": "node_03_rung_sau_ngoai_vi",
-      "terrain": "forest",
+      "terrain": "stone",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -1456,7 +1456,7 @@
       "q": 32,
       "r": 3,
       "zone_id": "node_03_rung_sau_ngoai_vi",
-      "terrain": "bamboo",
+      "terrain": "water",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -1465,9 +1465,9 @@
       "q": 33,
       "r": 3,
       "zone_id": "node_03_rung_sau_ngoai_vi",
-      "terrain": "grass",
-      "walkable": true,
-      "prop": "pine_tree",
+      "terrain": "water",
+      "walkable": false,
+      "prop": null,
       "gate_required_flags": []
     },
     {
@@ -2492,7 +2492,7 @@
       "zone_id": "node_03_rung_sau_ngoai_vi",
       "terrain": "bamboo",
       "walkable": true,
-      "prop": "bamboo_clump",
+      "prop": null,
       "gate_required_flags": []
     },
     {
@@ -2699,7 +2699,7 @@
       "zone_id": "node_02_bo_suoi_thanh_khe",
       "terrain": "grass",
       "walkable": true,
-      "prop": "pine_tree",
+      "prop": null,
       "gate_required_flags": []
     },
     {
@@ -4321,7 +4321,7 @@
       "q": 2,
       "r": 12,
       "zone_id": "node_06_lac_nhat_vo_phu",
-      "terrain": "palace_floor",
+      "terrain": "water",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -4330,8 +4330,8 @@
       "q": 3,
       "r": 12,
       "zone_id": "node_06_lac_nhat_vo_phu",
-      "terrain": "palace_floor",
-      "walkable": true,
+      "terrain": "water",
+      "walkable": false,
       "prop": null,
       "gate_required_flags": []
     },
@@ -4339,7 +4339,7 @@
       "q": 4,
       "r": 12,
       "zone_id": "node_06_lac_nhat_vo_phu",
-      "terrain": "palace_floor",
+      "terrain": "grass",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -4411,7 +4411,7 @@
       "q": 12,
       "r": 12,
       "zone_id": "node_05_trai_son_tac",
-      "terrain": "stone",
+      "terrain": "forest",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -4429,7 +4429,7 @@
       "q": 14,
       "r": 12,
       "zone_id": "node_05_trai_son_tac",
-      "terrain": "stone",
+      "terrain": "grass",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -4960,7 +4960,7 @@
       "q": -4,
       "r": 14,
       "zone_id": "node_06_lac_nhat_vo_phu",
-      "terrain": "palace_floor",
+      "terrain": "stone",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -5324,7 +5324,7 @@
       "q": -2,
       "r": 15,
       "zone_id": "node_06_lac_nhat_vo_phu",
-      "terrain": "palace_floor",
+      "terrain": "forest",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -5562,9 +5562,9 @@
       "q": 24,
       "r": 15,
       "zone_id": "node_04_hac_thach_tran",
-      "terrain": "town_ground",
+      "terrain": "forest",
       "walkable": true,
-      "prop": "house_tile",
+      "prop": null,
       "gate_required_flags": []
     },
     {
@@ -5580,7 +5580,7 @@
       "q": 26,
       "r": 15,
       "zone_id": "node_04_hac_thach_tran",
-      "terrain": "town_ground",
+      "terrain": "grass",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -5708,7 +5708,7 @@
       "zone_id": "node_06_lac_nhat_vo_phu",
       "terrain": "palace_floor",
       "walkable": true,
-      "prop": "lantern",
+      "prop": null,
       "gate_required_flags": []
     },
     {
@@ -5924,7 +5924,7 @@
       "zone_id": "node_04_hac_thach_tran",
       "terrain": "town_ground",
       "walkable": true,
-      "prop": null,
+      "prop": "house_tile",
       "gate_required_flags": []
     },
     {
@@ -7753,7 +7753,7 @@
       "q": -3,
       "r": 22,
       "zone_id": "node_07_hoang_do_thien_khai",
-      "terrain": "town_ground",
+      "terrain": "water",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -7762,8 +7762,8 @@
       "q": -2,
       "r": 22,
       "zone_id": "node_07_hoang_do_thien_khai",
-      "terrain": "town_ground",
-      "walkable": true,
+      "terrain": "water",
+      "walkable": false,
       "prop": null,
       "gate_required_flags": []
     },
@@ -7771,7 +7771,7 @@
       "q": -1,
       "r": 22,
       "zone_id": "node_07_hoang_do_thien_khai",
-      "terrain": "town_ground",
+      "terrain": "grass",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -7843,7 +7843,7 @@
       "q": 7,
       "r": 22,
       "zone_id": "node_08_hoang_lang_cam_dia",
-      "terrain": "tomb_floor",
+      "terrain": "forest",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -7879,7 +7879,7 @@
       "q": 11,
       "r": 22,
       "zone_id": "node_08_hoang_lang_cam_dia",
-      "terrain": "tomb_floor",
+      "terrain": "water",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -7888,8 +7888,8 @@
       "q": 12,
       "r": 22,
       "zone_id": "node_08_hoang_lang_cam_dia",
-      "terrain": "tomb_floor",
-      "walkable": true,
+      "terrain": "water",
+      "walkable": false,
       "prop": null,
       "gate_required_flags": []
     },
@@ -7897,7 +7897,7 @@
       "q": 13,
       "r": 22,
       "zone_id": "node_08_hoang_lang_cam_dia",
-      "terrain": "tomb_floor",
+      "terrain": "grass",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -8392,7 +8392,7 @@
       "q": -9,
       "r": 24,
       "zone_id": "node_07_hoang_do_thien_khai",
-      "terrain": "town_ground",
+      "terrain": "forest",
       "walkable": true,
       "prop": null,
       "gate_required_flags": []
@@ -10536,19 +10536,19 @@
       "r": 3
     },
     {
-      "poi_id": "poi_hunt_node_02_bo_suoi_thanh_khe_0",
-      "type": "hunt_pool",
-      "target_id": "node_02_bo_suoi_thanh_khe",
+      "poi_id": "poi_enemy_node_02_bo_suoi_thanh_khe_enemy_ran_luc_suoi",
+      "type": "enemy",
+      "target_id": "enemy_ran_luc_suoi",
       "zone_id": "node_02_bo_suoi_thanh_khe",
       "q": 19,
       "r": 6
     },
     {
-      "poi_id": "poi_hunt_node_02_bo_suoi_thanh_khe_1",
-      "type": "hunt_pool",
-      "target_id": "node_02_bo_suoi_thanh_khe",
+      "poi_id": "poi_enemy_node_02_bo_suoi_thanh_khe_enemy_soi_hoang_ven_suoi",
+      "type": "enemy",
+      "target_id": "enemy_soi_hoang_ven_suoi",
       "zone_id": "node_02_bo_suoi_thanh_khe",
-      "q": 16,
+      "q": 17,
       "r": 6
     },
     {
@@ -10556,7 +10556,7 @@
       "type": "enemy",
       "target_id": "enemy_boss_mang_xa_suoi",
       "zone_id": "node_02_bo_suoi_thanh_khe",
-      "q": 17,
+      "q": 15,
       "r": 7
     },
     {
@@ -10608,19 +10608,19 @@
       "r": 3
     },
     {
-      "poi_id": "poi_hunt_node_03_rung_sau_ngoai_vi_0",
-      "type": "hunt_pool",
-      "target_id": "node_03_rung_sau_ngoai_vi",
+      "poi_id": "poi_enemy_node_03_rung_sau_ngoai_vi_enemy_lon_rung_doc_nha",
+      "type": "enemy",
+      "target_id": "enemy_lon_rung_doc_nha",
       "zone_id": "node_03_rung_sau_ngoai_vi",
       "q": 32,
       "r": 6
     },
     {
-      "poi_id": "poi_hunt_node_03_rung_sau_ngoai_vi_1",
-      "type": "hunt_pool",
-      "target_id": "node_03_rung_sau_ngoai_vi",
+      "poi_id": "poi_enemy_node_03_rung_sau_ngoai_vi_enemy_bao_rung_ngoai_vi",
+      "type": "enemy",
+      "target_id": "enemy_bao_rung_ngoai_vi",
       "zone_id": "node_03_rung_sau_ngoai_vi",
-      "q": 29,
+      "q": 30,
       "r": 6
     },
     {
@@ -10628,7 +10628,7 @@
       "type": "enemy",
       "target_id": "enemy_boss_huyet_lang_vuong",
       "zone_id": "node_03_rung_sau_ngoai_vi",
-      "q": 30,
+      "q": 28,
       "r": 7
     },
     {
@@ -10692,39 +10692,39 @@
       "type": "gather",
       "target_id": "gather_ore_node_04",
       "zone_id": "node_04_hac_thach_tran",
-      "q": 24,
-      "r": 14
+      "q": 28,
+      "r": 15
     },
     {
       "poi_id": "poi_gather_gather_herbs_node_04",
       "type": "gather",
       "target_id": "gather_herbs_node_04",
       "zone_id": "node_04_hac_thach_tran",
-      "q": 22,
-      "r": 14
+      "q": 26,
+      "r": 15
     },
     {
       "poi_id": "poi_gather_gather_wood_node_04",
       "type": "gather",
       "target_id": "gather_wood_node_04",
       "zone_id": "node_04_hac_thach_tran",
-      "q": 20,
-      "r": 14
+      "q": 24,
+      "r": 15
     },
     {
-      "poi_id": "poi_hunt_node_04_hac_thach_tran_0",
-      "type": "hunt_pool",
-      "target_id": "node_04_hac_thach_tran",
+      "poi_id": "poi_enemy_node_04_hac_thach_tran_enemy_thiet_sa_bang_do",
+      "type": "enemy",
+      "target_id": "enemy_thiet_sa_bang_do",
       "zone_id": "node_04_hac_thach_tran",
-      "q": 27,
-      "r": 16
+      "q": 22,
+      "r": 15
     },
     {
       "poi_id": "poi_enemy_node_04_hac_thach_tran_enemy_boss_thiet_sa_dau_muc",
       "type": "enemy",
       "target_id": "enemy_boss_thiet_sa_dau_muc",
       "zone_id": "node_04_hac_thach_tran",
-      "q": 25,
+      "q": 20,
       "r": 16
     },
     {
@@ -10768,19 +10768,19 @@
       "r": 12
     },
     {
-      "poi_id": "poi_hunt_node_05_trai_son_tac_0",
-      "type": "hunt_pool",
-      "target_id": "node_05_trai_son_tac",
+      "poi_id": "poi_enemy_node_05_trai_son_tac_enemy_son_tac_dao_thu",
+      "type": "enemy",
+      "target_id": "enemy_son_tac_dao_thu",
       "zone_id": "node_05_trai_son_tac",
       "q": 15,
       "r": 15
     },
     {
-      "poi_id": "poi_hunt_node_05_trai_son_tac_1",
-      "type": "hunt_pool",
-      "target_id": "node_05_trai_son_tac",
+      "poi_id": "poi_enemy_node_05_trai_son_tac_enemy_manh_ho_son_trai",
+      "type": "enemy",
+      "target_id": "enemy_manh_ho_son_trai",
       "zone_id": "node_05_trai_son_tac",
-      "q": 12,
+      "q": 13,
       "r": 15
     },
     {
@@ -10788,7 +10788,7 @@
       "type": "enemy",
       "target_id": "enemy_boss_hac_phong_trai_chu",
       "zone_id": "node_05_trai_son_tac",
-      "q": 13,
+      "q": 11,
       "r": 16
     },
     {
@@ -10852,7 +10852,7 @@
       "type": "gather",
       "target_id": "gather_ore_node_06",
       "zone_id": "node_06_lac_nhat_vo_phu",
-      "q": 3,
+      "q": -4,
       "r": 14
     },
     {
@@ -10860,23 +10860,23 @@
       "type": "gather",
       "target_id": "gather_wood_node_06",
       "zone_id": "node_06_lac_nhat_vo_phu",
-      "q": 1,
-      "r": 14
+      "q": -2,
+      "r": 15
     },
     {
-      "poi_id": "poi_hunt_node_06_lac_nhat_vo_phu_0",
-      "type": "hunt_pool",
-      "target_id": "node_06_lac_nhat_vo_phu",
+      "poi_id": "poi_enemy_node_06_lac_nhat_vo_phu_enemy_lac_nhat_ho_ve",
+      "type": "enemy",
+      "target_id": "enemy_lac_nhat_ho_ve",
       "zone_id": "node_06_lac_nhat_vo_phu",
-      "q": -2,
-      "r": 16
+      "q": 3,
+      "r": 15
     },
     {
       "poi_id": "poi_enemy_node_06_lac_nhat_vo_phu_enemy_boss_lac_nhat_phu_chu",
       "type": "enemy",
       "target_id": "enemy_boss_lac_nhat_phu_chu",
       "zone_id": "node_06_lac_nhat_vo_phu",
-      "q": 2,
+      "q": 1,
       "r": 16
     },
     {
@@ -10956,15 +10956,15 @@
       "type": "gather",
       "target_id": "gather_wood_node_07",
       "zone_id": "node_07_hoang_do_thien_khai",
-      "q": 0,
+      "q": -9,
       "r": 24
     },
     {
-      "poi_id": "poi_hunt_node_07_hoang_do_thien_khai_0",
-      "type": "hunt_pool",
-      "target_id": "node_07_hoang_do_thien_khai",
+      "poi_id": "poi_enemy_node_07_hoang_do_thien_khai_enemy_cam_ve_hoang_do",
+      "type": "enemy",
+      "target_id": "enemy_cam_ve_hoang_do",
       "zone_id": "node_07_hoang_do_thien_khai",
-      "q": -3,
+      "q": 0,
       "r": 25
     },
     {
@@ -10972,7 +10972,7 @@
       "type": "enemy",
       "target_id": "enemy_boss_thien_khai_tong_su",
       "zone_id": "node_07_hoang_do_thien_khai",
-      "q": -1,
+      "q": -2,
       "r": 26
     },
     {
@@ -11024,9 +11024,9 @@
       "r": 22
     },
     {
-      "poi_id": "poi_hunt_node_08_hoang_lang_cam_dia_0",
-      "type": "hunt_pool",
-      "target_id": "node_08_hoang_lang_cam_dia",
+      "poi_id": "poi_enemy_node_08_hoang_lang_cam_dia_enemy_thu_lang_co_ve",
+      "type": "enemy",
+      "target_id": "enemy_thu_lang_co_ve",
       "zone_id": "node_08_hoang_lang_cam_dia",
       "q": 12,
       "r": 25

@@ -14,12 +14,18 @@ class ExplorationResult {
     required this.state,
     required this.message,
     this.droppedItems = const <ItemQuantity>[],
+    this.skillExpGained = 0,
+    this.skillLeveledUp = false,
+    this.newSkillLv = 0,
   });
 
   final bool success;
   final PlayerState state;
   final String message;
   final List<ItemQuantity> droppedItems;
+  final int skillExpGained;
+  final bool skillLeveledUp;
+  final int newSkillLv;
 }
 
 /// Result of resolving a secret event choice.
@@ -197,6 +203,24 @@ class ExplorationEngine {
       );
     }
 
+    final nextChargesUsed = Map<String, int>.from(state.gatherChargesUsed);
+    final nextRespawnSteps = Map<String, int>.from(state.gatherRespawnSteps);
+    if (totalCost > 0 && nextRespawnSteps.isNotEmpty) {
+      final readyIds = <String>[];
+      for (final entry in nextRespawnSteps.entries) {
+        final left = entry.value - totalCost;
+        if (left <= 0) {
+          readyIds.add(entry.key);
+        } else {
+          nextRespawnSteps[entry.key] = left;
+        }
+      }
+      for (final id in readyIds) {
+        nextRespawnSteps.remove(id);
+        nextChargesUsed.remove(id);
+      }
+    }
+
     final sortedRevealed = simRevealed.toList()..sort();
     final destinationZoneName = worldMap.zonesById[lastZoneId]?.name ?? lastZoneId;
     return ExplorationResult(
@@ -208,6 +232,8 @@ class ExplorationEngine {
         revealedTiles: sortedRevealed,
         currentNodeId: lastZoneId,
         nodeStates: nextNodeStates,
+        gatherChargesUsed: nextChargesUsed,
+        gatherRespawnSteps: nextRespawnSteps,
       ),
       message: 'Đã di chuyển tới $destinationZoneName (-$totalCost bước).',
     );
@@ -250,6 +276,8 @@ class ExplorationEngine {
       state: state.copyWith(
         silver: state.silver - silverCost,
         currentHp: derived.maxHp,
+        gatherChargesUsed: const <String, int>{},
+        gatherRespawnSteps: const <String, int>{},
       ),
       message: 'Đã nghỉ ngơi hồi đầy ${derived.maxHp} Sinh Lực (-$silverCost Bạc).',
     );
@@ -410,12 +438,36 @@ class ExplorationEngine {
     );
   }
 
-  /// Performs a gather activity at [node] (typically 1 AP) and applies pity loot rolling.
+  /// Remaining harvest charges before [activity] depletes until respawn.
+  int remainingGatherCharges({
+    required PlayerState state,
+    required GatherActivity activity,
+  }) {
+    return max(0, activity.maxCharges - state.gatherUsedCharges(activity.activityId));
+  }
+
+  /// Vietnamese display label for a [GatherSkillType] used in pure-Dart feedback strings.
+  static String skillDisplayName(GatherSkillType skill) {
+    switch (skill) {
+      case GatherSkillType.herbalism:
+        return 'Hái Lượm';
+      case GatherSkillType.mining:
+        return 'Đào Quặng';
+      case GatherSkillType.woodcutting:
+        return 'Chặt Gỗ';
+      case GatherSkillType.fishing:
+        return 'Câu Cá';
+    }
+  }
+
+  /// Performs a gather activity at [node] (typically 1 AP) with harvest charges,
+  /// gather skill level checks/EXP/level-ups, and pity-protected loot rolling.
   ExplorationResult gather({
     required PlayerState state,
     required NodeDefinition node,
     required String activityId,
     required Map<String, ItemDefinition> itemsById,
+    GatherSkillsConfig gatherSkillsConfig = GatherSkillsConfig.defaults,
     Random? random,
   }) {
     GatherActivity? activity;
@@ -432,6 +484,31 @@ class ExplorationEngine {
         message: 'Hoạt động thu thập không tồn tại tại đây.',
       );
     }
+
+    final remaining = remainingGatherCharges(state: state, activity: activity);
+    if (remaining <= 0) {
+      final remSteps = state.gatherRemainingRespawnSteps(activity.activityId);
+      final stepsHint = remSteps > 0 ? remSteps : gatherSkillsConfig.respawnSteps;
+      return ExplorationResult(
+        success: false,
+        state: state,
+        message:
+            'Điểm thu thập đã cạn. Đi bộ thêm $stepsHint bước, nghỉ tại Nhà Nghỉ hoặc sang ngày mới để hồi lại.',
+      );
+    }
+
+    final skillType = activity.effectiveSkillType;
+    final skillName = skillDisplayName(skillType);
+    final playerSkillLv = state.gatherSkillLevel(skillType);
+    if (playerSkillLv < activity.requiredSkillLv) {
+      return ExplorationResult(
+        success: false,
+        state: state,
+        message:
+            'Cần $skillName Lv ${activity.requiredSkillLv} (hiện Lv $playerSkillLv).',
+      );
+    }
+
     if (state.currentAp < activity.apCost) {
       return ExplorationResult(
         success: false,
@@ -440,16 +517,59 @@ class ExplorationEngine {
       );
     }
 
+    final dropRateBonus =
+        max(0, playerSkillLv - 1) * gatherSkillsConfig.dropRateBonusPerLv;
+    final bonusQty =
+        playerSkillLv >= activity.requiredSkillLv + gatherSkillsConfig.bonusQtyLvAdvantage
+            ? 1
+            : 0;
+
     final loot = LootRoller.roll(
       sourceId: activity.activityId,
       lootTable: activity.lootTable,
       pityCounters: state.pityCounters,
       random: random ?? Random(),
+      dropRateBonus: dropRateBonus,
+      bonusQty: bonusQty,
     );
+
+    // Update gather skill EXP and handle multi-level rollovers
+    final expGain = gatherSkillsConfig.expPerGatherBase +
+        max(0, activity.requiredSkillLv - 1) * gatherSkillsConfig.expPerTierBonus;
+    var nextLv = playerSkillLv;
+    var nextExp = state.gatherSkillExpFor(skillType) + expGain;
+    var leveledUp = false;
+    while (nextLv < gatherSkillsConfig.maxLv) {
+      final needed = gatherSkillsConfig.expNeededForNextLevel(nextLv);
+      if (needed <= 0 || nextExp < needed) {
+        break;
+      }
+      nextExp -= needed;
+      nextLv++;
+      leveledUp = true;
+    }
+
+    final nextSkillLevels = Map<String, int>.from(state.gatherSkillLevels)
+      ..[skillType.jsonValue] = nextLv;
+    final nextSkillExp = Map<String, int>.from(state.gatherSkillExp)
+      ..[skillType.jsonValue] = nextExp;
+
+    // Increment charge counter and arm respawn timer when depleted
+    final nextChargesUsed = Map<String, int>.from(state.gatherChargesUsed);
+    final nextRespawnSteps = Map<String, int>.from(state.gatherRespawnSteps);
+    final usedCount = state.gatherUsedCharges(activity.activityId) + 1;
+    nextChargesUsed[activity.activityId] = usedCount;
+    if (usedCount >= activity.maxCharges) {
+      nextRespawnSteps[activity.activityId] = gatherSkillsConfig.respawnSteps;
+    }
 
     var nextState = state.copyWith(
       currentAp: state.currentAp - activity.apCost,
       pityCounters: loot.pityCounters,
+      gatherSkillLevels: nextSkillLevels,
+      gatherSkillExp: nextSkillExp,
+      gatherChargesUsed: nextChargesUsed,
+      gatherRespawnSteps: nextRespawnSteps,
     );
 
     for (final drop in loot.droppedItems) {
@@ -467,15 +587,20 @@ class ExplorationEngine {
     for (final drop in loot.droppedItems) {
       dropTotals[drop.itemId] = (dropTotals[drop.itemId] ?? 0) + drop.quantity;
     }
-    final detailMessage = dropTotals.isEmpty
-        ? 'Chưa thu hoạch được nguyên liệu lần này.'
-        : 'Thu thập được: ${dropTotals.entries.map((MapEntry<String, int> e) => '${itemsById[e.key]?.name ?? e.key} x${e.value}').join(', ')}.';
+    final baseMessage = dropTotals.isEmpty
+        ? 'Chưa thu hoạch được nguyên liệu lần này (+$expGain KN $skillName).'
+        : 'Thu thập được: ${dropTotals.entries.map((MapEntry<String, int> e) => '${itemsById[e.key]?.name ?? e.key} x${e.value}').join(', ')} (+$expGain KN $skillName).';
+    final detailMessage =
+        leveledUp ? '$baseMessage Lên cấp $skillName Lv $nextLv!' : baseMessage;
 
     return ExplorationResult(
       success: true,
       state: nextState,
       message: detailMessage,
       droppedItems: loot.droppedItems,
+      skillExpGained: expGain,
+      skillLeveledUp: leveledUp,
+      newSkillLv: nextLv,
     );
   }
 

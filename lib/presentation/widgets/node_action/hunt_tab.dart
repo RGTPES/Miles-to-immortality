@@ -9,18 +9,16 @@ import 'package:miles_to_immortality/presentation/widgets/encounter_modal.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
 
-/// Sub-tab 3: Hunt enemies and Bosses at the current node (0 AP).
+/// Sub-tab 3: Hunt exact enemy or Boss positioned on the player's current hex tile (0 AP).
 class HuntTab extends ConsumerWidget {
   const HuntTab({
     super.key,
     required this.node,
     this.enemyIdFilter,
-    this.randomPoolMode = false,
   });
 
   final NodeDefinition node;
   final String? enemyIdFilter;
-  final bool randomPoolMode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,8 +32,7 @@ class HuntTab extends ConsumerWidget {
     final enemies = <EnemyDefinition>[
       for (final enemyId in node.enemyIds)
         if ((enemyIdFilter == null || enemyId == enemyIdFilter) &&
-            enemiesById[enemyId] != null &&
-            (!randomPoolMode || !enemiesById[enemyId]!.isBoss))
+            enemiesById[enemyId] != null)
           enemiesById[enemyId]!,
     ];
 
@@ -60,51 +57,6 @@ class HuntTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
-        if (randomPoolMode) ...<Widget>[
-          ElevatedButton.icon(
-            key: const Key('hunt_random_enemy_button'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.cinnabarAccent,
-              foregroundColor: AppColors.parchmentText,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-            onPressed: () async {
-              final chosenId = await ref
-                  .read(gameSessionControllerProvider.notifier)
-                  .fightRandomNormalEnemy();
-              if (chosenId == null || !context.mounted) {
-                return;
-              }
-              await showDialog<void>(
-                context: context,
-                builder: (_) => CombatModal(enemyId: chosenId),
-              );
-              if (!context.mounted) {
-                return;
-              }
-              final pending = ref
-                  .read(gameSessionControllerProvider)
-                  .asData
-                  ?.value
-                  .pendingEncounter;
-              if (pending != null) {
-                await showDialog<void>(
-                  context: context,
-                  barrierDismissible: false,
-                  builder: (_) => const EncounterModal(),
-                );
-              }
-            },
-            icon: const Icon(Icons.casino_outlined, size: 20),
-            label: const Text(GameMessages.tileInspectRandomButton),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            GameMessages.huntRandomSectionTitle,
-            style: theme.textTheme.titleSmall,
-          ),
-          const SizedBox(height: 8),
-        ],
         for (var i = 0; i < enemies.length; i++) ...<Widget>[
           Builder(
             builder: (BuildContext context) {
@@ -191,9 +143,8 @@ class HuntTab extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    if (!randomPoolMode) ...<Widget>[
-                      const SizedBox(height: 12),
-                      ElevatedButton.icon(
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
                       key: Key('hunt_challenge_${enemy.enemyId}'),
                       style: enemy.isBoss
                           ? ElevatedButton.styleFrom(
@@ -245,9 +196,8 @@ class HuntTab extends ConsumerWidget {
                         }
                       },
                       icon: const Icon(Icons.sports_kabaddi, size: 18),
-                        label: const Text(GameMessages.challengeEnemyButton),
-                      ),
-                    ],
+                      label: const Text(GameMessages.challengeEnemyButton),
+                    ),
                   ],
                 ),
               );

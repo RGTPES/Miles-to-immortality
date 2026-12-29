@@ -612,12 +612,6 @@ void main() {
             .cast<Map<String, dynamic>>();
     final enemies = (node['enemy_ids'] as List<dynamic>? ?? const <dynamic>[])
         .cast<String>();
-    final normalEnemies = enemies
-        .where((String id) => enemiesById[id]?['is_boss'] != true)
-        .toList();
-    final bossEnemies = enemies
-        .where((String id) => enemiesById[id]?['is_boss'] == true)
-        .toList();
     final hiddenSites = (node['secret_events'] as List<dynamic>? ??
             const <dynamic>[])
         .cast<Map<String, dynamic>>()
@@ -631,7 +625,7 @@ void main() {
     final restSpots = _spiralOffsets(box, topOffset: 3, leftSide: true);
     final stationSpots = _spiralOffsets(box, topOffset: 2, leftSide: true);
     final gatherSpots = _spiralOffsets(box, topOffset: 1, leftSide: false);
-    final huntPoolSpots = _spiralOffsets(box, topOffset: 4, leftSide: false);
+    final enemySpots = _spiralOffsets(box, topOffset: 4, leftSide: false);
     final bossSpots = _spiralOffsets(box, topOffset: 5, leftSide: false);
     final hiddenSpots = _spiralOffsets(box, topOffset: 0, leftSide: true);
 
@@ -676,44 +670,109 @@ void main() {
 
     for (final g in gathers) {
       final id = g['activity_id'] as String;
-      pois.add(
-        placePoi(
-          box: box,
-          poiId: 'poi_gather_$id',
-          type: 'gather',
-          targetId: id,
-          preferred: gatherSpots,
-          minSpacing: 2,
-        ),
-      );
-    }
+      final isFish = id.startsWith('gather_fish_');
+      final isHerb = id.startsWith('gather_herbs_');
+      final isWood = id.startsWith('gather_wood_');
+      final isOre = id.startsWith('gather_ore_');
 
-    // Random creep hunting spots (1-2 per zone with non-boss enemies)
-    if (normalEnemies.isNotEmpty) {
-      final poolCount = normalEnemies.length >= 2 ? 2 : 1;
-      for (var i = 0; i < poolCount; i++) {
-        pois.add(
-          placePoi(
-            box: box,
-            poiId: 'poi_hunt_${box.zoneId}_$i',
-            type: 'hunt_pool',
-            targetId: box.zoneId,
-            preferred: huntPoolSpots,
-            minSpacing: 3,
-          ),
-        );
+      // Prefer tiles away from main roads for natural look when placing gather nodes
+      final naturalCandidates = gatherSpots.where((_OffsetPos p) {
+        if (!box.contains(p.col, p.row)) return false;
+        final t = at(p.col, p.row);
+        return t.walkable &&
+            t.terrain != 'path' &&
+            t.terrain != 'bridge' &&
+            t.gateRequiredFlags.isEmpty &&
+            !reserved.contains(t.key) &&
+            !usedPoiTiles.contains(t.key);
+      }).toList();
+
+      final placed = placePoi(
+        box: box,
+        poiId: 'poi_gather_$id',
+        type: 'gather',
+        targetId: id,
+        preferred: naturalCandidates.isNotEmpty ? naturalCandidates : gatherSpots,
+        minSpacing: 2,
+      );
+      pois.add(placed);
+
+      // Stamp matching natural terrain directly beneath the gather POI (and adjacent pond for fish)
+      _MutableTile? poiTile;
+      for (var r = box.minRow; r <= box.maxRow && poiTile == null; r++) {
+        for (var c = box.minCol; c <= box.maxCol && poiTile == null; c++) {
+          final cand = at(c, r);
+          if (cand.q == placed['q'] && cand.r == placed['r']) {
+            poiTile = cand;
+          }
+        }
+      }
+      if (poiTile != null) {
+        poiTile.prop = null;
+        if (isFish) {
+          poiTile.terrain = 'water';
+          poiTile.walkable = true;
+          // Carve 1 adjacent non-walkable deep-water tile if none exists yet so the pond looks authentic
+          const nbOffsets = <List<int>>[
+            <int>[1, 0],
+            <int>[-1, 0],
+            <int>[0, 1],
+            <int>[0, -1],
+          ];
+          final hasWaterNeighbor = nbOffsets.any((List<int> o) {
+            final nc = poiTile!.col + o[0];
+            final nr = poiTile.row + o[1];
+            if (!box.contains(nc, nr)) return false;
+            return at(nc, nr).terrain == 'water';
+          });
+          if (!hasWaterNeighbor) {
+            for (final o in nbOffsets) {
+              final nc = poiTile.col + o[0];
+              final nr = poiTile.row + o[1];
+              if (!box.contains(nc, nr)) continue;
+              final nt = at(nc, nr);
+              if (nt.walkable &&
+                  nt.terrain != 'path' &&
+                  nt.terrain != 'bridge' &&
+                  nt.gateRequiredFlags.isEmpty &&
+                  !reserved.contains(nt.key) &&
+                  !usedPoiTiles.contains(nt.key)) {
+                nt.terrain = 'water';
+                nt.walkable = false;
+                nt.prop = null;
+                break;
+              }
+            }
+          }
+        } else if (isHerb) {
+          if (!const <String>{'grass', 'village_ground', 'forest', 'bamboo'}
+              .contains(poiTile.terrain)) {
+            poiTile.terrain = 'grass';
+          }
+        } else if (isWood) {
+          if (!const <String>{'forest', 'bamboo', 'grass', 'village_ground'}
+              .contains(poiTile.terrain)) {
+            poiTile.terrain = 'forest';
+          }
+        } else if (isOre) {
+          if (!const <String>{'stone', 'town_ground', 'tomb_floor', 'path'}
+              .contains(poiTile.terrain)) {
+            poiTile.terrain = 'stone';
+          }
+        }
       }
     }
 
-    // Dedicated Boss lairs
-    for (final bossId in bossEnemies) {
+    // Exact 1-to-1 dedicated POI for EVERY enemy (both normal creeps and Bosses; NO random hunt_pool)
+    for (final enemyId in enemies) {
+      final isBoss = enemiesById[enemyId]?['is_boss'] == true;
       pois.add(
         placePoi(
           box: box,
-          poiId: 'poi_enemy_${box.zoneId}_$bossId',
+          poiId: 'poi_enemy_${box.zoneId}_$enemyId',
           type: 'enemy',
-          targetId: bossId,
-          preferred: bossSpots,
+          targetId: enemyId,
+          preferred: isBoss ? bossSpots : enemySpots,
           minSpacing: 2,
         ),
       );
@@ -945,10 +1004,33 @@ void _verifyTopology(
   }
   final pois = (mapJson['pois'] as List<dynamic>).cast<Map<String, dynamic>>();
   for (final p in pois) {
+    final type = p['type'] as String;
+    if (type == 'hunt_pool') {
+      throw StateError('Forbidden hunt_pool POI detected: ${p['poi_id']}');
+    }
     final pk = '${p['q']},${p['r']}';
     final tile = tilesByKey[pk];
     if (tile == null || tile['walkable'] != true || !fullReach.contains(pk)) {
       throw StateError('POI ${p['poi_id']} tile ($pk) is not walkable/reachable directly!');
+    }
+    if (type == 'gather') {
+      final id = p['target_id'] as String;
+      final terrain = tile['terrain'] as String;
+      if (id.startsWith('gather_fish_') && terrain != 'water') {
+        throw StateError('Fishing POI $id must sit on water, found $terrain');
+      }
+      if (id.startsWith('gather_herbs_') &&
+          !const <String>{'grass', 'village_ground', 'forest', 'bamboo'}.contains(terrain)) {
+        throw StateError('Herb POI $id must sit on earth/grass/forest, found $terrain');
+      }
+      if (id.startsWith('gather_wood_') &&
+          !const <String>{'forest', 'bamboo', 'grass', 'village_ground'}.contains(terrain)) {
+        throw StateError('Wood POI $id must sit on forest/grass/earth, found $terrain');
+      }
+      if (id.startsWith('gather_ore_') &&
+          !const <String>{'stone', 'town_ground', 'tomb_floor', 'path'}.contains(terrain)) {
+        throw StateError('Ore POI $id must sit on stone/rocky ground, found $terrain');
+      }
     }
   }
 }

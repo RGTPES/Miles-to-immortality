@@ -376,6 +376,7 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       node: node,
       activityId: activityId,
       itemsById: current.catalog.itemsById,
+      gatherSkillsConfig: current.catalog.statsProgression.gatherSkills,
       random: ref.read(randomProvider),
     );
     var nextPlayer = result.state;
@@ -528,51 +529,6 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     );
   }
 
-  /// Challenges a random normal (non-boss) enemy from the current zone when near a `hunt_pool` POI (0 AP).
-  ///
-  /// Returns the chosen `enemyId` on execution, or `null` if rejected (e.g., too far or no normal enemies).
-  Future<String?> fightRandomNormalEnemy() async {
-    final current = state.asData?.value;
-    if (current == null) {
-      return null;
-    }
-    final currentNode = current.catalog.nodesById[current.player.currentNodeId];
-    if (currentNode == null) {
-      return null;
-    }
-    final normalEnemies = currentNode.enemyIds
-        .map((String id) => current.catalog.enemiesById[id])
-        .whereType<EnemyDefinition>()
-        .where((EnemyDefinition e) => !e.isBoss)
-        .toList();
-    if (normalEnemies.isEmpty) {
-      await _commitPlayerState(
-        current: current,
-        nextPlayer: current.player,
-        message: GameMessages.enemyNotAtCurrentNode,
-        persist: false,
-      );
-      return null;
-    }
-    if (!_isEnemyInteractableNearby(
-      current: current,
-      enemy: normalEnemies.first,
-      zoneId: currentNode.nodeId,
-    )) {
-      await _commitPlayerState(
-        current: current,
-        nextPlayer: current.player,
-        message: GameMessages.tooFarToInteract,
-        persist: false,
-      );
-      return null;
-    }
-    final rng = ref.read(randomProvider);
-    final chosen = normalEnemies[rng.nextInt(normalEnemies.length)];
-    await fightEnemy(chosen.enemyId);
-    return chosen.enemyId;
-  }
-
   bool _isEnemyInteractableNearby({
     required GameSessionState current,
     required EnemyDefinition enemy,
@@ -583,35 +539,18 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       return true;
     }
     final explorationEngine = ref.read(explorationEngineProvider);
-    final directPoi = worldMap.findPoi(
+    final enemyPois = worldMap.findPois(
       type: MapPoiType.enemy,
       targetId: enemy.enemyId,
       zoneId: zoneId,
     );
-    if (directPoi != null &&
-        explorationEngine.isWithinInteractionRange(
-          state: current.player,
-          poi: directPoi,
-          worldMap: worldMap,
-        )) {
-      return true;
-    }
-    if (!enemy.isBoss) {
-      final pools = worldMap.findPois(
-        type: MapPoiType.huntPool,
-        zoneId: zoneId,
-      );
-      if (pools.any(
-        (MapPoi p) => explorationEngine.isWithinInteractionRange(
-          state: current.player,
-          poi: p,
-          worldMap: worldMap,
-        ),
-      )) {
-        return true;
-      }
-    }
-    return false;
+    return enemyPois.any(
+      (MapPoi p) => explorationEngine.isWithinInteractionRange(
+        state: current.player,
+        poi: p,
+        worldMap: worldMap,
+      ),
+    );
   }
 
   /// Fights an enemy (0 AP), updates kill quests & clears node on boss victory, and auto-saves.

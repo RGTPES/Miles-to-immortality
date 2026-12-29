@@ -272,7 +272,10 @@ void main() {
       }
     });
 
-    test('stats_progression.json matches Lv 1..9 base stats and references valid items', () {
+    test('stats_progression.json matches Lv 1..9 base stats, gather_skills config, and references valid items', () {
+      expect(statsProgression.gatherSkills.maxLv, 8);
+      expect(statsProgression.gatherSkills.respawnSteps, greaterThan(0));
+      expect(statsProgression.gatherSkills.expToNextLv.length, 7);
       expect(statsProgression.levels.length, 9);
       for (final entry in _expectedBaseStatsByLv.entries) {
         final level = statsProgression.levelFor(entry.key);
@@ -358,6 +361,16 @@ void main() {
             act.apCost,
             1,
             reason: 'Gather ${act.activityId} must cost 1 AP',
+          );
+          expect(
+            act.requiredSkillLv,
+            inInclusiveRange(1, 4),
+            reason: 'Gather ${act.activityId} required_skill_lv must be in 1..4',
+          );
+          expect(
+            act.maxCharges,
+            inInclusiveRange(2, 3),
+            reason: 'Gather ${act.activityId} max_charges must be in 2..3',
           );
           for (final drop in act.lootTable) {
             expect(
@@ -894,29 +907,41 @@ void main() {
               .where((MapPoi p) => p.type == MapPoiType.gather && p.targetId == g.activityId && p.zoneId == node.nodeId)
               .toList();
           expect(matches.length, 1, reason: 'Gather ${g.activityId} must have 1 POI in ${node.nodeId}');
+          final gTile = worldMap.tilesByKey[matches.single.tileKey]!;
+          if (g.activityId.startsWith('gather_fish_')) {
+            expect(gTile.terrain, HexTerrain.water, reason: 'Fishing POI ${g.activityId} must sit on water');
+          } else if (g.activityId.startsWith('gather_herbs_')) {
+            expect(
+              const <HexTerrain>{HexTerrain.grass, HexTerrain.villageGround, HexTerrain.forest, HexTerrain.bamboo},
+              contains(gTile.terrain),
+              reason: 'Herb POI ${g.activityId} must sit on earth/grass/forest',
+            );
+          } else if (g.activityId.startsWith('gather_wood_')) {
+            expect(
+              const <HexTerrain>{HexTerrain.forest, HexTerrain.bamboo, HexTerrain.grass, HexTerrain.villageGround},
+              contains(gTile.terrain),
+              reason: 'Wood POI ${g.activityId} must sit on forest/grass/earth',
+            );
+          } else if (g.activityId.startsWith('gather_ore_')) {
+            expect(
+              const <HexTerrain>{HexTerrain.stone, HexTerrain.townGround, HexTerrain.tombFloor, HexTerrain.path},
+              contains(gTile.terrain),
+              reason: 'Ore POI ${g.activityId} must sit on rocky/stone ground',
+            );
+          }
         }
-        final normalEnemyIds = node.enemyIds
-            .where((String id) => catalog.enemiesById[id]?.isBoss != true)
-            .toList();
-        final bossEnemyIds = node.enemyIds
-            .where((String id) => catalog.enemiesById[id]?.isBoss == true)
-            .toList();
-        if (normalEnemyIds.isNotEmpty) {
-          final huntPools = worldMap.findPois(
-            type: MapPoiType.huntPool,
-            zoneId: node.nodeId,
-          );
-          expect(
-            huntPools,
-            isNotEmpty,
-            reason: 'Zone ${node.nodeId} with normal enemies must have >= 1 hunt_pool POI',
-          );
-        }
-        for (final bossId in bossEnemyIds) {
+        // Exact 1-to-1 enemy POI for EVERY enemy (both normal creeps and Bosses; zero random hunt_pool)
+        final rawPois = (rawWorldMap['pois'] as List<dynamic>).cast<Map<String, dynamic>>();
+        expect(
+          rawPois.any((Map<String, dynamic> p) => p['type'] == 'hunt_pool'),
+          isFalse,
+          reason: 'Random hunt_pool POIs must not exist in v2.3 world_map.json',
+        );
+        for (final enemyId in node.enemyIds) {
           final matches = worldMap.pois
-              .where((MapPoi p) => p.type == MapPoiType.enemy && p.targetId == bossId && p.zoneId == node.nodeId)
+              .where((MapPoi p) => p.type == MapPoiType.enemy && p.targetId == enemyId && p.zoneId == node.nodeId)
               .toList();
-          expect(matches.length, 1, reason: 'Boss $bossId must have 1 enemy POI in ${node.nodeId}');
+          expect(matches.length, 1, reason: 'Enemy $enemyId must have exact 1 dedicated POI in ${node.nodeId}');
         }
         for (final station in node.availableStations) {
           final matches = worldMap.pois

@@ -38,11 +38,12 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Switch to Stats panel -> SPI has no allocate button
+        // Switch to Stats panel -> SPI has no allocate button & Gather Skills card renders
         await tester.tap(find.byKey(const Key('character_panel_stats')));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('allocate_stat_spi')), findsNothing);
         expect(find.text(GameMessages.spiLockedHint), findsOneWidget);
+        expect(find.byKey(const Key('character_gather_skills_card')), findsOneWidget);
 
         // Allocate 1 point to STR
         await tester.tap(find.byKey(const Key('allocate_stat_str')));
