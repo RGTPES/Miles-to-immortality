@@ -1,6 +1,6 @@
 # Mechanic & Economy Agent Rules
 
-Tham chiếu nguồn chân lý: `@AGENTS.md` và `@SRS.md` (v1.1).
+Tham chiếu nguồn chân lý: `@AGENTS.md` và `@SRS.md` (v2.0).
 
 ## File Ownership (Quyền ghi)
 - `assets/data/stats_progression.json`

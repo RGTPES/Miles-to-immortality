@@ -1,6 +1,6 @@
-# SRS — Software Requirements Specification (MVP Phase 1 - v1.2)
+# SRS — Software Requirements Specification (MVP Phase 2 - v2.0)
 **Tên dự án:** Miles to Immortality (Walking RPG Tu Tiên Offline)  
-**Phạm vi phiên bản:** MVP 1.0 — Trọn vẹn Vùng 1 (Biên Hoang Chi Địa)  
+**Phạm vi phiên bản:** MVP 2.0 — Bản đồ lục giác 2D pixel toàn Vùng 1 (Biên Hoang Chi Địa) & Tab Nhiệm Vụ độc lập  
 **Nền tảng mục tiêu:** Android Mobile (`minSdk = 26`, `targetSdk = 34+`), phát triển bằng Flutter / Dart.
 
 ---
@@ -21,14 +21,22 @@
   - Giới hạn nhận tối đa **12 AP / ngày** (tương đương 12.000 bước/ngày) và tổng bình chứa tối đa **100 AP** (`max_action_points = 100`).
 - **FR-01.3 (Bù trừ Offline qua nhiều ngày):** Khi người chơi mở ứng dụng sau nhiều ngày vắng mặt, hệ thống tự động truy vấn lịch sử bước chân tối đa 14 ngày gần nhất từ Health Connect để tính bù phần thưởng mốc 1k/2k của các ngày chưa nhận và tích lũy AP còn trống trong bình chứa.
 - **FR-01.4 (Tự động phát hiện sang ngày lịch mới):** Ứng dụng tự động phát hiện khi bước sang ngày lịch mới (khi khởi động, quay lại từ nền `AppLifecycleState.resumed`, quay về tab **Động Phủ**, hoặc qua `00:00`) để âm thầm đồng bộ Health Connect và tự động đặt lại phần hiển thị trong ngày (`0 bước`, `0 / 12 AP/ngày`, mốc `1k/2k` về chưa đạt) mà **không** ghi đè `last_synced_date` khi Offline, nhằm bảo toàn nguyên vẹn lịch sử bù trừ 14 ngày khi có Health Connect trở lại.
+- **FR-01.5 (Quỹ Bước Chân di chuyển — `step_bank`):** Chạy song song cùng `AP` và mốc `1k/2k` từ cùng `deltaSteps`: mỗi ngày lịch sử xử lý trong tối đa 14 ngày bù trừ cộng trực tiếp `deltaSteps` vào `step_bank` (chỉ giới hạn bình chứa `max_step_bank = 8000`, **không** có trần ngày và **không** phụ thuộc trần `12 AP/ngày` hay `100 AP`). Nhân vật mới và save v1.2 migrate khởi đầu với `initial_step_bank = 500`.
 
-### FR-02: Khám phá Bản đồ Điểm nút (`ExplorationEngine`)
-- **FR-02.1 (Cấu trúc bản đồ):** Hiển thị 9 điểm nút (`node_01` đến `node_09`) của Vùng 1 theo dạng sơ đồ phân nhánh phủ sương mù với 3 trạng thái: `locked`, `unlocked`, `cleared`.
-- **FR-02.2 (Di chuyển & Mở sương mù):** Người chơi tiêu hao `1 - 2 AP` để mở khóa điểm nút kế cận khi thỏa mãn điều kiện cấp độ (`lv`) hoặc cờ cốt truyện (`story_flags`).
-- **FR-02.3 (Kỳ ngộ đột hiện & Bí cảnh ẩn):** `secret_events` được chia thành 2 chế độ (`trigger_mode`):
-  - `encounter` (**Kỳ ngộ đột hiện**): Ẩn khỏi tab cố định của điểm nút; chỉ bất ngờ kích hoạt ngẫu nhiên sau khi Thu thập (`gather`) hoặc Thắng trận (`combat`) theo xác suất `trigger_chance` và bộ đếm chống xui `pity_limit` (`pity_counters`), mở ngay hộp thoại *"Cơ Duyên Đột Hiện!"*. Sự kiện có `ap_cost: 0` ở cấp sự kiện; từng lựa chọn có `choice.ap_cost` trong `0..3` và bắt buộc có ít nhất 1 lựa chọn an toàn `0 AP`.
-  - `hidden_site` (**Bí cảnh ẩn**): Chỉ đặt chọn lọc ở một số điểm nút trọng yếu (không rải đều cả 9 nút), ẩn hoàn toàn khỏi giao diện cho tới khi đạt điều kiện (`required_lv`, `required_flags`) hoặc đã hoàn thành, tiêu hao `2 - 3 AP`.
-  - Giao diện `NodeActionScreen` tự động **ẩn tab Bí cảnh / Kỳ ngộ** khi điểm nút hiện tại không có `hidden_site` nào đang hiển thị.
+### FR-02: Bản Đồ Lục Giác 2D Pixel & Semantic Zoom (`ExplorationEngine` / `WorldMapScreen`)
+- **FR-02.1 (Bản đồ hex liền mạch & 9 khu vực):** Nạp từ `assets/data/world_map.json` theo hệ tọa độ Pointy-Top Axial `(q, r)` chia thành 9 `zones` khớp 1-1 với `nodes.json` (4 Hub: `node_01`, `04`, `06`, `07`; 5 vùng hoang dã/chiến địa). Mọi NPC, hoạt động thu thập, quái/Boss, trạm chế tác (`y_quan`, `tiem_ren`) và `hidden_site` đều có đúng 1 POI trên bản đồ.
+- **FR-02.2 (Di chuyển từng ô bằng Bước Chân, A* & Cổng cốt truyện):**
+  - Bước vào **ô chưa vén sương mù** tốn **`150 bước/ô`** và tự vén sương mù theo **BFS giới hạn `depth <= 2`** (`vision_radius = 2`, hiển thị ô rào chắn nhưng **không duyệt xuyên qua** `mist_wall` hay cổng `gate_required_flags` đang khóa).
+  - Bước vào **ô đã vén sương mù** tốn **`25 bước/ô`**. Không còn dịch chuyển tức thời `0 AP` trong luồng chơi chính.
+  - Ranh giới giữa khu `N` và `N+1` khóa bằng ô cổng `gate_required_flags` khớp `nodes.json -> required_flags`. Khi đủ cờ, cổng tự thông đường đi qua bằng Bước Chân (**không** thu thêm `unlock_ap_cost`; trường này trong `nodes.json` được đánh dấu `deprecated`).
+  - Tìm đường A* chỉ đi qua tập ô `walkable` ∈ (`revealed` ∪ `shrouded`), không xuyên qua `unseen` hoặc cổng khóa; chi phí preview được mô phỏng tuần tự từng bước kèm vén sương mù.
+- **FR-02.3 (Sương mù 3 lớp & Semantic Zoom 2 tầng):**
+  - 3 trạng thái ô: `revealed` (sáng rõ), `shrouded` (viền tối mờ thấy thấp thoáng địa hình), `unseen` (tối đen).
+  - **Cận Cảnh (`scale >= 0.72`):** Tileset pixel `FilterQuality.none`, `HeroPixelAvatar` đi bộ dọc đường path, bubble icon POI.
+  - **Toàn Cảnh (`scale < 0.72`):** Bản đồ phẳng tối giản, **đường biên giới vàng đồng (`#C2A36B`)** giữa các khu vực, nhãn tên 4 Hub kiểu `──◆──` và 5 vùng hoang dã in hoa giãn chữ. Nút `[🗺️]` chuyển đổi mượt giữa 2 mức zoom.
+- **FR-02.4 (Kỳ ngộ đột hiện & Bí cảnh ẩn):** `secret_events` giữ 2 chế độ (`trigger_mode`):
+  - `encounter` (**Kỳ ngộ đột hiện**): Không đặt POI trên bản đồ; kích hoạt ngẫu nhiên sau `gather`/`combat` theo `trigger_chance` và `pity_limit`, mở hộp thoại *"Cơ Duyên Đột Hiện!"* (`ap_cost: 0` ở cấp sự kiện, `choice.ap_cost` trong `0..3`, ít nhất 1 lựa chọn `0 AP`).
+  - `hidden_site` (**Bí cảnh ẩn**): Đặt làm POI trên bản đồ, ẩn hoàn toàn khỏi giao diện cho tới khi đạt điều kiện (`required_lv`, `required_flags`) hoặc đã hoàn thành, tiêu hao `2 - 3 AP`.
 
 ### FR-03: Phát triển Nhân vật & Đột phá (`CultivationEngine`)
 - **FR-03.1 (Thuộc tính gốc & Chỉ số thực chiến):**
@@ -61,9 +69,10 @@
   - Người chơi có thể bán vật phẩm không phải `quest_item` để nhận lại số Bạc tương ứng trường `sell_price`.
 - **FR-05.4 (3 Ô trang bị cố định):** `weapon`, `armor`, `accessory`. Chỉ cho phép mặc khi thỏa đồng thời `player.lv >= req.lv`, `player.str >= req.req_str` và `player.dex >= req.req_dex`. Khi mặc trang bị mới vào ô đã có đồ, trang bị cũ tự động tháo trả về túi đồ.
 
-### FR-06: Nhiệm vụ, NPC & Lưu trữ Offline (`Quest & SaveManager`)
-- **FR-06.1 (Tương tác NPC động & Nhiệm vụ liên nút):** Đối thoại, nhận và trả nhiệm vụ tốn `0 AP`, hỗ trợ hội thoại phân nhánh dựa trên `story_flags`. NPC có thể khai báo `required_flags` / `forbidden_flags` để xuất hiện động theo tiến trình cốt truyện (ví dụ: Tiêu Sư bị giam chỉ lộ diện sau khi hạ Boss Trại Sơn Tặc qua `on_defeat_flags`), và nhiệm vụ chính/phụ có thể gom về các Hub rồi giao mục tiêu liên nút.
-- **FR-06.2 (Auto-Save):** Tự động ghi toàn bộ `PlayerState` xuống bộ nhớ cục bộ (`Hive` / `SharedPreferences`) ngay sau mỗi thao tác thay đổi tài nguyên, chỉ số, trang bị hoặc nhiệm vụ.
+### FR-06: Tab Nhiệm Vụ Độc Lập, Tương Tác NPC Tại Chỗ & Lưu trữ Offline (`Quest & SaveManager`)
+- **FR-06.1 (Tab `Nhiệm Vụ` độc lập & ràng buộc khoảng cách):** Toàn bộ danh sách/tiến độ nhiệm vụ hiển thị ở tab **`Nhiệm Vụ`** riêng (3 bộ lọc: `Đang làm`, `Có thể nhận`, `Đã xong`, có chấm đỏ `!` trên thanh điều hướng). **Không cho Nhận hoặc Trả nhiệm vụ từ xa**; bắt buộc đi bộ tới ô NPC trên bản đồ (`hexDistance <= 1`) mới được đối thoại, Nhận và Trả nhiệm vụ (`0 AP`). Nút **"Định vị trên Bản Đồ"** lia camera tới ô mục tiêu nếu đang ở `revealed`/`shrouded`, hoặc chuyển sang **Toàn Cảnh** / ghim ô cổng dẫn vào khu nếu mục tiêu còn nằm trong `unseen`.
+- **FR-06.2 (Kiểm tra khoảng cách mọi POI):** Các hành động `talkToNpc`, `acceptQuest`, `completeQuest`, `gather`, `startCombat`, `craftRecipe`, `triggerSecretEvent` đều kiểm tra `hexDistance(playerHex, poiHex) <= 1` ở tầng điều phối khi bản đồ hex được nạp.
+- **FR-06.3 (Auto-Save):** Tự động ghi toàn bộ `PlayerState` xuống bộ nhớ cục bộ (`Hive` / `SharedPreferences`) ngay sau mỗi thao tác thay đổi tài nguyên, vị trí hex, sương mù, chỉ số, trang bị hoặc nhiệm vụ.
 
 ---
 
@@ -302,24 +311,70 @@ Mẫu phần tử trong `secret_events` (`trigger_mode`: `hidden_site` tốn `2 
 ```
 *(Ghi chú: `objectives[].type` nhận 4 giá trị chuẩn: `gather` (có đủ vật phẩm trong túi), `kill` (hạ đủ số lượng quái), `talk` (kích hoạt hội thoại NPC), `reach_lv` (đạt cấp độ mục tiêu).)*
 
+### 3.8. `world_map.json` (Bản đồ lục giác Pointy-Top Axial toàn Vùng 1)
+```json
+{
+  "map_id": "region_01_bien_hoang",
+  "region_name": "Biên Hoang Chi Địa",
+  "vision_radius": 2,
+  "zones": [
+    {
+      "zone_id": "node_01_thanh_khe_thon",
+      "name": "Thanh Khê Thôn",
+      "is_hub": true,
+      "label_q": 0,
+      "label_r": 0,
+      "spawn_q": 0,
+      "spawn_r": 1,
+      "required_flags": []
+    }
+  ],
+  "tiles": [
+    {
+      "q": 0,
+      "r": 1,
+      "zone_id": "node_01_thanh_khe_thon",
+      "terrain": "path",
+      "walkable": true,
+      "prop": null,
+      "gate_required_flags": []
+    }
+  ],
+  "pois": [
+    {
+      "poi_id": "poi_npc_truong_thon",
+      "type": "npc",
+      "target_id": "npc_truong_thon_thanh_khe",
+      "zone_id": "node_01_thanh_khe_thon",
+      "q": -1,
+      "r": 0
+    }
+  ]
+}
+```
+*(Ghi chú: `terrain` thuộc `{grass, path, water, bridge, forest, bamboo, mountain, stone, village_ground, town_ground, palace_floor, tomb_floor, mist_wall}`; `poi.type` thuộc `{npc, gather, enemy, station, hidden_site}`; với `station`, `target_id` là `"y_quan"` hoặc `"tiem_ren"`.)*
+
 ---
 
 ## 4. Cấu Trúc Lưu Trữ Người Chơi (`PlayerState` Save Schema)
 Tệp lưu cục bộ (`Hive` / `SharedPreferences`) lưu trữ đầy đủ các trường sau:
 - `lv` (int), `current_exp` (int), `current_hp` (int)
 - `bonus_str` (int), `bonus_dex` (int), `bonus_con` (int), `unspent_stat_points` (int)
-- `silver` (int), `current_ap` (int), `saved_remainder_steps` (int)
-- `last_synced_date` (String `YYYY-MM-DD`), `daily_ap_earned_today` (int), `claimed_daily_milestones` (List<String>)
-- `current_node_id` (String), `node_states` (Map<String, String> — `locked` / `unlocked` / `cleared`)
+- `silver` (int), `current_ap` (int), `saved_remainder_steps` (int), `step_bank` (int — mặc định `500`, tối đa `8000`)
+- `last_synced_date` (String `YYYY-MM-DD`), `daily_ap_earned_today` (int), `claimed_daily_milestones` (List<String>), `synced_steps_today` (int)
+- `current_node_id` (String), `node_states` (Map<String, String> — `locked` / `unlocked` / `cleared`), `player_hex_q` (int), `player_hex_r` (int), `revealed_tiles` (List<String> dạng `"q,r"`)
 - `equipped_items` (Map<String, String?> — khóa `weapon`, `armor`, `accessory`)
 - `inventory` (List<{ `instance_id`, `item_id`, `quantity` }>)
 - `active_quests` (Map<String, Map<String, int>> — tiến độ từng mục tiêu), `completed_quest_ids` (List<String>)
 - `story_flags` (List<String>), `pity_counters` (Map<String, int>)
 
+*(Migration save v1.2 → v2.0: gán `step_bank = 500`, đặt `(player_hex_q, player_hex_r)` tại `spawn` của `current_node_id`, và mở sáng toàn bộ ô thuộc mọi zone đang `unlocked`/`cleared`.)*
+
 ---
 
 ## 5. Luồng Màn hình MVP & Yêu cầu Phi chức năng
-- **6 Màn hình chính:** (1) Splash & Permission Gate (kèm Debug Step Simulator cho máy ảo), (2) Home Dashboard (tiến độ bước chân 1k/2k, bình AP/100, số Bạc hiện có, Bế quan tu luyện), (3) Region Map (9 điểm nút), (4) Node Action View (NPC, Thu thập, Săn thú, Chế tác tại Y Quán/Tiệm Rèn, Kỳ ngộ), (5) Turn-based Combat Modal, (6) Character & Inventory (sân khấu nhân vật 2D pixel + 3 ô trang bị hai bên, chuyển nhanh 3 mục Túi Đồ / Chỉ Số / Đột Phá).
+- **Thanh điều hướng 4 tab chính:** (1) **Nhiệm Vụ** (`QuestsScreen`, badge đỏ `!`, 3 bộ lọc `Đang làm` / `Có thể nhận` / `Đã xong`, chỉ định vị — không nhận/trả từ xa), (2) **Bản Đồ** (`WorldMapScreen`, mặc định — hex map 2D pixel, Semantic Zoom Cận Cảnh/Toàn Cảnh, HUD nổi ở đáy với `Avatar+HP/EXP` và `Bước/8.000 | AP/100 | Đồng Bộ`, modal tương tác POI), (3) **Động Phủ** (`HomeDashboardScreen`, hiển thị thêm `step_bank / 8.000`, mốc 1k/2k bước, Bế quan tu luyện, `DebugStepSimulator` trong `kDebugMode`), (4) **Nhân Vật** (`CharacterInventoryScreen`, sân khấu pixel `32×48` + 3 ô trang bị + 3 mục Túi Đồ / Chỉ Số / Đột Phá). Kèm màn khởi động **Splash & Permission Gate** và **Turn-based Combat Modal**.
+- **Assets bản đồ pixel:** Bộ tileset lục giác Thủy Mặc Cổ Phong (`assets/images/world/`, sinh bằng `tool/generate_world_tiles.dart`, tổng dung lượng bộ assets bản đồ `< 2 MB`).
 - **Nhân vật chính 2D Pixel & Trang Nhân Vật:**
   - Bộ sprite đa lớp chuẩn pixel `32×48` PNG nền trong suốt trong `assets/images/hero/` (hiển thị với `FilterQuality.none`, không mờ nhòe): lớp thân nam võ sinh phàm tục (`body_idle_0..3.png`, đứng yên thở nhẹ 4 nhịp), lớp giáp (`armor_<item_id>_f0/f1.png` cho đủ 15 bộ giáp) và lớp vũ khí (`weapon_<item_id>_f0/f1.png` cho đủ 15 vũ khí), kèm icon `24×24` (`assets/images/hero/icons/`) và nền sân khấu `96×128` (`stage_backdrop.png`).
   - **Quy tắc hiển thị ngoại hình:** Ngoại hình nhân vật **chỉ thay đổi khi mặc/tháo `armor` hoặc `weapon`**; không đổi theo cảnh giới Lv 1–9 và không đổi theo `accessory`. Tuyệt đối tuân thủ Lore Guardrails Vùng 1 (thuần võ lâm phàm tục, không áo tiên/hào quang tiên gia).

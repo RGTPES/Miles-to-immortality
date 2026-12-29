@@ -23,11 +23,14 @@ Tài liệu này là nguồn chân lý duy nhất (Single Source of Truth) cho m
    - **Tỷ lệ quy đổi:** `1.000 bước = 1 Hành Lực`.
    - **Bảo lưu bước lẻ:** Phần dư (`steps % 1000`) được lưu vào `saved_remainder_steps` và cộng dồn sang ngày hôm sau.
    - **Giới hạn:** Tối đa nhận **12 Hành Lực / ngày** (tương đương 12.000 bước/ngày) và tổng bình chứa tối đa **100 Hành Lực** (`max_action_points = 100`).
-3. **Bảng chi phí Hành Lực:**
-   - Đối thoại NPC, nhận/trả nhiệm vụ, đánh quái/Boss cốt truyện, **chế tác (bào chế thuốc, rèn trang bị)**: `0 AP` *(chế tác chỉ tiêu hao Bạc và Nguyên liệu)*.
-   - Di chuyển mở sương mù sang Node mới: `1 - 2 AP`.
+3. **Luồng 3 – Quỹ Bước Chân di chuyển (`step_bank` — v2.0):**
+   - Mọi `deltaSteps` trong tối đa 14 ngày bù trừ cộng trực tiếp vào `step_bank` (không có trần ngày, độc lập với trần `12 AP/ngày` và bình `100 AP`).
+   - Bình chứa tối đa **`8.000 bước`** (`max_step_bank = 8000`); khởi đầu nhân vật mới / migration save v1.2 nhận **`500 bước`** (`initial_step_bank = 500`).
+4. **Bảng chi phí di chuyển & Hành Lực:**
+   - Di chuyển trên bản đồ lục giác (`world_map.json`): tiêu hao **Bước Chân** từ `step_bank` — bước vào **ô chưa vén sương mù** tốn **`150 bước/ô`** (tự vén tầm nhìn BFS giới hạn `depth <= 2`, dừng tại `mist_wall` và cổng khóa); bước vào **ô đã vén sương mù** tốn **`25 bước/ô`**. Bỏ dịch chuyển tức thời `0 AP` và bỏ `unlock_ap_cost` bằng AP khi qua cổng (chỉ cần đủ `story_flags`).
+   - Đối thoại NPC, nhận/trả nhiệm vụ *(phải đứng cạnh NPC `hexDistance <= 1`)*, đánh quái/Boss cốt truyện, **chế tác (bào chế thuốc, rèn trang bị)**: `0 AP` *(chế tác chỉ tiêu hao Bạc và Nguyên liệu)*.
    - Thu thập (Hái thuốc, Khai khoáng, Câu cá): `1 AP / lượt`.
-   - Khám phá Bí cảnh / Kỳ ngộ: `2 - 3 AP`.
+   - Khám phá Bí cảnh ẩn: `2 - 3 AP` (Kỳ ngộ đột hiện `0 AP` cấp sự kiện, lựa chọn `0 - 3 AP`).
    - Bế quan tu luyện (tùy chọn đổi trực tiếp lấy Tu Vi): `1 - 5 AP`.
 
 ### B. Hệ Thống Chỉ Số Số Nhỏ & Công Thức Chiến Đấu (`CombatEngine`)
@@ -57,9 +60,10 @@ Tài liệu này là nguồn chân lý duy nhất (Single Source of Truth) cho m
   - Lv 8 (`7. Đại Tông Sư` - Đỉnh phong - Nút 8 & 9): `str: 18, dex: 17, con: 19, spi: 0`
   - Lv 9 (`Khai Linh Tầng 1` - Tán Công Chuyển Tu - Nút 9): `str: 15, dex: 15, con: 16, spi: 5`
 
-### D. Hệ Thống Trang Bị & Sơ Đồ 9 Điểm Nút Vùng 1 (`Biên Hoang Chi Địa`)
+### D. Hệ Thống Trang Bị & Bản Đồ Lục Giác 9 Khu Vực Vùng 1 (`Biên Hoang Chi Địa`)
 - **Giới hạn 3 ô trang bị cố định (MVP):** `weapon`, `armor`, `accessory`. Điều kiện mặc: `player.lv >= req.lv`, `player.str >= req.req_str`, `player.dex >= req.req_dex`.
-- **9 Điểm nút:** `node_01_thanh_khe_thon`, `node_02_bo_suoi_thanh_khe`, `node_03_rung_sau_ngoai_vi`, `node_04_hac_thach_tran`, `node_05_trai_son_tac`, `node_06_lac_nhat_vo_phu`, `node_07_hoang_do_thien_khai`, `node_08_hoang_lang_cam_dia`, `node_09_hoang_that_mat_that`.
+- **9 Khu vực nối liền trên bản đồ hex (`assets/data/world_map.json`):** `node_01_thanh_khe_thon`, `node_02_bo_suoi_thanh_khe`, `node_03_rung_sau_ngoai_vi`, `node_04_hac_thach_tran`, `node_05_trai_son_tac`, `node_06_lac_nhat_vo_phu`, `node_07_hoang_do_thien_khai`, `node_08_hoang_lang_cam_dia`, `node_09_hoang_that_mat_that`.
+- **Tương tác POI & Nhiệm Vụ (v2.0):** Mọi thao tác NPC, thu thập, quái/Boss, trạm chế tác và bí cảnh ẩn yêu cầu `hexDistance <= 1`. Danh sách nhiệm vụ tách riêng ở tab `Nhiệm Vụ`, nhưng bắt buộc đi bộ quay lại gặp NPC trên bản đồ để Nhận/Trả nhiệm vụ.
 
 ## 4. Ràng Buộc Thế Giới Quan & Quy Ước Code
 - **Lore Guardrails:** Vùng 1 (Nút 1–8) thuần võ lâm phàm tục, cấm đưa tiên gia/pháp bảo vào sớm. NVC là người chuyển sinh từ Trái Đất, bị khóa ký ức kiếp trước và Mệnh Tủy cũ ngủ say; cấm nhắc tới *Thiên Lô*, *Mệnh Tủy*, *Đại Kiếp Thu Hoạch* ở Vùng 1 (chỉ cài cắm ẩn ý qua bức tường sương mù sau làng và thủ ký Tiên Đế ở Nút 9).

@@ -56,7 +56,7 @@ if [ "$CODE_ONLY" = true ]; then
 
   flutter test "${TEST_FILES[@]}"
 else
-  echo "==> [3/3] Checking 7 JSON data files and running full flutter test..."
+  echo "==> [3/3] Checking 8 JSON data files and running full flutter test..."
   REQUIRED_JSON_FILES=(
     "assets/data/stats_progression.json"
     "assets/data/nodes.json"
@@ -65,6 +65,7 @@ else
     "assets/data/items.json"
     "assets/data/recipes.json"
     "assets/data/enemies.json"
+    "assets/data/world_map.json"
   )
 
   MISSING=0

@@ -1,10 +1,11 @@
 # Code Agent Rules
 
-Tham chiếu nguồn chân lý: `@AGENTS.md`, `@SRS.md` (v1.1) và `@PLAN.md`.
+Tham chiếu nguồn chân lý: `@AGENTS.md`, `@SRS.md` (v2.0) và `@PLAN.md`.
 
 ## File Ownership (Quyền ghi)
-- `lib/`, `test/`, `android/`, `scripts/`, `pubspec.yaml`, `analysis_options.yaml`, `PLAN.md`
-- **Cấm** sửa `assets/data/*.json` (chỉ đọc qua repository hoặc kiểm tra trong test).
+- `lib/`, `test/`, `tool/`, `android/`, `scripts/`, `pubspec.yaml`, `analysis_options.yaml`, `PLAN.md`, `assets/images/`
+- `assets/data/world_map.json` *(chỉ sinh deterministic qua `tool/generate_world_map.dart` từ `nodes.json` + `npcs.json`)*
+- **Cấm** sửa 7 file gameplay JSON gốc (`stats_progression.json`, `nodes.json`, `quests.json`, `npcs.json`, `items.json`, `recipes.json`, `enemies.json`).
 
 ## Quy trình làm việc bắt buộc
 1. **Plan -> TDD (Red -> Green -> Refactor) -> Verify:**

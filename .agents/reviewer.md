@@ -8,7 +8,8 @@ Phạm vi công việc: **Chỉ đọc** `@AGENTS.md`, `@SRS.md`, `@PLAN.md` và
    - Chế tác tốn AP hoặc `recipes.json` chứa `ap_cost`.
    - Sai công thức `max_hp`, `atk`, `def`, `spd`, sát thương hoặc bạo kích `1.5x` làm tròn xuống.
    - Đột phá có RNG thất bại hoặc Thiên Kiếp; `spi != 0` trước Lv 9.
-   - Sai quy tắc bước chân/AP (`1000 bước = 1 AP`, trần `12 AP/ngày`, tối đa `100 AP`, bù tối đa `14 ngày`, bảo lưu bước lẻ).
+   - Sai quy tắc bước chân/AP/Step Bank (`1000 bước = 1 AP`, trần `12 AP/ngày`, tối đa `100 AP`, bù tối đa `14 ngày`, bảo lưu bước lẻ; `step_bank` tối đa `8000`, `150 bước/ô` chưa mở, `25 bước/ô` đã mở, không dịch chuyển `0 AP` trong luồng chơi).
+   - Cho phép Nhận/Trả nhiệm vụ từ xa ngoài tab `Bản Đồ` hoặc tương tác POI khi `hexDistance > 1`.
    - Thua trận bị mất đồ/bạc hoặc không hồi về `30% max_hp` (tối thiểu `1 HP`).
    - Sử dụng GPS hoặc quyền vị trí trong Android/Dart.
 3. **Vi phạm Lore Guardrails:** Xuất hiện từ khóa tiên hiệp/chuyển sinh cấm (`Thiên Lô`, `Mệnh Tủy`, `Đại Kiếp Thu Hoạch`, `Trái Đất`, `pháp bảo`, `linh thạch`, v.v.) trong nội dung Nút 1–8.

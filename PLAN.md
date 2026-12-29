@@ -60,3 +60,12 @@ Bám sát nguồn chân lý tại [AGENTS.md](AGENTS.md) và đặc tả tại [
 - [x] Bổ sung Widget & Integration tests cho 6 màn hình và luồng chơi chính trong `test/`.
 - [x] Rà soát toàn bộ thay đổi theo checklist `.agents/reviewer.md`.
 - [x] Chạy `.\scripts\verify.ps1` đầy đủ (exit code `0`) trước khi đóng gói MVP Phase 1.
+
+## Phase 6 — MVP Phase 2: Bản Đồ Lục Giác 2D Pixel & Tab Nhiệm Vụ Độc Lập (`SRS.md` v2.0)
+- [x] Thiết kế & Builder Check spec `docs/superpowers/specs/2026-12-29-hex-world-map-quests-design.md`.
+- [x] Task 1: Cập nhật `AGENTS.md`, `SRS.md` v2.0, `PLAN.md`, `.agents/*.md`, `scripts/verify.ps1` & `verify.sh` (8 JSON).
+- [x] Task 2: Models (`HexCoord`, `WorldMapDefinition`, `PlayerState` v2), `tool/generate_world_map.dart` -> `assets/data/world_map.json`, test toàn vẹn & liên thông/cổng.
+- [x] Task 3: Engines thuần Dart (`HexGridUtils`, `HexPathfinder`, `HealthStepCalculator` `step_bank`, `ExplorationEngine` di chuyển/BFS fog/migration/proximity `<= 1`) + `GameSessionController` + TDD tests.
+- [x] Task 4: Script `tool/generate_world_tiles.dart` -> `assets/images/world/*.png` (`< 2 MB`) + Visual QA contact sheet + test asset.
+- [x] Task 5: UI `WorldMapScreen` (Cận Cảnh/Toàn Cảnh/HUD nổi/POI sheets), `QuestsScreen` (3 bộ lọc, định vị, cấm trả từ xa), `MainNavigationShell` 4 tab + widget & overflow tests (`360×800`, `800×360`).
+- [x] Task 6: `.\scripts\verify.ps1` xanh 100%, Independent Diff Reviewer 0 Blocker, commit sạch.
