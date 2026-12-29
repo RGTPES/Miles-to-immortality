@@ -7,6 +7,7 @@ import 'package:miles_to_immortality/data/repositories/asset_data_repository.dar
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
 import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.dart';
 import 'package:miles_to_immortality/presentation/screens/splash_permission_screen.dart';
+import 'package:miles_to_immortality/presentation/screens/world_map_screen.dart';
 
 import 'widget_test_harness.dart';
 
@@ -37,7 +38,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(MainNavigationShell), findsOneWidget);
-        expect(find.text(GameMessages.realmSectionTitle), findsOneWidget);
+        expect(find.byType(WorldMapScreen), findsOneWidget);
       },
     );
 

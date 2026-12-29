@@ -12,9 +12,11 @@ class SecretEventsTab extends ConsumerWidget {
   const SecretEventsTab({
     super.key,
     required this.node,
+    this.eventIdFilter,
   });
 
   final NodeDefinition node;
+  final String? eventIdFilter;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,10 +31,15 @@ class SecretEventsTab extends ConsumerWidget {
     final explorationEngine = ref.read(explorationEngineProvider);
     final theme = Theme.of(context);
 
-    final visibleEvents = explorationEngine.visibleHiddenEvents(
+    final allVisible = explorationEngine.visibleHiddenEvents(
       state: player,
       node: node,
     );
+    final visibleEvents = eventIdFilter == null
+        ? allVisible
+        : allVisible
+            .where((SecretEventDefinition e) => e.eventId == eventIdFilter)
+            .toList();
 
     if (visibleEvents.isEmpty) {
       return ListView(

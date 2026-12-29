@@ -1,9 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
-import 'package:miles_to_immortality/presentation/screens/node_action_screen.dart';
+import 'package:miles_to_immortality/presentation/providers/providers.dart';
 import 'package:miles_to_immortality/presentation/widgets/combat_modal.dart';
+import 'package:miles_to_immortality/presentation/widgets/node_action/hunt_tab.dart';
 
 import 'widget_test_harness.dart';
 
@@ -32,7 +34,17 @@ void main() {
 
         await tester.pumpWidget(
           harness.wrapWithApp(
-            const Scaffold(body: NodeActionScreen(initialTabIndex: 1)),
+            Consumer(
+              builder: (BuildContext context, WidgetRef ref, _) {
+                final session = ref.watch(gameSessionControllerProvider).asData?.value;
+                final node = session?.catalog.nodesById['node_02_bo_suoi_thanh_khe'];
+                return Scaffold(
+                  body: node == null
+                      ? const CircularProgressIndicator()
+                      : HuntTab(node: node),
+                );
+              },
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -87,7 +99,17 @@ void main() {
 
         await tester.pumpWidget(
           harness.wrapWithApp(
-            const Scaffold(body: NodeActionScreen(initialTabIndex: 1)),
+            Consumer(
+              builder: (BuildContext context, WidgetRef ref, _) {
+                final session = ref.watch(gameSessionControllerProvider).asData?.value;
+                final node = session?.catalog.nodesById['node_02_bo_suoi_thanh_khe'];
+                return Scaffold(
+                  body: node == null
+                      ? const CircularProgressIndicator()
+                      : HuntTab(node: node),
+                );
+              },
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -128,7 +150,17 @@ void main() {
 
         await tester.pumpWidget(
           harness.wrapWithApp(
-            const Scaffold(body: NodeActionScreen(initialTabIndex: 1)),
+            Consumer(
+              builder: (BuildContext context, WidgetRef ref, _) {
+                final session = ref.watch(gameSessionControllerProvider).asData?.value;
+                final node = session?.catalog.nodesById['node_02_bo_suoi_thanh_khe'];
+                return Scaffold(
+                  body: node == null
+                      ? const CircularProgressIndicator()
+                      : HuntTab(node: node),
+                );
+              },
+            ),
           ),
         );
         await tester.pumpAndSettle();

@@ -13,9 +13,11 @@ class NpcQuestTab extends ConsumerWidget {
   const NpcQuestTab({
     super.key,
     required this.node,
+    this.npcIdFilter,
   });
 
   final NodeDefinition node;
+  final String? npcIdFilter;
 
   String _formatRewardItems(
     List<ItemQuantity> items,
@@ -121,7 +123,8 @@ class NpcQuestTab extends ConsumerWidget {
 
     final npcs = <NpcDefinition>[
       for (final npcId in node.npcIds)
-        if (catalog.npcsById[npcId] != null &&
+        if ((npcIdFilter == null || npcId == npcIdFilter) &&
+            catalog.npcsById[npcId] != null &&
             questEngine.isNpcVisible(
               state: player,
               npc: catalog.npcsById[npcId]!,
@@ -130,7 +133,11 @@ class NpcQuestTab extends ConsumerWidget {
     ];
 
     final activeQuestsGlobal = catalog.quests
-        .where((QuestDefinition q) => player.activeQuests.containsKey(q.questId))
+        .where(
+          (QuestDefinition q) =>
+              player.activeQuests.containsKey(q.questId) &&
+              (npcIdFilter == null || q.giverNpcId == npcIdFilter),
+        )
         .toList();
 
     return ListView(
@@ -214,40 +221,45 @@ class NpcQuestTab extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
           ],
-        const SizedBox(height: 6),
-        Text(
-          GameMessages.activeQuestsSectionTitle,
-          style: theme.textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        if (activeQuestsGlobal.isEmpty)
-          const InkCard(
-            child: Text(GameMessages.noActiveQuests),
-          )
-        else
-          for (final quest in activeQuestsGlobal) ...<Widget>[
-            InkCard(
-              borderColor: questEngine.canCompleteQuest(state: player, quest: quest)
-                  ? AppColors.jadeAccent
-                  : AppColors.bronzeBorder,
-              child: _QuestEntrySection(
-                quest: quest,
-                session: session,
-                questEngine: questEngine,
-                objectiveLabelBuilder: (QuestObjective obj) =>
-                    _objectiveLabel(
-                  session,
-                  questEngine,
-                  quest.questId,
-                  obj,
-                  showProgress: true,
+        if (npcIdFilter == null || activeQuestsGlobal.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 6),
+          Text(
+            GameMessages.activeQuestsSectionTitle,
+            style: theme.textTheme.titleSmall,
+          ),
+          const SizedBox(height: 8),
+          if (activeQuestsGlobal.isEmpty)
+            const InkCard(
+              child: Text(GameMessages.noActiveQuests),
+            )
+          else
+            for (final quest in activeQuestsGlobal) ...<Widget>[
+              InkCard(
+                borderColor:
+                    questEngine.canCompleteQuest(state: player, quest: quest)
+                        ? AppColors.jadeAccent
+                        : AppColors.bronzeBorder,
+                child: _QuestEntrySection(
+                  quest: quest,
+                  session: session,
+                  questEngine: questEngine,
+                  objectiveLabelBuilder: (QuestObjective obj) =>
+                      _objectiveLabel(
+                    session,
+                    questEngine,
+                    quest.questId,
+                    obj,
+                    showProgress: true,
+                  ),
+                  rewardItemsText: _formatRewardItems(
+                    quest.rewards.items,
+                    catalog.itemsById,
+                  ),
                 ),
-                rewardItemsText:
-                    _formatRewardItems(quest.rewards.items, catalog.itemsById),
               ),
-            ),
-            const SizedBox(height: 10),
-          ],
+              const SizedBox(height: 10),
+            ],
+        ],
       ],
     );
   }

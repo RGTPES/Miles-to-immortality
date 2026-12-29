@@ -1,6 +1,7 @@
 export 'enemy_definition.dart';
 export 'game_catalog.dart';
 export 'hero_appearance.dart';
+export 'hex_coord.dart';
 export 'item_definition.dart';
 export 'item_quantity.dart';
 export 'loot_drop_entry.dart';
@@ -10,3 +11,4 @@ export 'player_state.dart';
 export 'quest_definition.dart';
 export 'recipe_definition.dart';
 export 'stats_progression.dart';
+export 'world_map_definition.dart';

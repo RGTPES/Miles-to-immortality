@@ -5,6 +5,7 @@ import 'package:miles_to_immortality/domain/models/npc_definition.dart';
 import 'package:miles_to_immortality/domain/models/quest_definition.dart';
 import 'package:miles_to_immortality/domain/models/recipe_definition.dart';
 import 'package:miles_to_immortality/domain/models/stats_progression.dart';
+import 'package:miles_to_immortality/domain/models/world_map_definition.dart';
 
 /// Immutable in-memory catalog of all 7 static JSON datasets.
 class GameCatalog {
@@ -16,6 +17,7 @@ class GameCatalog {
     required List<ItemDefinition> items,
     required List<RecipeDefinition> recipes,
     required List<EnemyDefinition> enemies,
+    this.worldMap = WorldMapDefinition.empty,
   })  : nodes = List<NodeDefinition>.unmodifiable(nodes),
         quests = List<QuestDefinition>.unmodifiable(quests),
         npcs = List<NpcDefinition>.unmodifiable(npcs),
@@ -48,6 +50,7 @@ class GameCatalog {
   final List<ItemDefinition> items;
   final List<RecipeDefinition> recipes;
   final List<EnemyDefinition> enemies;
+  final WorldMapDefinition worldMap;
 
   final Map<String, NodeDefinition> nodesById;
   final Map<String, QuestDefinition> questsById;

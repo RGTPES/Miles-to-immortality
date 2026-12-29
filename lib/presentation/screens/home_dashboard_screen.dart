@@ -227,6 +227,24 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                     value: apRatio,
                     color: AppColors.jadeAccent,
                   ),
+                  const SizedBox(height: 10),
+                  _ProgressMetricRow(
+                    label: GameMessages.worldMapStepBankLabel(
+                      player.stepBank,
+                      HealthStepCalculator.maxStepBank,
+                    ),
+                    value: (player.stepBank / HealthStepCalculator.maxStepBank)
+                        .clamp(0.0, 1.0),
+                    color: AppColors.bronzeBorder,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    GameMessages.worldMapStepCostLine(
+                      HexPathfinder.revealedStepCost,
+                      HexPathfinder.unrevealedStepCost,
+                    ),
+                    style: theme.textTheme.labelSmall,
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 12,

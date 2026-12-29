@@ -58,7 +58,7 @@ void main() {
         addTearDown(harness.dispose);
 
         await tester.pumpWidget(
-          harness.wrapWithApp(const MainNavigationShell()),
+          harness.wrapWithApp(const MainNavigationShell(initialIndex: 2)),
         );
         await tester.pumpAndSettle();
 
@@ -119,7 +119,7 @@ void main() {
         addTearDown(harness.dispose);
 
         await tester.pumpWidget(
-          harness.wrapWithApp(const MainNavigationShell()),
+          harness.wrapWithApp(const MainNavigationShell(initialIndex: 2)),
         );
         await tester.pumpAndSettle();
 
@@ -219,7 +219,7 @@ void main() {
         addTearDown(harness.dispose);
 
         await tester.pumpWidget(
-          harness.wrapWithApp(const MainNavigationShell()),
+          harness.wrapWithApp(const MainNavigationShell(initialIndex: 2)),
         );
         await tester.pumpAndSettle();
 
@@ -317,7 +317,7 @@ void main() {
         addTearDown(harness.dispose);
 
         await tester.pumpWidget(
-          harness.wrapWithApp(const MainNavigationShell()),
+          harness.wrapWithApp(const MainNavigationShell(initialIndex: 2)),
         );
         await tester.pumpAndSettle();
 

@@ -2,6 +2,23 @@ import 'package:miles_to_immortality/core/services/health_step_service.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 
+/// Camera focus target passed from `QuestsScreen` to `WorldMapScreen`.
+class MapFocusTarget {
+  const MapFocusTarget({
+    required this.sequence,
+    required this.zoneId,
+    required this.label,
+    this.coord,
+    this.forceOverview = false,
+  });
+
+  final int sequence;
+  final String zoneId;
+  final String label;
+  final HexCoord? coord;
+  final bool forceOverview;
+}
+
 /// Immutable UI-facing state combining static catalog, persistent player state, and latest action feedback.
 class GameSessionState {
   const GameSessionState({
@@ -16,6 +33,7 @@ class GameSessionState {
     this.lastDialogueResult,
     this.lastSecretEventResult,
     this.pendingEncounter,
+    this.mapFocusTarget,
     this.actionSequence = 0,
     this.shouldShowSnackbar = false,
   });
@@ -31,6 +49,7 @@ class GameSessionState {
   final DialogueResult? lastDialogueResult;
   final SecretEventResult? lastSecretEventResult;
   final SecretEventDefinition? pendingEncounter;
+  final MapFocusTarget? mapFocusTarget;
   final int actionSequence;
   final bool shouldShowSnackbar;
 
@@ -47,6 +66,8 @@ class GameSessionState {
     SecretEventResult? lastSecretEventResult,
     SecretEventDefinition? pendingEncounter,
     bool clearPendingEncounter = false,
+    MapFocusTarget? mapFocusTarget,
+    bool clearMapFocusTarget = false,
     int? actionSequence,
     bool? shouldShowSnackbar,
   }) {
@@ -66,6 +87,9 @@ class GameSessionState {
       pendingEncounter: clearPendingEncounter
           ? null
           : (pendingEncounter ?? this.pendingEncounter),
+      mapFocusTarget: clearMapFocusTarget
+          ? null
+          : (mapFocusTarget ?? this.mapFocusTarget),
       actionSequence: actionSequence ?? this.actionSequence,
       shouldShowSnackbar: shouldShowSnackbar ?? this.shouldShowSnackbar,
     );

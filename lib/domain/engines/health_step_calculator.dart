@@ -13,22 +13,24 @@ class DailyStepRecord {
   final int steps;
 }
 
-/// Output of synchronizing step records into player AP and milestone EXP.
+/// Output of synchronizing step records into player AP, milestone EXP, and Step Bank.
 class StepSyncResult {
   const StepSyncResult({
     required this.state,
     required this.apGained,
     required this.expGained,
     required this.daysProcessed,
+    this.stepsAddedToBank = 0,
   });
 
   final PlayerState state;
   final int apGained;
   final int expGained;
   final int daysProcessed;
+  final int stepsAddedToBank;
 }
 
-/// Pure-Dart calculator for step-to-AP conversion, daily milestones, and 14-day backfill.
+/// Pure-Dart calculator for step-to-AP conversion, daily milestones, Step Bank, and 14-day backfill.
 class HealthStepCalculator {
   const HealthStepCalculator();
 
@@ -37,6 +39,8 @@ class HealthStepCalculator {
   static const int milestone2000Steps = 2000;
   static const int maxDailyAp = 12;
   static const int maxApCapacity = 100;
+  static const int maxStepBank = 8000;
+  static const int initialStepBank = 500;
   static const int maxOfflineBackfillDays = 14;
 
   /// Returns true if the daily step milestone for [dateKey] and [milestoneSteps] was already claimed.
@@ -95,6 +99,7 @@ class HealthStepCalculator {
     final sortedKeys = dedupedByDate.keys.toList()..sort();
 
     var currentAp = state.currentAp;
+    var stepBank = state.stepBank;
     var remainder = state.savedRemainderSteps;
     var currentExp = state.currentExp;
     var currentDate = state.lastSyncedDate;
@@ -104,6 +109,7 @@ class HealthStepCalculator {
 
     var totalApGained = 0;
     var totalExpGained = 0;
+    var totalStepsAddedToBank = 0;
     var daysProcessed = 0;
 
     for (final dateKey in sortedKeys) {
@@ -117,6 +123,9 @@ class HealthStepCalculator {
       }
 
       final deltaSteps = max(0, safeSteps - syncedStepsToday);
+      final beforeBank = stepBank;
+      stepBank = min(maxStepBank, stepBank + deltaSteps);
+      totalStepsAddedToBank += stepBank - beforeBank;
       final dailyRemaining = max(0, maxDailyAp - dailyApEarned);
       final tankRemaining = max(0, maxApCapacity - currentAp);
 
@@ -180,6 +189,7 @@ class HealthStepCalculator {
 
     final updated = state.copyWith(
       currentAp: currentAp,
+      stepBank: stepBank,
       savedRemainderSteps: remainder,
       currentExp: currentExp,
       lastSyncedDate: currentDate,
@@ -193,6 +203,7 @@ class HealthStepCalculator {
       apGained: totalApGained,
       expGained: totalExpGained,
       daysProcessed: daysProcessed,
+      stepsAddedToBank: totalStepsAddedToBank,
     );
   }
 

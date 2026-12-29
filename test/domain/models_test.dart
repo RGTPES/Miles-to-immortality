@@ -274,16 +274,81 @@ void main() {
       expect(quest.toJson(), equals(questJson));
     });
 
-    test('PlayerState round-trip JSON matches SRS section 4 schema', () {
+    test('PlayerState round-trip JSON matches SRS v2.0 section 4 schema and migrates v1.2 saves', () {
       final state = PlayerState.initial(initialDate: '2026-12-17');
       expect(state.lv, 1);
       expect(state.currentHp, 20);
       expect(state.currentNodeId, 'node_01_thanh_khe_thon');
       expect(state.nodeStates['node_01_thanh_khe_thon'], NodeStatus.unlocked);
       expect(state.equippedItems[EquipSlot.weapon], isNull);
+      expect(state.stepBank, 500);
+      expect(state.playerHex, const HexCoord(0, 0));
+      expect(state.revealedTiles, isEmpty);
 
       final roundTrip = PlayerState.fromJson(state.toJson());
       expect(roundTrip.toJson(), equals(state.toJson()));
+
+      // Legacy v1.2 JSON without v2.0 hex/stepBank keys
+      final legacyJson = state.toJson()
+        ..remove('step_bank')
+        ..remove('player_hex_q')
+        ..remove('player_hex_r')
+        ..remove('revealed_tiles');
+      final migrated = PlayerState.fromJson(legacyJson);
+      expect(migrated.stepBank, 500);
+      expect(migrated.playerHex, const HexCoord(0, 0));
+      expect(migrated.revealedTiles, isEmpty);
+    });
+
+    test('WorldMapDefinition and HexCoord serialize cleanly', () {
+      final json = <String, dynamic>{
+        'map_id': 'region_01_test',
+        'region_name': 'Biên Hoang',
+        'vision_radius': 2,
+        'zones': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'zone_id': 'node_01_thanh_khe_thon',
+            'name': 'Thanh Khê Thôn',
+            'is_hub': true,
+            'label_q': 0,
+            'label_r': 0,
+            'spawn_q': 0,
+            'spawn_r': 1,
+            'required_flags': <String>[],
+          },
+        ],
+        'tiles': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'q': 0,
+            'r': 1,
+            'zone_id': 'node_01_thanh_khe_thon',
+            'terrain': 'village_ground',
+            'walkable': true,
+            'prop': 'well',
+            'gate_required_flags': <String>[],
+          },
+        ],
+        'pois': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'poi_id': 'poi_npc_a',
+            'type': 'npc',
+            'target_id': 'npc_a',
+            'zone_id': 'node_01_thanh_khe_thon',
+            'q': 0,
+            'r': 1,
+          },
+        ],
+      };
+
+      final map = WorldMapDefinition.fromJson(json);
+      expect(map.toJson(), equals(json));
+      expect(map.zonesById['node_01_thanh_khe_thon']?.spawn, const HexCoord(0, 1));
+      expect(map.tilesByKey['0,1']?.terrain, HexTerrain.villageGround);
+      expect(
+        map.findPoi(type: MapPoiType.npc, targetId: 'npc_a')?.coord,
+        const HexCoord(0, 1),
+      );
+      expect(HexCoord.fromKey('-2,5'), const HexCoord(-2, 5));
     });
 
     test('RecipeDefinition.fromJson throws FormatException when forbidden ap_cost is present', () {

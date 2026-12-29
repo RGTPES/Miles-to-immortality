@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -827,6 +828,188 @@ void main() {
           expect(h, 48, reason: 'Unexpected hero sprite height in $path');
         }
       }
+    });
+
+    test('world_map.json covers all 9 zones, 1-to-1 POIs, story gate isolation, and lore guardrails', () {
+      final rawWorldMap = _readJsonMap('assets/data/world_map.json');
+      final worldMap = WorldMapDefinition.fromJson(rawWorldMap);
+
+      _expectSnakeCase(worldMap.mapId, 'world_map.json');
+      expect(worldMap.visionRadius, 2);
+      expect(
+        worldMap.zones.map((MapZone z) => z.zoneId).toSet(),
+        region1NodeIds.toSet(),
+      );
+      expect(worldMap.tiles.length, worldMap.tilesByKey.length);
+      expect(worldMap.pois.length, worldMap.poisById.length);
+
+      for (final zone in worldMap.zones) {
+        _expectSnakeCase(zone.zoneId, 'world_map.json:zones');
+        final spawnTile = worldMap.tilesByKey[zone.spawn.key];
+        expect(spawnTile, isNotNull, reason: 'Missing spawn tile for ${zone.zoneId}');
+        expect(spawnTile!.walkable, isTrue, reason: 'Spawn not walkable for ${zone.zoneId}');
+        final lower = zone.name.toLowerCase();
+        for (final kw in _alwaysForbiddenLoreKeywords) {
+          expect(lower.contains(kw), isFalse);
+        }
+        if (zone.zoneId != 'node_09_hoang_that_mat_that') {
+          for (final kw in _node1To8ForbiddenLoreKeywords) {
+            expect(lower.contains(kw), isFalse);
+          }
+        }
+      }
+
+      // 1-to-1 POI coverage for NPCs, gathers, enemies, stations, hidden_sites (0 encounters)
+      for (final npc in npcs) {
+        final matches = worldMap.pois
+            .where((MapPoi p) => p.type == MapPoiType.npc && p.targetId == npc.npcId && p.zoneId == npc.nodeId)
+            .toList();
+        expect(matches.length, 1, reason: 'NPC ${npc.npcId} must have exactly 1 POI in ${npc.nodeId}');
+      }
+      for (final node in nodes) {
+        for (final g in node.gatherActivities) {
+          final matches = worldMap.pois
+              .where((MapPoi p) => p.type == MapPoiType.gather && p.targetId == g.activityId && p.zoneId == node.nodeId)
+              .toList();
+          expect(matches.length, 1, reason: 'Gather ${g.activityId} must have 1 POI in ${node.nodeId}');
+        }
+        for (final enemyId in node.enemyIds) {
+          final matches = worldMap.pois
+              .where((MapPoi p) => p.type == MapPoiType.enemy && p.targetId == enemyId && p.zoneId == node.nodeId)
+              .toList();
+          expect(matches.length, 1, reason: 'Enemy $enemyId must have 1 POI in ${node.nodeId}');
+        }
+        for (final station in node.availableStations) {
+          final matches = worldMap.pois
+              .where((MapPoi p) => p.type == MapPoiType.station && p.targetId == station.jsonValue && p.zoneId == node.nodeId)
+              .toList();
+          expect(matches.length, 1, reason: 'Station ${station.jsonValue} must have 1 POI in ${node.nodeId}');
+        }
+        for (final ev in node.secretEvents) {
+          final matches = worldMap.pois
+              .where((MapPoi p) => p.type == MapPoiType.hiddenSite && p.targetId == ev.eventId)
+              .toList();
+          if (ev.triggerMode == SecretEventTriggerMode.hiddenSite) {
+            expect(matches.length, 1, reason: 'Hidden site ${ev.eventId} must have 1 POI');
+            expect(matches.single.zoneId, node.nodeId);
+          } else {
+            expect(matches, isEmpty, reason: 'Encounter ${ev.eventId} must NOT have a map POI');
+          }
+        }
+      }
+
+      // BFS reachability: locked vs all flags
+      const dirs = <HexCoord>[
+        HexCoord(1, 0),
+        HexCoord(1, -1),
+        HexCoord(0, -1),
+        HexCoord(-1, 0),
+        HexCoord(-1, 1),
+        HexCoord(0, 1),
+      ];
+      Set<String> bfs(HexCoord start, Set<String> flags) {
+        final visited = <String>{start.key};
+        final queue = Queue<HexCoord>()..add(start);
+        while (queue.isNotEmpty) {
+          final cur = queue.removeFirst();
+          for (final d in dirs) {
+            final next = HexCoord(cur.q + d.q, cur.r + d.r);
+            if (visited.contains(next.key)) continue;
+            final tile = worldMap.tilesByKey[next.key];
+            if (tile == null || !tile.walkable) continue;
+            if (tile.gateRequiredFlags.any((String f) => !flags.contains(f))) {
+              continue;
+            }
+            visited.add(next.key);
+            queue.add(next);
+          }
+        }
+        return visited;
+      }
+
+      final startSpawn = worldMap.zonesById[region1NodeIds.first]!.spawn;
+      final emptyReach = bfs(startSpawn, <String>{});
+      for (final id in region1NodeIds.skip(1)) {
+        final otherSpawn = worldMap.zonesById[id]!.spawn;
+        expect(
+          emptyReach.contains(otherSpawn.key),
+          isFalse,
+          reason: 'Story gate bypass: $id reachable without flags',
+        );
+      }
+
+      final allFlags = <String>{
+        for (final n in nodes) ...n.requiredFlags,
+      };
+      final fullReach = bfs(startSpawn, allFlags);
+      for (final zone in worldMap.zones) {
+        expect(
+          fullReach.contains(zone.spawn.key),
+          isTrue,
+          reason: 'Zone ${zone.zoneId} spawn unreachable with all flags',
+        );
+      }
+      for (final poi in worldMap.pois) {
+        final reachableAdjacent = fullReach.contains(poi.tileKey) ||
+            dirs.any((HexCoord d) => fullReach.contains('${poi.q + d.q},${poi.r + d.r}'));
+        expect(
+          reachableAdjacent,
+          isTrue,
+          reason: 'POI ${poi.poiId} not reachable with all flags',
+        );
+      }
+    });
+
+    test('world PNG tileset and world_map.json exist, are valid PNGs, and stay under 2 MB total', () {
+      const pngSignature = <int>[137, 80, 78, 71, 13, 10, 26, 10];
+      const expectedFiles = <String>[
+        'terrain_grass.png',
+        'terrain_path.png',
+        'terrain_water.png',
+        'terrain_bridge.png',
+        'terrain_forest.png',
+        'terrain_bamboo.png',
+        'terrain_mountain.png',
+        'terrain_stone.png',
+        'terrain_village_ground.png',
+        'terrain_town_ground.png',
+        'terrain_palace_floor.png',
+        'terrain_tomb_floor.png',
+        'terrain_mist_wall.png',
+        'prop_pine_tree.png',
+        'prop_bamboo_clump.png',
+        'prop_house_thatch.png',
+        'prop_house_tile.png',
+        'prop_lantern.png',
+        'prop_rock.png',
+        'prop_gate_wood.png',
+        'prop_gate_stone.png',
+        'prop_well.png',
+        'prop_tomb_pillar.png',
+        'prop_bridge_rail.png',
+        'poi_npc.png',
+        'poi_quest_available.png',
+        'poi_quest_ready.png',
+        'poi_gather.png',
+        'poi_enemy.png',
+        'poi_boss.png',
+        'poi_y_quan.png',
+        'poi_tiem_ren.png',
+        'poi_hidden_site.png',
+      ];
+
+      var totalBytes = File('assets/data/world_map.json').lengthSync();
+      for (final name in expectedFiles) {
+        final file = File('assets/images/world/$name');
+        expect(file.existsSync(), isTrue, reason: 'Missing world tile: $name');
+        final bytes = file.readAsBytesSync();
+        expect(bytes.length, greaterThan(24), reason: 'Truncated PNG: $name');
+        expect(bytes.sublist(0, 8), pngSignature, reason: 'Invalid PNG: $name');
+        totalBytes += bytes.length;
+      }
+
+      // Must stay well under 2 MB budget
+      expect(totalBytes, lessThan(2 * 1024 * 1024));
     });
   });
 }

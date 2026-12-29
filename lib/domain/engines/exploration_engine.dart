@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:miles_to_immortality/domain/engines/cultivation_engine.dart';
+import 'package:miles_to_immortality/domain/engines/hex_grid_utils.dart';
+import 'package:miles_to_immortality/domain/engines/hex_pathfinder.dart';
 import 'package:miles_to_immortality/domain/engines/inventory_engine.dart';
 import 'package:miles_to_immortality/domain/engines/loot_roller.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
@@ -55,12 +57,187 @@ enum NodeLockReason {
   insufficientAp,
 }
 
-/// Pure-Dart engine managing the 9-node map, gathering (1 AP), and secret events (2-3 AP).
+/// Pure-Dart engine managing the hex world map, Step Bank movement, gathering (1 AP), and secret events (2-3 AP).
 class ExplorationEngine {
   const ExplorationEngine();
 
   static const CultivationEngine _cultivationEngine = CultivationEngine();
   static const InventoryEngine _inventoryEngine = InventoryEngine();
+
+  /// Ensures [state] has a valid hex position and initial revealed fog set on [worldMap].
+  ///
+  /// For migrated v1.2 saves with multiple unlocked/cleared zones (or `currentNodeId`
+  /// beyond `node_01`), reveals every tile inside those unlocked/cleared zones so A*
+  /// backtracking works seamlessly. For brand-new Lv 1 saves, reveals radius 2 around spawn.
+  PlayerState ensureInitializedOnWorldMap({
+    required PlayerState state,
+    required WorldMapDefinition worldMap,
+  }) {
+    if (worldMap.tiles.isEmpty) {
+      return state;
+    }
+    if (state.revealedTiles.isNotEmpty &&
+        worldMap.tilesByKey.containsKey(state.playerHex.key)) {
+      return state;
+    }
+
+    final zone = worldMap.zonesById[state.currentNodeId] ?? worldMap.zones.first;
+    final revealed = <String>{};
+
+    final isLegacyMigration = state.currentNodeId != region1NodeIds.first ||
+        state.nodeStates.entries.any(
+          (MapEntry<String, NodeStatus> entry) =>
+              entry.key != region1NodeIds.first &&
+              entry.value != NodeStatus.locked,
+        );
+
+    if (isLegacyMigration) {
+      for (final entry in state.nodeStates.entries) {
+        if (entry.value == NodeStatus.locked) {
+          continue;
+        }
+        final zoneTiles = worldMap.tilesByZoneId[entry.key];
+        if (zoneTiles == null) {
+          continue;
+        }
+        for (final tile in zoneTiles) {
+          revealed.add(tile.key);
+        }
+      }
+    }
+
+    revealed.addAll(
+      HexGridUtils.computeRevealedFrom(
+        origin: zone.spawn,
+        worldMap: worldMap,
+        storyFlags: state.storyFlags,
+      ),
+    );
+
+    final sortedRevealed = revealed.toList()..sort();
+    return state.copyWith(
+      playerHexQ: zone.spawnQ,
+      playerHexR: zone.spawnR,
+      revealedTiles: sortedRevealed,
+    );
+  }
+
+  /// Moves the player sequentially along [path], deducting `stepBank` (`150` unrevealed / `25` revealed)
+  /// with restricted BFS fog-of-war expansion at every newly entered tile.
+  ExplorationResult moveAlongPath({
+    required PlayerState state,
+    required List<HexCoord> path,
+    required WorldMapDefinition worldMap,
+  }) {
+    if (path.isEmpty) {
+      return ExplorationResult(
+        success: true,
+        state: state,
+        message: 'Đã ở vị trí đích.',
+      );
+    }
+
+    final simRevealed = Set<String>.from(state.revealedTiles);
+    var cursor = state.playerHex;
+    var totalCost = 0;
+
+    final nextNodeStates = Map<String, NodeStatus>.from(state.nodeStates);
+    var lastZoneId = state.currentNodeId;
+
+    for (final step in path) {
+      if (HexGridUtils.distance(cursor, step) != 1) {
+        return ExplorationResult(
+          success: false,
+          state: state,
+          message: 'Lộ trình di chuyển không liên tiếp.',
+        );
+      }
+      final tile = worldMap.tilesByKey[step.key];
+      if (tile == null || !tile.walkable) {
+        return ExplorationResult(
+          success: false,
+          state: state,
+          message: 'Không thể đi vào địa hình này.',
+        );
+      }
+      if (HexGridUtils.isGateLocked(tile, state.storyFlags)) {
+        return ExplorationResult(
+          success: false,
+          state: state,
+          message: 'Lối đi đang bị phong tỏa bởi điều kiện cốt truyện.',
+        );
+      }
+
+      final fog = HexGridUtils.fogStateFor(
+        coord: step,
+        revealedKeys: simRevealed,
+        worldMap: worldMap,
+        storyFlags: state.storyFlags,
+      );
+      if (fog == TileFogState.unseen) {
+        return ExplorationResult(
+          success: false,
+          state: state,
+          message: 'Chưa thể đi thẳng vào vùng còn phủ kín sương mù.',
+        );
+      }
+
+      if (simRevealed.contains(step.key)) {
+        totalCost += HexPathfinder.revealedStepCost;
+      } else {
+        totalCost += HexPathfinder.unrevealedStepCost;
+        simRevealed.addAll(
+          HexGridUtils.computeRevealedFrom(
+            origin: step,
+            worldMap: worldMap,
+            storyFlags: state.storyFlags,
+          ),
+        );
+      }
+
+      cursor = step;
+      lastZoneId = tile.zoneId;
+      final zoneStatus = nextNodeStates[tile.zoneId] ?? NodeStatus.locked;
+      if (zoneStatus == NodeStatus.locked) {
+        nextNodeStates[tile.zoneId] = NodeStatus.unlocked;
+      }
+    }
+
+    if (state.stepBank < totalCost) {
+      return ExplorationResult(
+        success: false,
+        state: state,
+        message: 'Không đủ bước chân (cần $totalCost, hiện có ${state.stepBank}).',
+      );
+    }
+
+    final sortedRevealed = simRevealed.toList()..sort();
+    final destinationZoneName = worldMap.zonesById[lastZoneId]?.name ?? lastZoneId;
+    return ExplorationResult(
+      success: true,
+      state: state.copyWith(
+        stepBank: state.stepBank - totalCost,
+        playerHexQ: cursor.q,
+        playerHexR: cursor.r,
+        revealedTiles: sortedRevealed,
+        currentNodeId: lastZoneId,
+        nodeStates: nextNodeStates,
+      ),
+      message: 'Đã di chuyển tới $destinationZoneName (-$totalCost bước).',
+    );
+  }
+
+  /// Returns true when [state.playerHex] is within `hexDistance <= 1` of [poi.coord].
+  bool isWithinInteractionRange({
+    required PlayerState state,
+    required MapPoi poi,
+    required WorldMapDefinition worldMap,
+  }) {
+    if (worldMap.tiles.isEmpty) {
+      return true;
+    }
+    return HexGridUtils.distance(state.playerHex, poi.coord) <= 1;
+  }
 
   /// Returns all reasons preventing [targetNodeId] from being unlocked right now.
   List<NodeLockReason> getNodeLockReasons({

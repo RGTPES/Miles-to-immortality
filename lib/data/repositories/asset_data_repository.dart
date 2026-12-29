@@ -15,7 +15,7 @@ class DataLoadException implements Exception {
       cause == null ? 'DataLoadException: $message' : 'DataLoadException: $message ($cause)';
 }
 
-/// Loads all 7 read-only static JSON datasets from `assets/data/`.
+/// Loads all 8 read-only static JSON datasets from `assets/data/`.
 class AssetDataRepository {
   AssetDataRepository({AssetBundle? bundle}) : _bundle = bundle ?? rootBundle;
 
@@ -27,6 +27,7 @@ class AssetDataRepository {
   static const String itemsPath = 'assets/data/items.json';
   static const String recipesPath = 'assets/data/recipes.json';
   static const String enemiesPath = 'assets/data/enemies.json';
+  static const String worldMapPath = 'assets/data/world_map.json';
 
   final AssetBundle _bundle;
 
@@ -40,6 +41,7 @@ class AssetDataRepository {
         _bundle.loadString(itemsPath),
         _bundle.loadString(recipesPath),
         _bundle.loadString(enemiesPath),
+        _bundle.loadString(worldMapPath),
       ]);
 
       final statsMap = _decodeMap(results[0], statsProgressionPath);
@@ -49,6 +51,7 @@ class AssetDataRepository {
       final itemsList = _decodeList(results[4], itemsPath);
       final recipesList = _decodeList(results[5], recipesPath);
       final enemiesList = _decodeList(results[6], enemiesPath);
+      final worldMapJson = _decodeMap(results[7], worldMapPath);
 
       return GameCatalog(
         statsProgression: StatsProgressionConfig.fromJson(statsMap),
@@ -70,6 +73,7 @@ class AssetDataRepository {
         enemies: enemiesList
             .map((Map<String, dynamic> e) => EnemyDefinition.fromJson(e))
             .toList(),
+        worldMap: WorldMapDefinition.fromJson(worldMapJson),
       );
     } on DataLoadException {
       rethrow;

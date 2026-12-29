@@ -340,5 +340,40 @@ void main() {
       expect(simState.dailyApEarnedToday, 12);
       expect(simState.syncedStepsToday, 15000);
     });
+
+    test('accumulates step_bank across 14-day backfill independently of 12 AP/day and 100 AP caps and caps at 8000', () {
+      final nearApFull = PlayerState.initial(initialDate: '2026-12-01').copyWith(
+        currentAp: 100,
+        stepBank: 500,
+      );
+      final records = <DailyStepRecord>[
+        for (var d = 10; d <= 12; d++)
+          DailyStepRecord(dateKey: '2026-12-$d', steps: 3000),
+      ];
+      final res = calculator.syncDailySteps(
+        state: nearApFull,
+        dailyRecords: records,
+        todayDateKey: '2026-12-12',
+        rewardsConfig: rewards,
+      );
+      // 3 days x 3000 = 9000 steps -> capped at 8000 (added 7500) even though AP tank is full at 100
+      expect(res.state.currentAp, 100);
+      expect(res.state.stepBank, 8000);
+      expect(res.stepsAddedToBank, 7500);
+    });
+
+    test('step_bank still fills after reaching 12 AP/day cap', () {
+      final initial = PlayerState.initial(initialDate: '2026-12-17');
+      final res = calculator.syncDailySteps(
+        state: initial,
+        dailyRecords: const <DailyStepRecord>[
+          DailyStepRecord(dateKey: '2026-12-17', steps: 15000),
+        ],
+        todayDateKey: '2026-12-17',
+        rewardsConfig: rewards,
+      );
+      expect(res.state.currentAp, 12);
+      expect(res.state.stepBank, 8000);
+    });
   });
 }

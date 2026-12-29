@@ -1,3 +1,4 @@
+import 'package:miles_to_immortality/domain/models/hex_coord.dart';
 import 'package:miles_to_immortality/domain/models/item_definition.dart';
 
 /// Canonical ordered Region 1 node IDs.
@@ -119,6 +120,10 @@ class PlayerState {
     required this.storyFlags,
     required this.pityCounters,
     this.syncedStepsToday = 0,
+    this.stepBank = 500,
+    this.playerHexQ = 0,
+    this.playerHexR = 0,
+    this.revealedTiles = const <String>[],
   });
 
   factory PlayerState.initial({required String initialDate}) {
@@ -153,6 +158,10 @@ class PlayerState {
       storyFlags: const <String>[],
       pityCounters: const <String, int>{},
       syncedStepsToday: 0,
+      stepBank: 500,
+      playerHexQ: 0,
+      playerHexR: 0,
+      revealedTiles: const <String>[],
     );
   }
 
@@ -214,6 +223,13 @@ class PlayerState {
         (String k, dynamic v) => MapEntry<String, int>(k, (v as num).toInt()),
       ),
       syncedStepsToday: (json['synced_steps_today'] as num?)?.toInt() ?? 0,
+      stepBank: (json['step_bank'] as num?)?.toInt() ?? 500,
+      playerHexQ: (json['player_hex_q'] as num?)?.toInt() ?? 0,
+      playerHexR: (json['player_hex_r'] as num?)?.toInt() ?? 0,
+      revealedTiles: (json['revealed_tiles'] as List<dynamic>?)
+              ?.map((dynamic e) => e as String)
+              .toList() ??
+          const <String>[],
     );
   }
 
@@ -239,6 +255,12 @@ class PlayerState {
   final List<String> storyFlags;
   final Map<String, int> pityCounters;
   final int syncedStepsToday;
+  final int stepBank;
+  final int playerHexQ;
+  final int playerHexR;
+  final List<String> revealedTiles;
+
+  HexCoord get playerHex => HexCoord(playerHexQ, playerHexR);
 
   PlayerState copyWith({
     int? lv,
@@ -263,6 +285,10 @@ class PlayerState {
     List<String>? storyFlags,
     Map<String, int>? pityCounters,
     int? syncedStepsToday,
+    int? stepBank,
+    int? playerHexQ,
+    int? playerHexR,
+    List<String>? revealedTiles,
   }) {
     return PlayerState(
       lv: lv ?? this.lv,
@@ -288,6 +314,10 @@ class PlayerState {
       storyFlags: storyFlags ?? this.storyFlags,
       pityCounters: pityCounters ?? this.pityCounters,
       syncedStepsToday: syncedStepsToday ?? this.syncedStepsToday,
+      stepBank: stepBank ?? this.stepBank,
+      playerHexQ: playerHexQ ?? this.playerHexQ,
+      playerHexR: playerHexR ?? this.playerHexR,
+      revealedTiles: revealedTiles ?? this.revealedTiles,
     );
   }
 
@@ -319,6 +349,10 @@ class PlayerState {
       'story_flags': storyFlags,
       'pity_counters': pityCounters,
       'synced_steps_today': syncedStepsToday,
+      'step_bank': stepBank,
+      'player_hex_q': playerHexQ,
+      'player_hex_r': playerHexR,
+      'revealed_tiles': revealedTiles,
     };
   }
 }

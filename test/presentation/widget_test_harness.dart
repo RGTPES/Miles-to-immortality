@@ -685,6 +685,169 @@ class WidgetTestHarness {
             'loot_table': const <Map<String, dynamic>>[],
           },
         ]),
+        AssetDataRepository.worldMapPath: jsonEncode(<String, dynamic>{
+          'map_id': 'test_region_01',
+          'region_name': 'Biên Hoang Chi Địa',
+          'vision_radius': 2,
+          'zones': <Map<String, dynamic>>[
+            for (var i = 0; i < region1NodeIds.length; i++)
+              <String, dynamic>{
+                'zone_id': region1NodeIds[i],
+                'name': 'Điểm Nút ${i + 1}',
+                'is_hub': i == 0,
+                'label_q': i * 3,
+                'label_r': 0,
+                'spawn_q': i * 3,
+                'spawn_r': 0,
+                'required_flags': i == 1
+                    ? <String>['flag_met_truong_thon']
+                    : (i >= 2 ? <String>['flag_unlock_${i + 1}'] : <String>[]),
+              },
+          ],
+          'tiles': <Map<String, dynamic>>[
+            // Node 1 walkable tiles: (-1,0), (0,0), (1,0), (0,-1), (0,1), (1,-1)
+            for (final c in const <List<int>>[
+              <int>[-1, 0],
+              <int>[0, 0],
+              <int>[1, 0],
+              <int>[0, -1],
+              <int>[0, 1],
+              <int>[1, -1],
+            ])
+              <String, dynamic>{
+                'q': c[0],
+                'r': c[1],
+                'zone_id': 'node_01_thanh_khe_thon',
+                'terrain': 'village_ground',
+                'walkable': true,
+                'prop': null,
+                'gate_required_flags': const <String>[],
+              },
+            // Locked gate tile at (2,0) into Node 2
+            <String, dynamic>{
+              'q': 2,
+              'r': 0,
+              'zone_id': 'node_01_thanh_khe_thon',
+              'terrain': 'bridge',
+              'walkable': true,
+              'prop': 'bridge_rail',
+              'gate_required_flags': const <String>['flag_met_truong_thon'],
+            },
+            // Node 2 walkable tiles around (3,0)
+            for (final c in const <List<int>>[
+              <int>[3, 0],
+              <int>[4, 0],
+              <int>[3, -1],
+              <int>[3, 1],
+              <int>[2, 1],
+              <int>[4, -1],
+            ])
+              <String, dynamic>{
+                'q': c[0],
+                'r': c[1],
+                'zone_id': 'node_02_bo_suoi_thanh_khe',
+                'terrain': 'grass',
+                'walkable': true,
+                'prop': null,
+                'gate_required_flags': const <String>[],
+              },
+            // Stub spawns for remaining nodes 3..9
+            for (var i = 2; i < region1NodeIds.length; i++)
+              <String, dynamic>{
+                'q': i * 3,
+                'r': 0,
+                'zone_id': region1NodeIds[i],
+                'terrain': 'stone',
+                'walkable': true,
+                'prop': null,
+                'gate_required_flags': <String>['flag_unlock_${i + 1}'],
+              },
+          ],
+          'pois': <Map<String, dynamic>>[
+            // Node 1 POIs all within distance <= 1 of spawn (0,0)
+            <String, dynamic>{
+              'poi_id': 'poi_npc_truong_thon',
+              'type': 'npc',
+              'target_id': 'npc_truong_thon',
+              'zone_id': 'node_01_thanh_khe_thon',
+              'q': -1,
+              'r': 0,
+            },
+            <String, dynamic>{
+              'poi_id': 'poi_gather_herbs_node_01',
+              'type': 'gather',
+              'target_id': 'gather_herbs_node_01',
+              'zone_id': 'node_01_thanh_khe_thon',
+              'q': 1,
+              'r': 0,
+            },
+            <String, dynamic>{
+              'poi_id': 'poi_station_n1_y_quan',
+              'type': 'station',
+              'target_id': 'y_quan',
+              'zone_id': 'node_01_thanh_khe_thon',
+              'q': 0,
+              'r': -1,
+            },
+            <String, dynamic>{
+              'poi_id': 'poi_station_n1_tiem_ren',
+              'type': 'station',
+              'target_id': 'tiem_ren',
+              'zone_id': 'node_01_thanh_khe_thon',
+              'q': 0,
+              'r': 1,
+            },
+            <String, dynamic>{
+              'poi_id': 'poi_hidden_event_01',
+              'type': 'hidden_site',
+              'target_id': 'event_01',
+              'zone_id': 'node_01_thanh_khe_thon',
+              'q': 1,
+              'r': -1,
+            },
+            // Node 2 POIs all within distance <= 1 of spawn (3,0)
+            <String, dynamic>{
+              'poi_id': 'poi_enemy_ran_luc',
+              'type': 'enemy',
+              'target_id': 'enemy_ran_luc_suoi',
+              'zone_id': 'node_02_bo_suoi_thanh_khe',
+              'q': 4,
+              'r': 0,
+            },
+            <String, dynamic>{
+              'poi_id': 'poi_enemy_boss_mang_xa',
+              'type': 'enemy',
+              'target_id': 'enemy_boss_mang_xa',
+              'zone_id': 'node_02_bo_suoi_thanh_khe',
+              'q': 3,
+              'r': -1,
+            },
+            <String, dynamic>{
+              'poi_id': 'poi_enemy_thu_vuong',
+              'type': 'enemy',
+              'target_id': 'enemy_thu_vuong_bat_bai',
+              'zone_id': 'node_02_bo_suoi_thanh_khe',
+              'q': 3,
+              'r': 1,
+            },
+            <String, dynamic>{
+              'poi_id': 'poi_station_n2_y_quan',
+              'type': 'station',
+              'target_id': 'y_quan',
+              'zone_id': 'node_02_bo_suoi_thanh_khe',
+              'q': 2,
+              'r': 1,
+            },
+            <String, dynamic>{
+              'poi_id': 'poi_station_n2_tiem_ren',
+              'type': 'station',
+              'target_id': 'tiem_ren',
+              'zone_id': 'node_02_bo_suoi_thanh_khe',
+              'q': 4,
+              'r': -1,
+            },
+          ],
+        }),
       }),
     );
   }

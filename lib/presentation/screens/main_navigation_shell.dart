@@ -2,25 +2,31 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:miles_to_immortality/core/constants/app_theme.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
 import 'package:miles_to_immortality/presentation/screens/character_inventory_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/home_dashboard_screen.dart';
-import 'package:miles_to_immortality/presentation/screens/node_action_screen.dart';
-import 'package:miles_to_immortality/presentation/screens/region_map_screen.dart';
+import 'package:miles_to_immortality/presentation/screens/quests_screen.dart';
+import 'package:miles_to_immortality/presentation/screens/world_map_screen.dart';
 
-/// Root 4-tab navigation shell listening to [GameSessionState.actionSequence] for SnackBars
-/// and refreshing daily step display automatically across day rollovers.
+/// Root 4-tab navigation shell (`Nhiệm Vụ | Bản Đồ | Động Phủ | Nhân Vật`).
+///
+/// Listens to [GameSessionState.actionSequence] for SnackBars and refreshes daily
+/// step display automatically across calendar day rollovers.
 class MainNavigationShell extends ConsumerStatefulWidget {
   const MainNavigationShell({
     super.key,
-    this.initialIndex = 0,
-    this.nodeActionTab,
+    this.initialIndex = 1,
+    this.questsTab,
+    this.worldMapTab,
     this.characterTab,
   });
 
   final int initialIndex;
-  final Widget? nodeActionTab;
+  final Widget? questsTab;
+  final Widget? worldMapTab;
   final Widget? characterTab;
 
   @override
@@ -30,8 +36,8 @@ class MainNavigationShell extends ConsumerStatefulWidget {
 
 class _MainNavigationShellState extends ConsumerState<MainNavigationShell>
     with WidgetsBindingObserver {
-  static const int _homeTabIndex = 0;
-  static const int _nodeActionTabIndex = 2;
+  static const int _worldMapTabIndex = 1;
+  static const int _homeTabIndex = 2;
 
   late int _currentIndex;
   late int _lastHandledActionSequence;
@@ -87,9 +93,9 @@ class _MainNavigationShellState extends ConsumerState<MainNavigationShell>
     _scheduleMidnightTimer();
   }
 
-  void _openNodeActionTab() {
+  void _openWorldMapTab() {
     setState(() {
-      _currentIndex = _nodeActionTabIndex;
+      _currentIndex = _worldMapTabIndex;
     });
   }
 
@@ -119,12 +125,44 @@ class _MainNavigationShellState extends ConsumerState<MainNavigationShell>
       },
     );
 
+    final session = ref.watch(gameSessionControllerProvider).asData?.value;
+    final questEngine = ref.read(questEngineProvider);
+    final hasQuestAlert = session != null &&
+        session.catalog.quests.any(
+          (QuestDefinition q) =>
+              questEngine.canCompleteQuest(state: session.player, quest: q) ||
+              (q.type == QuestType.main &&
+                  questEngine.canAcceptQuest(state: session.player, quest: q)),
+        );
+
     final pages = <Widget>[
+      widget.questsTab ?? QuestsScreen(onLocateOnMap: _openWorldMapTab),
+      widget.worldMapTab ?? const WorldMapScreen(),
       const HomeDashboardScreen(),
-      RegionMapScreen(onEnterNode: _openNodeActionTab),
-      widget.nodeActionTab ?? const NodeActionScreen(),
       widget.characterTab ?? const CharacterInventoryScreen(),
     ];
+
+    Widget questIcon({required bool selected}) {
+      final base = Icon(
+        selected ? Icons.assignment : Icons.assignment_outlined,
+      );
+      if (!hasQuestAlert) {
+        return base;
+      }
+      return Badge(
+        key: const Key('quests_nav_badge'),
+        backgroundColor: AppColors.cinnabarAccent,
+        label: const Text(
+          '!',
+          style: TextStyle(
+            color: AppColors.parchmentText,
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        child: base,
+      );
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -147,23 +185,23 @@ class _MainNavigationShellState extends ConsumerState<MainNavigationShell>
             );
           }
         },
-        destinations: const <NavigationDestination>[
+        destinations: <NavigationDestination>[
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: GameMessages.tabDongPhu,
+            icon: questIcon(selected: false),
+            selectedIcon: questIcon(selected: true),
+            label: GameMessages.tabQuests,
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.map_outlined),
             selectedIcon: Icon(Icons.map),
             label: GameMessages.tabRegionMap,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore),
-            label: GameMessages.tabNodeAction,
+          const NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: GameMessages.tabDongPhu,
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
             label: GameMessages.tabCharacter,

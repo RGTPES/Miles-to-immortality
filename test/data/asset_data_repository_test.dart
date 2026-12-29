@@ -23,7 +23,7 @@ class _FakeAssetBundle extends CachingAssetBundle {
 
 void main() {
   group('AssetDataRepository', () {
-    test('loads and parses all 7 JSON asset files into GameCatalog', () async {
+    test('loads and parses all 8 JSON asset files into GameCatalog', () async {
       final bundle = _FakeAssetBundle(<String, String>{
         'assets/data/stats_progression.json': jsonEncode(<String, dynamic>{
           'step_rewards': <String, dynamic>{
@@ -141,6 +141,35 @@ void main() {
             'loot_table': <Map<String, dynamic>>[],
           },
         ]),
+        'assets/data/world_map.json': jsonEncode(<String, dynamic>{
+          'map_id': 'region_01_bien_hoang',
+          'region_name': 'Biên Hoang Chi Địa',
+          'vision_radius': 2,
+          'zones': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'zone_id': 'node_01_thanh_khe_thon',
+              'name': 'Thanh Khê Thôn',
+              'is_hub': true,
+              'label_q': 0,
+              'label_r': 0,
+              'spawn_q': 0,
+              'spawn_r': 0,
+              'required_flags': <String>[],
+            },
+          ],
+          'tiles': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'q': 0,
+              'r': 0,
+              'zone_id': 'node_01_thanh_khe_thon',
+              'terrain': 'village_ground',
+              'walkable': true,
+              'prop': null,
+              'gate_required_flags': <String>[],
+            },
+          ],
+          'pois': <Map<String, dynamic>>[],
+        }),
       });
 
       final repo = AssetDataRepository(bundle: bundle);
@@ -153,6 +182,7 @@ void main() {
       expect(catalog.itemsById.containsKey('item_mat_co_chi_huyet'), isTrue);
       expect(catalog.recipesById.containsKey('recipe_01'), isTrue);
       expect(catalog.enemiesById.containsKey('enemy_ran_luc_suoi'), isTrue);
+      expect(catalog.worldMap.zonesById.containsKey('node_01_thanh_khe_thon'), isTrue);
     });
 
     test('throws descriptive DataLoadException when an asset is missing or malformed', () async {
@@ -174,6 +204,7 @@ void main() {
           AssetDataRepository.itemsPath: '[]',
           AssetDataRepository.recipesPath: '[]',
           AssetDataRepository.enemiesPath: '[]',
+          AssetDataRepository.worldMapPath: '{"map_id":"x","region_name":"y","vision_radius":2,"zones":[],"tiles":[],"pois":[]}',
         }),
       );
       await expectLater(
@@ -197,6 +228,7 @@ void main() {
           AssetDataRepository.itemsPath: '{"not": "an array"}',
           AssetDataRepository.recipesPath: '[]',
           AssetDataRepository.enemiesPath: '[]',
+          AssetDataRepository.worldMapPath: '{"map_id":"x","region_name":"y","vision_radius":2,"zones":[],"tiles":[],"pois":[]}',
         }),
       );
       await expectLater(

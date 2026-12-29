@@ -17,6 +17,74 @@ class GameMessages {
       'Nhân vật này không có mặt tại khu vực hiện tại.';
   static const String noAvailableDialogue =
       'Hiện không có đoạn hội thoại mới.';
+  static const String tooFarToInteract =
+      'Hãy di chuyển lại gần mục tiêu để tương tác.';
+  static const String stepBankInsufficient =
+      'Không đủ bước chân để di chuyển theo lộ trình này.';
+  static const String worldMapTitle = 'Bản Đồ Biên Hoang';
+  static const String worldMapOverviewButton = 'Toàn cảnh';
+  static const String worldMapDetailButton = 'Cận cảnh';
+  static const String worldMapRecenterButton = 'Về nhân vật';
+  static const String worldMapCancelPath = 'Hủy';
+  static const String worldMapConfirmMovePrefix = 'Đi tới';
+  static const String worldMapSyncShortButton = 'Đồng bộ';
+  static const String worldMapDebugAdd1kButton = '+1k QA';
+  static const String worldMapStepBankShortLabel = 'Bước';
+  static const String worldMapApShortLabel = 'Hành Lực';
+  static const String worldMapGateLockedNotice =
+      'Lối đi đang bị phong tỏa. Hoàn thành nhiệm vụ liên quan để mở cổng.';
+  static const String worldMapUnseenTileNotice =
+      'Ô còn phủ kín sương mù. Hãy tiến lại gần để khai phá trước.';
+  static const String worldMapNonWalkableNotice =
+      'Không thể đi vào địa hình này.';
+  static const String worldMapNotEnoughStepsShort = 'Thiếu bước chân';
+
+  static String worldMapStepBankLabel(int current, int max) =>
+      'Quỹ bước di chuyển: $current / $max bước';
+
+  static String worldMapStepCostLine(int revealedCost, int unrevealedCost) =>
+      'Ô đã mở: $revealedCost bước • Ô sương mù: $unrevealedCost bước';
+
+  static String worldMapConfirmMoveButton(int cost) =>
+      'Đi tới (-$cost bước)';
+
+  static String worldMapMovePreviewLabel(int stepsCount, int cost, bool canAfford) {
+    final base = '$stepsCount ô • $cost bước';
+    return canAfford ? base : '$base ($worldMapNotEnoughStepsShort)';
+  }
+
+  static String worldMapZoneHeader(String zoneName, int lv) =>
+      '$zoneName · Lv $lv';
+
+  static String worldMapPoiDistanceHint(int cost) =>
+      'Cách mục tiêu: Đi tới (-$cost bước)';
+
+  // Dedicated Quests Screen (v2.0)
+  static const String tabQuests = 'Nhiệm Vụ';
+  static const String questsScreenTitle = 'Nhiệm Vụ';
+  static const String questsFilterActive = 'Đang làm';
+  static const String questsFilterAvailable = 'Có thể nhận';
+  static const String questsFilterCompleted = 'Đã xong';
+  static const String questsEmptyActive = 'Hiện chưa có nhiệm vụ nào đang làm.';
+  static const String questsEmptyAvailable =
+      'Chưa có nhiệm vụ mới đủ điều kiện nhận.';
+  static const String questsEmptyCompleted =
+      'Chưa hoàn thành nhiệm vụ nào.';
+  static const String questsLocateOnMapButton = 'Định vị trên Bản Đồ';
+  static const String questsTurnInHintPrefix = 'Quay lại gặp';
+  static const String questsAcceptHintPrefix = 'Gặp';
+
+  static String questsTurnInAtNpcLabel(String npcName, String zoneName) =>
+      'Sẵn sàng trả — quay lại gặp $npcName tại $zoneName';
+
+  static String questsAcceptAtNpcLabel(String npcName, String zoneName) =>
+      'Đến gặp $npcName tại $zoneName để nhận';
+
+  static String questsLocateGateMessage(String zoneName) =>
+      'Khu $zoneName chưa khai phá — đã định vị cổng/khu vực trên Bản Đồ.';
+
+  static String questsLocateTargetMessage(String label) =>
+      'Đã định vị $label trên Bản Đồ.';
 
   static String healthSynced(int apGained, int expGained) {
     return 'Đồng bộ bước chân: +$apGained AP, +$expGained Tu Vi.';

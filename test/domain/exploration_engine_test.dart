@@ -624,5 +624,98 @@ void main() {
         isEmpty,
       );
     });
+
+    test('hex movement charges 150/25 steps, expands BFS fog, updates currentNodeId, and blocks locked gates', () {
+      final map = WorldMapDefinition(
+        mapId: 'mini',
+        regionName: 'Mini',
+        visionRadius: 2,
+        zones: const <MapZone>[
+          MapZone(
+            zoneId: 'node_01_thanh_khe_thon',
+            name: 'Thanh Khê Thôn',
+            isHub: true,
+            labelQ: 0,
+            labelR: 0,
+            spawnQ: 0,
+            spawnR: 0,
+          ),
+          MapZone(
+            zoneId: 'node_02_bo_suoi_thanh_khe',
+            name: 'Bờ Suối Thanh Khê',
+            isHub: false,
+            labelQ: 2,
+            labelR: 0,
+            spawnQ: 2,
+            spawnR: 0,
+          ),
+        ],
+        tiles: const <HexTile>[
+          HexTile(q: 0, r: 0, zoneId: 'node_01_thanh_khe_thon', terrain: HexTerrain.path, walkable: true),
+          HexTile(q: 1, r: 0, zoneId: 'node_01_thanh_khe_thon', terrain: HexTerrain.bridge, walkable: true, gateRequiredFlags: <String>['flag_open']),
+          HexTile(q: 2, r: 0, zoneId: 'node_02_bo_suoi_thanh_khe', terrain: HexTerrain.grass, walkable: true),
+          HexTile(q: 3, r: 0, zoneId: 'node_02_bo_suoi_thanh_khe', terrain: HexTerrain.grass, walkable: true),
+        ],
+        pois: const <MapPoi>[
+          MapPoi(poiId: 'p1', type: MapPoiType.npc, targetId: 'npc_1', zoneId: 'node_01_thanh_khe_thon', q: 0, r: 0),
+          MapPoi(poiId: 'p2', type: MapPoiType.npc, targetId: 'npc_2', zoneId: 'node_02_bo_suoi_thanh_khe', q: 3, r: 0),
+        ],
+      );
+
+      final fresh = engine.ensureInitializedOnWorldMap(
+        state: PlayerState.initial(initialDate: '2026-12-17'),
+        worldMap: map,
+      );
+      expect(fresh.playerHex, const HexCoord(0, 0));
+      expect(fresh.revealedTiles, containsAll(<String>['0,0', '1,0']));
+      expect(fresh.revealedTiles, isNot(contains('2,0')));
+
+      // Locked gate rejects move
+      final blocked = engine.moveAlongPath(
+        state: fresh,
+        path: const <HexCoord>[HexCoord(1, 0)],
+        worldMap: map,
+      );
+      expect(blocked.success, isFalse);
+
+      // Unlock flag -> move into revealed bridge (25) -> move into shrouded grass (150)
+      final withFlag = fresh.copyWith(
+        storyFlags: const <String>['flag_open'],
+        stepBank: 200,
+      );
+      final moved = engine.moveAlongPath(
+        state: withFlag,
+        path: const <HexCoord>[HexCoord(1, 0), HexCoord(2, 0)],
+        worldMap: map,
+      );
+      expect(moved.success, isTrue);
+      expect(moved.state.stepBank, 25); // 200 - 25 - 150
+      expect(moved.state.currentNodeId, 'node_02_bo_suoi_thanh_khe');
+      expect(moved.state.nodeStates['node_02_bo_suoi_thanh_khe'], NodeStatus.unlocked);
+      expect(moved.state.revealedTiles, contains('3,0'));
+
+      // Proximity check
+      expect(
+        engine.isWithinInteractionRange(state: moved.state, poi: map.pois[1], worldMap: map),
+        isTrue,
+      );
+      expect(
+        engine.isWithinInteractionRange(state: moved.state, poi: map.pois[0], worldMap: map),
+        isFalse,
+      );
+
+      // Legacy v1.2 migration reveals entire unlocked/cleared zones
+      final legacy = PlayerState.initial(initialDate: '2026-12-17').copyWith(
+        currentNodeId: 'node_02_bo_suoi_thanh_khe',
+        nodeStates: const <String, NodeStatus>{
+          'node_01_thanh_khe_thon': NodeStatus.cleared,
+          'node_02_bo_suoi_thanh_khe': NodeStatus.unlocked,
+        },
+        revealedTiles: const <String>[],
+      );
+      final migrated = engine.ensureInitializedOnWorldMap(state: legacy, worldMap: map);
+      expect(migrated.playerHex, const HexCoord(2, 0));
+      expect(migrated.revealedTiles, containsAll(<String>['0,0', '1,0', '2,0', '3,0']));
+    });
   });
 }

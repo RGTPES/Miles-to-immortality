@@ -26,7 +26,14 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     final saveManager = await ref.watch(saveManagerProvider.future);
     final now = ref.read(clockProvider)();
     final initialDate = HealthStepService.formatDateKey(now);
-    final player = saveManager.loadOrCreateDefault(initialDate: initialDate);
+    final rawPlayer = saveManager.loadOrCreateDefault(initialDate: initialDate);
+    final player = ref.read(explorationEngineProvider).ensureInitializedOnWorldMap(
+          state: rawPlayer,
+          worldMap: catalog.worldMap,
+        );
+    if (!identical(player, rawPlayer)) {
+      await saveManager.save(player);
+    }
     final derived = ref.read(cultivationEngineProvider).computeDerivedStats(
           state: player,
           progression: catalog.statsProgression,
@@ -210,7 +217,94 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     );
   }
 
-  /// Unlocks a connected node (1-2 AP) and auto-saves.
+  /// Moves the player along a validated hex path using `stepBank` (`150` unrevealed / `25` revealed) and auto-saves.
+  Future<bool> movePlayerAlongPath(List<HexCoord> path) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return false;
+    }
+    final result = ref.read(explorationEngineProvider).moveAlongPath(
+          state: current.player,
+          path: path,
+          worldMap: current.catalog.worldMap,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      clearPendingEncounter: result.success && path.isNotEmpty,
+      persist: result.success && path.isNotEmpty,
+      showSnackbar: !result.success,
+    );
+    return result.success;
+  }
+
+  /// Requests `WorldMapScreen` to focus a target coordinate/zone (e.g. from `QuestsScreen`).
+  void requestMapFocus({
+    required String zoneId,
+    required String label,
+    HexCoord? coord,
+    bool forceOverview = false,
+  }) {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+    final nextSeq = (current.mapFocusTarget?.sequence ?? 0) + 1;
+    state = AsyncData<GameSessionState>(
+      current.copyWith(
+        mapFocusTarget: MapFocusTarget(
+          sequence: nextSeq,
+          zoneId: zoneId,
+          label: label,
+          coord: coord,
+          forceOverview: forceOverview,
+        ),
+        shouldShowSnackbar: false,
+      ),
+    );
+  }
+
+  /// Clears any active camera focus pin on `WorldMapScreen`.
+  void clearMapFocus() {
+    final current = state.asData?.value;
+    if (current == null || current.mapFocusTarget == null) {
+      return;
+    }
+    state = AsyncData<GameSessionState>(
+      current.copyWith(
+        clearMapFocusTarget: true,
+        shouldShowSnackbar: false,
+      ),
+    );
+  }
+
+  bool _isPoiNearby({
+    required GameSessionState current,
+    required MapPoiType type,
+    required String targetId,
+    String? zoneId,
+  }) {
+    final worldMap = current.catalog.worldMap;
+    if (worldMap.tiles.isEmpty) {
+      return true;
+    }
+    final poi = worldMap.findPoi(
+      type: type,
+      targetId: targetId,
+      zoneId: zoneId ?? current.player.currentNodeId,
+    );
+    if (poi == null) {
+      return false;
+    }
+    return ref.read(explorationEngineProvider).isWithinInteractionRange(
+          state: current.player,
+          poi: poi,
+          worldMap: worldMap,
+        );
+  }
+
+  /// Unlocks a connected node (1-2 AP) — legacy API retained for engine tests; v2.0 UI uses hex movement.
   Future<void> unlockNode(String targetNodeId) async {
     final current = state.asData?.value;
     if (current == null) {
@@ -259,6 +353,20 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     }
     final node = current.catalog.nodesById[current.player.currentNodeId];
     if (node == null) {
+      return;
+    }
+    if (!_isPoiNearby(
+      current: current,
+      type: MapPoiType.gather,
+      targetId: activityId,
+      zoneId: node.nodeId,
+    )) {
+      await _commitPlayerState(
+        current: current,
+        nextPlayer: current.player,
+        message: GameMessages.tooFarToInteract,
+        persist: false,
+      );
       return;
     }
 
@@ -348,6 +456,20 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     if (node == null) {
       return;
     }
+    if (!_isPoiNearby(
+      current: current,
+      type: MapPoiType.hiddenSite,
+      targetId: eventId,
+      zoneId: node.nodeId,
+    )) {
+      await _commitPlayerState(
+        current: current,
+        nextPlayer: current.player,
+        message: GameMessages.tooFarToInteract,
+        persist: false,
+      );
+      return;
+    }
 
     final result = ref.read(explorationEngineProvider).triggerSecretEvent(
           state: current.player,
@@ -379,6 +501,20 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
         current: current,
         nextPlayer: current.player,
         message: GameMessages.enemyNotAtCurrentNode,
+        persist: false,
+      );
+      return;
+    }
+    if (!_isPoiNearby(
+      current: current,
+      type: MapPoiType.enemy,
+      targetId: enemyId,
+      zoneId: currentNode.nodeId,
+    )) {
+      await _commitPlayerState(
+        current: current,
+        nextPlayer: current.player,
+        message: GameMessages.tooFarToInteract,
         persist: false,
       );
       return;
@@ -461,6 +597,20 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     }
     final currentNode = current.catalog.nodesById[current.player.currentNodeId];
     if (currentNode == null) {
+      return;
+    }
+    if (!_isPoiNearby(
+      current: current,
+      type: MapPoiType.station,
+      targetId: recipe.station.jsonValue,
+      zoneId: currentNode.nodeId,
+    )) {
+      await _commitPlayerState(
+        current: current,
+        nextPlayer: current.player,
+        message: GameMessages.tooFarToInteract,
+        persist: false,
+      );
       return;
     }
 
@@ -640,6 +790,20 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       );
       return;
     }
+    if (!_isPoiNearby(
+      current: current,
+      type: MapPoiType.npc,
+      targetId: npcId,
+      zoneId: npc.nodeId,
+    )) {
+      await _commitPlayerState(
+        current: current,
+        nextPlayer: current.player,
+        message: GameMessages.tooFarToInteract,
+        persist: false,
+      );
+      return;
+    }
 
     final result = questEngine.talkToNpc(
       state: current.player,
@@ -664,6 +828,20 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     if (quest == null) {
       return;
     }
+    if (!_isPoiNearby(
+      current: current,
+      type: MapPoiType.npc,
+      targetId: quest.giverNpcId,
+      zoneId: current.catalog.npcsById[quest.giverNpcId]?.nodeId,
+    )) {
+      await _commitPlayerState(
+        current: current,
+        nextPlayer: current.player,
+        message: GameMessages.tooFarToInteract,
+        persist: false,
+      );
+      return;
+    }
 
     final result = ref.read(questEngineProvider).acceptQuest(
           state: current.player,
@@ -685,6 +863,20 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     }
     final quest = current.catalog.questsById[questId];
     if (quest == null) {
+      return;
+    }
+    if (!_isPoiNearby(
+      current: current,
+      type: MapPoiType.npc,
+      targetId: quest.giverNpcId,
+      zoneId: current.catalog.npcsById[quest.giverNpcId]?.nodeId,
+    )) {
+      await _commitPlayerState(
+        current: current,
+        nextPlayer: current.player,
+        message: GameMessages.tooFarToInteract,
+        persist: false,
+      );
       return;
     }
 

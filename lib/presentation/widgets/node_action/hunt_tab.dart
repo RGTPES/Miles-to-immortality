@@ -14,9 +14,11 @@ class HuntTab extends ConsumerWidget {
   const HuntTab({
     super.key,
     required this.node,
+    this.enemyIdFilter,
   });
 
   final NodeDefinition node;
+  final String? enemyIdFilter;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,7 +31,9 @@ class HuntTab extends ConsumerWidget {
     final theme = Theme.of(context);
     final enemies = <EnemyDefinition>[
       for (final enemyId in node.enemyIds)
-        if (enemiesById[enemyId] != null) enemiesById[enemyId]!,
+        if ((enemyIdFilter == null || enemyId == enemyIdFilter) &&
+            enemiesById[enemyId] != null)
+          enemiesById[enemyId]!,
     ];
 
     if (enemies.isEmpty) {

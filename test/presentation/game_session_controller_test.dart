@@ -311,6 +311,14 @@ AssetDataRepository _buildFakeRepository() {
           'result_quantity': 1,
         },
       ]),
+      AssetDataRepository.worldMapPath: jsonEncode(<String, dynamic>{
+        'map_id': 'empty_test',
+        'region_name': 'Test',
+        'vision_radius': 2,
+        'zones': const <Map<String, dynamic>>[],
+        'tiles': const <Map<String, dynamic>>[],
+        'pois': const <Map<String, dynamic>>[],
+      }),
       AssetDataRepository.enemiesPath: jsonEncode(<Map<String, dynamic>>[
         <String, dynamic>{
           'enemy_id': 'enemy_boss_mang_xa',
@@ -828,6 +836,129 @@ void main() {
       final afterState =
           container.read(gameSessionControllerProvider).requireValue;
       expect(afterState.activeDateKey, '2026-12-18');
+    });
+
+    test('enforces hexDistance <= 1 on NPC quest accept/complete and supports movePlayerAlongPath', () async {
+      final mapRepo = AssetDataRepository(
+        bundle: _FakeAssetBundle(<String, String>{
+          AssetDataRepository.statsProgressionPath: jsonEncode(<String, dynamic>{
+            'step_rewards': <String, dynamic>{
+              'milestone_1000_exp': 30,
+              'milestone_2000_exp': 50,
+              'secluded_cultivation_exp_per_ap': 25,
+            },
+            'levels': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'lv': 1,
+                'realm_name': 'Phàm Nhân',
+                'required_exp': 0,
+                'required_items': const <Map<String, dynamic>>[],
+                'base_stats': <String, dynamic>{'str': 2, 'dex': 2, 'con': 2, 'spi': 0},
+                'free_stat_points': 0,
+              },
+            ],
+          }),
+          AssetDataRepository.nodesPath: jsonEncode(<Map<String, dynamic>>[
+            <String, dynamic>{
+              'node_id': 'node_01_thanh_khe_thon',
+              'name': 'Thanh Khê Thôn',
+              'recommended_lv': 1,
+              'unlock_ap_cost': 0,
+              'required_flags': const <String>[],
+              'connected_nodes': const <String>[],
+              'gather_activities': const <Map<String, dynamic>>[],
+              'secret_events': const <Map<String, dynamic>>[],
+              'enemy_ids': const <String>[],
+              'npc_ids': const <String>['npc_truong_thon'],
+              'description': 'Làng.',
+            },
+          ]),
+          AssetDataRepository.npcsPath: jsonEncode(<Map<String, dynamic>>[
+            <String, dynamic>{
+              'npc_id': 'npc_truong_thon',
+              'name': 'Trưởng Thôn',
+              'node_id': 'node_01_thanh_khe_thon',
+              'dialogues': const <Map<String, dynamic>>[],
+            },
+          ]),
+          AssetDataRepository.questsPath: jsonEncode(<Map<String, dynamic>>[
+            <String, dynamic>{
+              'quest_id': 'q_test',
+              'title': 'Test Q',
+              'type': 'main',
+              'giver_npc_id': 'npc_truong_thon',
+              'required_lv': 1,
+              'required_flags': const <String>[],
+              'objectives': const <Map<String, dynamic>>[
+                <String, dynamic>{'type': 'reach_lv', 'target_id': '1', 'required_count': 1},
+              ],
+              'rewards': const <String, dynamic>{
+                'exp': 10,
+                'silver': 5,
+                'items': <Map<String, dynamic>>[],
+                'set_flags': <String>[],
+              },
+              'description': 'Test.',
+            },
+          ]),
+          AssetDataRepository.itemsPath: '[]',
+          AssetDataRepository.recipesPath: '[]',
+          AssetDataRepository.enemiesPath: '[]',
+          AssetDataRepository.worldMapPath: jsonEncode(<String, dynamic>{
+            'map_id': 'prox_test',
+            'region_name': 'Test',
+            'vision_radius': 2,
+            'zones': const <Map<String, dynamic>>[
+              <String, dynamic>{
+                'zone_id': 'node_01_thanh_khe_thon',
+                'name': 'Thanh Khê Thôn',
+                'is_hub': true,
+                'label_q': 0,
+                'label_r': 0,
+                'spawn_q': 0,
+                'spawn_r': 0,
+                'required_flags': <String>[],
+              },
+            ],
+            'tiles': const <Map<String, dynamic>>[
+              <String, dynamic>{'q': 0, 'r': 0, 'zone_id': 'node_01_thanh_khe_thon', 'terrain': 'path', 'walkable': true, 'prop': null, 'gate_required_flags': <String>[]},
+              <String, dynamic>{'q': 1, 'r': 0, 'zone_id': 'node_01_thanh_khe_thon', 'terrain': 'path', 'walkable': true, 'prop': null, 'gate_required_flags': <String>[]},
+              <String, dynamic>{'q': 2, 'r': 0, 'zone_id': 'node_01_thanh_khe_thon', 'terrain': 'path', 'walkable': true, 'prop': null, 'gate_required_flags': <String>[]},
+            ],
+            'pois': const <Map<String, dynamic>>[
+              <String, dynamic>{'poi_id': 'p_npc', 'type': 'npc', 'target_id': 'npc_truong_thon', 'zone_id': 'node_01_thanh_khe_thon', 'q': 2, 'r': 0},
+            ],
+          }),
+        }),
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          assetDataRepositoryProvider.overrideWithValue(mapRepo),
+          saveManagerProvider.overrideWith((Ref ref) async => saveManager),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(gameSessionControllerProvider.future);
+      final controller = container.read(gameSessionControllerProvider.notifier);
+
+      // Player at (0,0), NPC at (2,0) -> distance 2 -> remote accept MUST be rejected
+      await controller.acceptQuest('q_test');
+      var session = container.read(gameSessionControllerProvider).requireValue;
+      expect(session.player.activeQuests, isEmpty);
+      expect(session.lastMessage, GameMessages.tooFarToInteract);
+
+      // Move to (1,0) [revealed: -25 stepBank] -> now distance 1 -> accept & complete succeed!
+      final moved = await controller.movePlayerAlongPath(const <HexCoord>[HexCoord(1, 0)]);
+      expect(moved, isTrue);
+      session = container.read(gameSessionControllerProvider).requireValue;
+      expect(session.player.stepBank, 475);
+
+      await controller.acceptQuest('q_test');
+      await controller.completeQuest('q_test');
+      session = container.read(gameSessionControllerProvider).requireValue;
+      expect(session.player.completedQuestIds, contains('q_test'));
     });
   });
 }

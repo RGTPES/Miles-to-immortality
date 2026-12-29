@@ -12,9 +12,11 @@ class CraftingTab extends ConsumerStatefulWidget {
   const CraftingTab({
     super.key,
     required this.node,
+    this.stationFilter,
   });
 
   final NodeDefinition node;
+  final CraftStation? stationFilter;
 
   @override
   ConsumerState<CraftingTab> createState() => _CraftingTabState();
@@ -31,7 +33,11 @@ class _CraftingTabState extends ConsumerState<CraftingTab> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final availableStations = widget.node.availableStations;
+    final availableStations = widget.stationFilter != null
+        ? widget.node.availableStations
+            .where((CraftStation s) => s == widget.stationFilter)
+            .toList()
+        : widget.node.availableStations;
     if (availableStations.isEmpty) {
       return ListView(
         padding: const EdgeInsets.all(16),

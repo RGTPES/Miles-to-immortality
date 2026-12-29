@@ -13,9 +13,11 @@ class GatherTab extends ConsumerWidget {
   const GatherTab({
     super.key,
     required this.node,
+    this.activityIdFilter,
   });
 
   final NodeDefinition node;
+  final String? activityIdFilter;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,7 +30,13 @@ class GatherTab extends ConsumerWidget {
     final itemsById = session.catalog.itemsById;
     final theme = Theme.of(context);
 
-    if (node.gatherActivities.isEmpty) {
+    final activities = activityIdFilter == null
+        ? node.gatherActivities
+        : node.gatherActivities
+            .where((GatherActivity a) => a.activityId == activityIdFilter)
+            .toList();
+
+    if (activities.isEmpty) {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: const <Widget>[
@@ -40,10 +48,10 @@ class GatherTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
-        for (var i = 0; i < node.gatherActivities.length; i++) ...<Widget>[
+        for (var i = 0; i < activities.length; i++) ...<Widget>[
           Builder(
             builder: (BuildContext context) {
-              final activity = node.gatherActivities[i];
+              final activity = activities[i];
               final dropNames = activity.lootTable
                   .map(
                     (LootDropEntry e) =>
@@ -106,7 +114,7 @@ class GatherTab extends ConsumerWidget {
               );
             },
           ),
-          if (i < node.gatherActivities.length - 1) const SizedBox(height: 12),
+          if (i < activities.length - 1) const SizedBox(height: 12),
         ],
       ],
     );
