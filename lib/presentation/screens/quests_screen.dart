@@ -13,7 +13,7 @@ enum _QuestFilter { active, available, completed }
 /// Dedicated v2.0 Quests screen.
 ///
 /// Players can inspect progress and locate NPCs/objectives on the hex map,
-/// but CANNOT accept or turn in quests remotely — they must walk to the NPC (`hexDistance <= 1`).
+/// but CANNOT accept or turn in quests remotely — they must walk onto the NPC tile (`hexDistance == 0`).
 class QuestsScreen extends ConsumerStatefulWidget {
   const QuestsScreen({
     super.key,

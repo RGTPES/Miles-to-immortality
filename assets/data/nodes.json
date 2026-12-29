@@ -36,6 +36,20 @@
             "pity_limit": 2
           }
         ]
+      },
+      {
+        "activity_id": "gather_wood_node_01",
+        "name": "Chặt gỗ thông bìa làng",
+        "ap_cost": 1,
+        "loot_table": [
+          {
+            "item_id": "item_mat_go_thong",
+            "drop_rate": 0.8,
+            "min_qty": 1,
+            "max_qty": 2,
+            "pity_limit": 2
+          }
+        ]
       }
     ],
     "secret_events": [
@@ -133,15 +147,15 @@
         "ap_cost": 1,
         "loot_table": [
           {
-            "item_id": "item_mat_co_chi_huyet",
-            "drop_rate": 0.7,
+            "item_id": "item_mat_re_hoang_tinh",
+            "drop_rate": 0.55,
             "min_qty": 1,
             "max_qty": 2,
             "pity_limit": 3
           },
           {
-            "item_id": "item_mat_re_hoang_tinh",
-            "drop_rate": 0.55,
+            "item_id": "item_mat_co_chi_huyet",
+            "drop_rate": 0.7,
             "min_qty": 1,
             "max_qty": 2,
             "pity_limit": 3
@@ -173,6 +187,20 @@
             "min_qty": 1,
             "max_qty": 2,
             "pity_limit": 3
+          }
+        ]
+      },
+      {
+        "activity_id": "gather_wood_node_02",
+        "name": "Chặt gỗ thông ven suối",
+        "ap_cost": 1,
+        "loot_table": [
+          {
+            "item_id": "item_mat_go_thong",
+            "drop_rate": 0.8,
+            "min_qty": 1,
+            "max_qty": 2,
+            "pity_limit": 2
           }
         ]
       }
@@ -280,18 +308,18 @@
         "ap_cost": 1,
         "loot_table": [
           {
-            "item_id": "item_mat_re_hoang_tinh",
-            "drop_rate": 0.65,
-            "min_qty": 1,
-            "max_qty": 2,
-            "pity_limit": 2
-          },
-          {
             "item_id": "item_mat_xich_huyet_hoa",
             "drop_rate": 0.55,
             "min_qty": 1,
             "max_qty": 2,
             "pity_limit": 3
+          },
+          {
+            "item_id": "item_mat_re_hoang_tinh",
+            "drop_rate": 0.65,
+            "min_qty": 1,
+            "max_qty": 2,
+            "pity_limit": 2
           },
           {
             "item_id": "item_mat_nhan_sam_rung",
@@ -324,6 +352,20 @@
           {
             "item_id": "item_mat_sat_tho",
             "drop_rate": 0.75,
+            "min_qty": 1,
+            "max_qty": 2,
+            "pity_limit": 2
+          }
+        ]
+      },
+      {
+        "activity_id": "gather_wood_node_03",
+        "name": "Đốn gỗ lim rừng sâu",
+        "ap_cost": 1,
+        "loot_table": [
+          {
+            "item_id": "item_mat_go_lim",
+            "drop_rate": 0.7,
             "min_qty": 1,
             "max_qty": 2,
             "pity_limit": 2
@@ -430,18 +472,18 @@
         "ap_cost": 1,
         "loot_table": [
           {
-            "item_id": "item_mat_sat_tho",
-            "drop_rate": 0.7,
-            "min_qty": 1,
-            "max_qty": 2,
-            "pity_limit": 2
-          },
-          {
             "item_id": "item_mat_hac_thiet",
             "drop_rate": 0.6,
             "min_qty": 1,
             "max_qty": 2,
             "pity_limit": 3
+          },
+          {
+            "item_id": "item_mat_sat_tho",
+            "drop_rate": 0.7,
+            "min_qty": 1,
+            "max_qty": 2,
+            "pity_limit": 2
           }
         ]
       },
@@ -451,18 +493,32 @@
         "ap_cost": 1,
         "loot_table": [
           {
-            "item_id": "item_mat_xich_huyet_hoa",
-            "drop_rate": 0.65,
-            "min_qty": 1,
-            "max_qty": 2,
-            "pity_limit": 2
-          },
-          {
             "item_id": "item_mat_nhan_sam_rung",
             "drop_rate": 0.5,
             "min_qty": 1,
             "max_qty": 1,
             "pity_limit": 3
+          },
+          {
+            "item_id": "item_mat_xich_huyet_hoa",
+            "drop_rate": 0.65,
+            "min_qty": 1,
+            "max_qty": 2,
+            "pity_limit": 2
+          }
+        ]
+      },
+      {
+        "activity_id": "gather_wood_node_04",
+        "name": "Đốn gỗ lim sườn núi Hắc Thạch",
+        "ap_cost": 1,
+        "loot_table": [
+          {
+            "item_id": "item_mat_go_lim",
+            "drop_rate": 0.75,
+            "min_qty": 1,
+            "max_qty": 2,
+            "pity_limit": 2
           }
         ]
       }
@@ -536,6 +592,20 @@
             "drop_rate": 0.55,
             "min_qty": 1,
             "max_qty": 1,
+            "pity_limit": 3
+          }
+        ]
+      },
+      {
+        "activity_id": "gather_wood_node_05",
+        "name": "Chặt gỗ thiết mộc đèo Thanh Phong",
+        "ap_cost": 1,
+        "loot_table": [
+          {
+            "item_id": "item_mat_go_thiet_moc",
+            "drop_rate": 0.65,
+            "min_qty": 1,
+            "max_qty": 2,
             "pity_limit": 3
           }
         ]
@@ -685,6 +755,20 @@
             "pity_limit": 3
           }
         ]
+      },
+      {
+        "activity_id": "gather_wood_node_06",
+        "name": "Chặt gỗ thiết mộc hậu sơn Lạc Nhật",
+        "ap_cost": 1,
+        "loot_table": [
+          {
+            "item_id": "item_mat_go_thiet_moc",
+            "drop_rate": 0.7,
+            "min_qty": 1,
+            "max_qty": 2,
+            "pity_limit": 2
+          }
+        ]
       }
     ],
     "secret_events": [
@@ -832,6 +916,20 @@
             "pity_limit": 2
           }
         ]
+      },
+      {
+        "activity_id": "gather_wood_node_07",
+        "name": "Đốn gỗ huyền mộc lâm viên ngoại ô",
+        "ap_cost": 1,
+        "loot_table": [
+          {
+            "item_id": "item_mat_go_huyen_moc",
+            "drop_rate": 0.6,
+            "min_qty": 1,
+            "max_qty": 2,
+            "pity_limit": 3
+          }
+        ]
       }
     ],
     "secret_events": [
@@ -969,6 +1067,20 @@
         "loot_table": [
           {
             "item_id": "item_mat_huyen_cuong",
+            "drop_rate": 0.7,
+            "min_qty": 1,
+            "max_qty": 2,
+            "pity_limit": 2
+          }
+        ]
+      },
+      {
+        "activity_id": "gather_wood_node_08",
+        "name": "Đốn gỗ huyền mộc rừng cổ lăng",
+        "ap_cost": 1,
+        "loot_table": [
+          {
+            "item_id": "item_mat_go_huyen_moc",
             "drop_rate": 0.7,
             "min_qty": 1,
             "max_qty": 2,

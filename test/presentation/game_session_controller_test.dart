@@ -544,6 +544,10 @@ void main() {
 
       await controller.simulateDebugSteps(5000); // 5 AP, 80 EXP
       await controller.gather('gather_herbs_node_01'); // 4 AP, +2 herbs
+      var gatherState = container.read(gameSessionControllerProvider).requireValue;
+      expect(gatherState.lastMessage, 'Thu thập được: Cỏ Chỉ Huyết x2.');
+      expect(gatherState.lastGatherDrops.single.itemId, 'item_mat_co_chi_huyet');
+      expect(gatherState.lastGatherSequence, 1);
       await controller.triggerSecretEvent('event_01', 'choice_01'); // 2 AP, +20 EXP, +10 silver
 
       // Secluded cultivation 2 AP => 0 AP left, +50 EXP (total 150 EXP)
@@ -838,7 +842,7 @@ void main() {
       expect(afterState.activeDateKey, '2026-12-18');
     });
 
-    test('enforces hexDistance <= 1 on NPC quest accept/complete and supports movePlayerAlongPath', () async {
+    test('enforces hexDistance == 0 on NPC quest accept/complete and supports restAtCurrentZone', () async {
       final mapRepo = AssetDataRepository(
         bundle: _FakeAssetBundle(<String, String>{
           AssetDataRepository.statsProgressionPath: jsonEncode(<String, dynamic>{
@@ -917,6 +921,8 @@ void main() {
                 'label_r': 0,
                 'spawn_q': 0,
                 'spawn_r': 0,
+                'rest_cost': 6,
+                'rest_name': 'Nhà Nghỉ Thanh Khê',
                 'required_flags': <String>[],
               },
             ],
@@ -924,9 +930,11 @@ void main() {
               <String, dynamic>{'q': 0, 'r': 0, 'zone_id': 'node_01_thanh_khe_thon', 'terrain': 'path', 'walkable': true, 'prop': null, 'gate_required_flags': <String>[]},
               <String, dynamic>{'q': 1, 'r': 0, 'zone_id': 'node_01_thanh_khe_thon', 'terrain': 'path', 'walkable': true, 'prop': null, 'gate_required_flags': <String>[]},
               <String, dynamic>{'q': 2, 'r': 0, 'zone_id': 'node_01_thanh_khe_thon', 'terrain': 'path', 'walkable': true, 'prop': null, 'gate_required_flags': <String>[]},
+              <String, dynamic>{'q': 3, 'r': 0, 'zone_id': 'node_01_thanh_khe_thon', 'terrain': 'path', 'walkable': true, 'prop': null, 'gate_required_flags': <String>[]},
             ],
             'pois': const <Map<String, dynamic>>[
               <String, dynamic>{'poi_id': 'p_npc', 'type': 'npc', 'target_id': 'npc_truong_thon', 'zone_id': 'node_01_thanh_khe_thon', 'q': 2, 'r': 0},
+              <String, dynamic>{'poi_id': 'p_rest', 'type': 'rest', 'target_id': 'node_01_thanh_khe_thon', 'zone_id': 'node_01_thanh_khe_thon', 'q': 3, 'r': 0},
             ],
           }),
         }),
@@ -943,22 +951,41 @@ void main() {
       await container.read(gameSessionControllerProvider.future);
       final controller = container.read(gameSessionControllerProvider.notifier);
 
-      // Player at (0,0), NPC at (2,0) -> distance 2 -> remote accept MUST be rejected
+      // Player at (0,0), NPC at (2,0) -> distance 2 -> rejected
       await controller.acceptQuest('q_test');
       var session = container.read(gameSessionControllerProvider).requireValue;
       expect(session.player.activeQuests, isEmpty);
       expect(session.lastMessage, GameMessages.tooFarToInteract);
 
-      // Move to (1,0) [revealed: -25 stepBank] -> now distance 1 -> accept & complete succeed!
+      // Move to (1,0) [distance 1] -> STILL rejected because hexDistance == 0 required!
       final moved = await controller.movePlayerAlongPath(const <HexCoord>[HexCoord(1, 0)]);
       expect(moved, isTrue);
       session = container.read(gameSessionControllerProvider).requireValue;
       expect(session.player.stepBank, 475);
 
       await controller.acceptQuest('q_test');
+      session = container.read(gameSessionControllerProvider).requireValue;
+      expect(session.player.activeQuests, isEmpty);
+      expect(session.lastMessage, GameMessages.tooFarToInteract);
+
+      // Move directly onto NPC tile (2,0) [distance 0] -> accept & complete succeed!
+      final movedOnNpc = await controller.movePlayerAlongPath(const <HexCoord>[HexCoord(2, 0)]);
+      expect(movedOnNpc, isTrue);
+      await controller.acceptQuest('q_test');
       await controller.completeQuest('q_test');
       session = container.read(gameSessionControllerProvider).requireValue;
       expect(session.player.completedQuestIds, contains('q_test'));
+
+      // Rest House at (3,0): distance 1 rejected; standing on (3,0) heals full HP (20) & deducts 6 silver (0 AP)
+      await controller.restAtCurrentZone();
+      session = container.read(gameSessionControllerProvider).requireValue;
+      expect(session.lastMessage, GameMessages.tooFarToInteract);
+
+      // Damage player via save seed reload isn't needed: silver=5 from quest, restCost=6 -> insufficient silver!
+      await controller.movePlayerAlongPath(const <HexCoord>[HexCoord(3, 0)]);
+      await controller.restAtCurrentZone();
+      session = container.read(gameSessionControllerProvider).requireValue;
+      expect(session.player.silver, 5); // unchanged since full HP & silver < 6
     });
 
     test('fightRandomNormalEnemy requires hunt_pool proximity and picks only non-boss enemy', () async {
@@ -1061,11 +1088,15 @@ void main() {
       await container.read(gameSessionControllerProvider.future);
       final controller = container.read(gameSessionControllerProvider.notifier);
 
-      // Too far (distance 2) -> rejected
+      // Distance 2 -> rejected
       expect(await controller.fightRandomNormalEnemy(), isNull);
 
-      // Move closer (distance 1) -> fights normal creep, never Boss
+      // Distance 1 -> STILL rejected because hexDistance == 0 required!
       await controller.movePlayerAlongPath(const <HexCoord>[HexCoord(1, 0)]);
+      expect(await controller.fightRandomNormalEnemy(), isNull);
+
+      // Move directly onto hunt_pool tile (2,0) [distance 0] -> fights normal creep, never Boss
+      await controller.movePlayerAlongPath(const <HexCoord>[HexCoord(2, 0)]);
       final foughtId = await controller.fightRandomNormalEnemy();
       expect(foughtId, 'enemy_creep_a');
       expect(

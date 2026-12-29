@@ -14,11 +14,9 @@ const int _tileW = 64;
 const int _tileH = 72;
 const int _hexTopH = 56;
 const int _propSize = 48;
-const int _poiSize = 24;
 
 // Thủy Mặc Cổ Phong palette
 final _Rgba _ink = _Rgba.hex(0xFF121417);
-final _Rgba _slate = _Rgba.hex(0xFF1E1C1A);
 final _Rgba _bronzeDark = _Rgba.hex(0xFF5D4B30);
 final _Rgba _bronze = _Rgba.hex(0xFF8C734B);
 final _Rgba _bronzeHi = _Rgba.hex(0xFFC2A36B);
@@ -470,20 +468,185 @@ _Canvas _makePropBridgeRail() {
   return c;
 }
 
-_Canvas _makePoiBubble({
-  required _Rgba bg,
-  required _Rgba ring,
-  required void Function(_Canvas c) drawGlyph,
+_Canvas _makePoiRestHouse() {
+  final c = _Canvas(48, 48);
+  // Warm Eastern Inn / Khách Điếm with glowing windows, hanging red lantern & inn banner
+  c.rect(9, 23, 30, 19, _Rgba.hex(0xFFCBBBA0));
+  c.rect(9, 23, 6, 19, _Rgba.hex(0xFFA8987E));
+  // Timber beams & pillars
+  c.rect(9, 23, 30, 2, _bronzeDark);
+  c.rect(12, 23, 2, 19, _cinnabarDark);
+  c.rect(34, 23, 2, 19, _cinnabarDark);
+  // Doorway + warm glowing windows
+  c.rect(21, 29, 7, 13, _Rgba.hex(0xFF473120));
+  c.rect(24, 29, 1, 13, _bronze);
+  c.rect(14, 28, 5, 6, _gold);
+  c.rect(15, 29, 3, 4, _Rgba.hex(0xFFFFF1C2));
+  c.rect(30, 28, 4, 6, _gold);
+  c.rect(31, 29, 2, 4, _Rgba.hex(0xFFFFF1C2));
+  // Curved warm terracotta/bronze tile roof
+  for (var row = 0; row < 13; row++) {
+    final extra = row > 9 ? (row - 9) * 3 : 0;
+    final span = 16 + row * 2 + extra;
+    final x = (24 - span ~/ 2).clamp(2, 45);
+    final col = row % 2 == 0 ? _Rgba.hex(0xFF8C3B2B) : _Rgba.hex(0xFF69281D);
+    c.rect(x, 11 + row, math.min(span, 46 - x), 1, col);
+  }
+  c.rect(15, 10, 18, 2, _gold);
+  // Hanging inn banner + lantern
+  c.rect(39, 22, 4, 10, _cinnabar);
+  c.rect(40, 24, 2, 6, _gold);
+  c.circle(19, 26, 2, _cinnabarHi);
+  c.set(19, 26, _gold);
+  c.outline(_ink);
+  return c;
+}
+
+_Canvas _makePoiYQuan() {
+  final c = _Canvas(48, 48);
+  // Jade-roofed Apothecary Pavilion with medicine gourd & herb tray
+  c.rect(10, 24, 28, 18, _parchmentDim);
+  c.rect(13, 24, 2, 18, _bronzeDark);
+  c.rect(33, 24, 2, 18, _bronzeDark);
+  c.rect(20, 30, 8, 12, _Rgba.hex(0xFF3E2E22));
+  // Cross pharmacy sign above door
+  c.rect(21, 24, 6, 5, _jadeDark);
+  c.rect(23, 25, 2, 3, _parchment);
+  c.rect(22, 26, 4, 1, _parchment);
+  // Curved jade tile roof
+  for (var row = 0; row < 12; row++) {
+    final extra = row > 8 ? (row - 8) * 3 : 0;
+    final span = 16 + row * 2 + extra;
+    final x = (24 - span ~/ 2).clamp(2, 45);
+    final col = row % 2 == 0 ? _jade : _jadeDark;
+    c.rect(x, 12 + row, math.min(span, 46 - x), 1, col);
+  }
+  c.rect(15, 11, 18, 2, _jadeHi);
+  // Hanging medicine gourd
+  c.circle(10, 31, 2, _gold);
+  c.circle(10, 34, 3, _bronzeHi);
+  c.outline(_ink);
+  return c;
+}
+
+_Canvas _makePoiTiemRen() {
+  final c = _Canvas(48, 48);
+  // Blacksmith Forge Shed with glowing ember hearth & dark steel anvil
+  c.rect(9, 25, 30, 17, _Rgba.hex(0xFF4B4742));
+  c.rect(9, 25, 30, 2, _bronzeDark);
+  // Chimney on right
+  c.rect(30, 8, 7, 16, _Rgba.hex(0xFF3F3D3B));
+  c.rect(29, 8, 9, 2, _Rgba.hex(0xFF5D5955));
+  // Glowing furnace arch
+  c.circle(28, 36, 6, _cinnabarDark);
+  c.circle(28, 37, 4, _cinnabar);
+  c.circle(28, 38, 2, _gold);
+  // Slanted dark slate forge roof
+  for (var row = 0; row < 10; row++) {
+    final span = 22 + row * 2;
+    final x = (22 - span ~/ 2).clamp(3, 44);
+    final col = row % 2 == 0 ? _Rgba.hex(0xFF3D342E) : _Rgba.hex(0xFF2B2420);
+    c.rect(x, 15 + row, math.min(span, 44 - x), 1, col);
+  }
+  c.rect(12, 14, 22, 2, _bronze);
+  // Iron anvil outside left
+  c.rect(11, 35, 9, 3, _Rgba.hex(0xFF8A949E));
+  c.rect(13, 38, 5, 4, _Rgba.hex(0xFF52585E));
+  c.rect(9, 35, 3, 2, _parchmentDim);
+  c.outline(_ink);
+  return c;
+}
+
+_Canvas _makePoiHiddenShrine() {
+  final c = _Canvas(44, 44);
+  // Ancient carved stone shrine with subtle jade core
+  c.rect(10, 34, 24, 5, _Rgba.hex(0xFF4F5459));
+  c.rect(13, 18, 18, 16, _Rgba.hex(0xFF6A7075));
+  c.rect(18, 22, 8, 10, _jadeDark);
+  c.circle(22, 26, 3, _jade);
+  c.set(22, 25, _jadeHi);
+  // Tiered stone roof
+  c.rect(8, 14, 28, 4, _Rgba.hex(0xFF54595E));
+  c.rect(12, 10, 20, 4, _bronzeDark);
+  c.rect(18, 7, 8, 3, _bronzeHi);
+  c.circle(22, 6, 2, _gold);
+  c.outline(_ink);
+  return c;
+}
+
+_Canvas _makePoiNpc({
+  required _Rgba robeDark,
+  required _Rgba robe,
+  required _Rgba sash,
+  required _Rgba hat,
+  bool conicalHat = false,
+  bool hairBun = false,
 }) {
-  final c = _Canvas(_poiSize, _poiSize);
-  c.circleSmooth(12, 11, 9.6, _ink);
-  c.circleSmooth(12, 11, 8.4, ring);
-  c.circleSmooth(12, 11, 6.8, bg);
-  // Bottom pointer triangle
-  c.rect(10, 20, 4, 2, _ink);
-  c.rect(11, 22, 2, 1, _ink);
-  c.rect(11, 19, 2, 2, ring);
-  drawGlyph(c);
+  final c = _Canvas(32, 40);
+  // Boots / ground stance
+  c.rect(12, 33, 3, 4, _Rgba.hex(0xFF3E2D20));
+  c.rect(17, 33, 3, 4, _Rgba.hex(0xFF3E2D20));
+  // Lower robe
+  c.rect(10, 23, 12, 11, robeDark);
+  c.rect(12, 22, 8, 11, robe);
+  // Torso + sash
+  c.rect(9, 17, 14, 7, robe);
+  c.rect(10, 22, 12, 2, sash);
+  // Arms
+  c.rect(8, 18, 3, 6, robeDark);
+  c.rect(21, 18, 3, 6, robeDark);
+  c.rect(8, 24, 2, 2, _Rgba.hex(0xFFE3B891));
+  c.rect(22, 24, 2, 2, _Rgba.hex(0xFFE3B891));
+  // Head
+  c.circle(16, 12, 4, _Rgba.hex(0xFFE8C09B));
+  c.set(14, 12, _ink);
+  c.set(18, 12, _ink);
+  c.set(16, 14, _Rgba.hex(0xFFC48C6A));
+  if (conicalHat) {
+    c.rect(6, 9, 20, 2, hat);
+    c.rect(9, 7, 14, 2, hat);
+    c.rect(12, 5, 8, 2, _bronzeHi);
+    c.rect(15, 4, 2, 1, _gold);
+  } else {
+    c.rect(12, 7, 8, 3, hat);
+    if (hairBun) {
+      c.rect(14, 4, 4, 3, hat);
+      c.rect(13, 6, 6, 1, sash);
+    }
+  }
+  c.outline(_ink);
+  return c;
+}
+
+_Canvas _makeBadgeQuestAvailable() {
+  final c = _Canvas(16, 16);
+  c.circleSmooth(8, 8, 6.2, _ink);
+  c.circleSmooth(8, 8, 5.0, _Rgba.hex(0xFF3A2D16));
+  c.rect(7, 4, 2, 5, _gold);
+  c.rect(7, 10, 2, 2, _gold);
+  return c;
+}
+
+_Canvas _makeBadgeQuestReady() {
+  final c = _Canvas(16, 16);
+  c.circleSmooth(8, 8, 6.2, _ink);
+  c.circleSmooth(8, 8, 5.0, _jadeDark);
+  c.rect(6, 4, 4, 2, _gold);
+  c.rect(8, 6, 2, 2, _gold);
+  c.rect(7, 8, 2, 2, _gold);
+  c.rect(7, 11, 2, 2, _gold);
+  return c;
+}
+
+_Canvas _makeBadgeBossCrown() {
+  final c = _Canvas(18, 12);
+  c.rect(3, 7, 12, 3, _cinnabar);
+  c.rect(3, 4, 2, 4, _gold);
+  c.rect(8, 2, 2, 6, _gold);
+  c.rect(13, 4, 2, 4, _gold);
+  c.rect(5, 8, 2, 1, _gold);
+  c.rect(11, 8, 2, 1, _gold);
+  c.outline(_ink);
   return c;
 }
 
@@ -596,92 +759,34 @@ Map<String, _Canvas> _buildProps() => <String, _Canvas>{
     };
 
 Map<String, _Canvas> _buildPois() => <String, _Canvas>{
-      'poi_npc': _makePoiBubble(
-        bg: _slate,
-        ring: _parchmentDim,
-        drawGlyph: (_Canvas c) {
-          c.rect(8, 9, 8, 5, _parchment);
-          c.set(10, 11, _slate);
-          c.set(12, 11, _slate);
-          c.set(14, 11, _slate);
-        },
+      'poi_rest_house': _makePoiRestHouse(),
+      'poi_station_y_quan': _makePoiYQuan(),
+      'poi_station_tiem_ren': _makePoiTiemRen(),
+      'poi_hidden_shrine': _makePoiHiddenShrine(),
+      'poi_npc_villager': _makePoiNpc(
+        robeDark: _Rgba.hex(0xFF5A5243),
+        robe: _Rgba.hex(0xFF8C7E66),
+        sash: _bronzeHi,
+        hat: _Rgba.hex(0xFFC2A36B),
+        conicalHat: true,
       ),
-      'poi_quest_available': _makePoiBubble(
-        bg: _Rgba.hex(0xFF3A2D16),
-        ring: _gold,
-        drawGlyph: (_Canvas c) {
-          c.rect(11, 6, 2, 6, _gold);
-          c.rect(11, 14, 2, 2, _gold);
-        },
+      'poi_npc_martial': _makePoiNpc(
+        robeDark: _cinnabarDark,
+        robe: _Rgba.hex(0xFF5C3A32),
+        sash: _gold,
+        hat: _Rgba.hex(0xFF282B30),
+        hairBun: true,
       ),
-      'poi_quest_ready': _makePoiBubble(
-        bg: _Rgba.hex(0xFF3A2D16),
-        ring: _gold,
-        drawGlyph: (_Canvas c) {
-          c.rect(9, 6, 6, 2, _gold);
-          c.rect(13, 8, 2, 2, _gold);
-          c.rect(11, 10, 2, 2, _gold);
-          c.rect(11, 14, 2, 2, _gold);
-        },
+      'poi_npc_scholar': _makePoiNpc(
+        robeDark: _jadeDark,
+        robe: _Rgba.hex(0xFF3E6E75),
+        sash: _parchmentDim,
+        hat: _Rgba.hex(0xFF2D3136),
+        hairBun: true,
       ),
-      'poi_gather': _makePoiBubble(
-        bg: _Rgba.hex(0xFF193634),
-        ring: _jade,
-        drawGlyph: (_Canvas c) {
-          c.rect(11, 7, 2, 9, _jadeHi);
-          c.rect(8, 9, 3, 3, _jade);
-          c.rect(13, 8, 3, 3, _jadeHi);
-        },
-      ),
-      'poi_enemy': _makePoiBubble(
-        bg: _Rgba.hex(0xFF33201E),
-        ring: _cinnabar,
-        drawGlyph: (_Canvas c) {
-          for (var i = 0; i < 8; i++) {
-            c.set(8 + i, 7 + i, _parchment);
-            c.set(15 - i, 7 + i, _cinnabarHi);
-          }
-          c.rect(11, 10, 2, 2, _gold);
-        },
-      ),
-      'poi_boss': _makePoiBubble(
-        bg: _cinnabarDark,
-        ring: _gold,
-        drawGlyph: (_Canvas c) {
-          c.rect(7, 8, 10, 6, _parchment);
-          c.rect(9, 10, 2, 2, _cinnabarDark);
-          c.rect(13, 10, 2, 2, _cinnabarDark);
-          c.rect(8, 6, 2, 2, _gold);
-          c.rect(11, 5, 2, 3, _gold);
-          c.rect(14, 6, 2, 2, _gold);
-        },
-      ),
-      'poi_y_quan': _makePoiBubble(
-        bg: _Rgba.hex(0xFF163634),
-        ring: _jadeHi,
-        drawGlyph: (_Canvas c) {
-          c.rect(11, 6, 2, 10, _parchment);
-          c.rect(7, 10, 10, 2, _parchment);
-        },
-      ),
-      'poi_tiem_ren': _makePoiBubble(
-        bg: _Rgba.hex(0xFF2B2622),
-        ring: _bronzeHi,
-        drawGlyph: (_Canvas c) {
-          c.rect(7, 8, 10, 3, _parchmentDim);
-          c.rect(11, 11, 2, 5, _bronzeHi);
-          c.rect(8, 14, 8, 2, _bronze);
-        },
-      ),
-      'poi_hidden_site': _makePoiBubble(
-        bg: _Rgba.hex(0xFF241E2E),
-        ring: _jadeHi,
-        drawGlyph: (_Canvas c) {
-          c.rect(11, 6, 2, 10, _jadeHi);
-          c.rect(7, 10, 10, 2, _jadeHi);
-          c.rect(10, 9, 4, 4, _gold);
-        },
-      ),
+      'badge_quest_available': _makeBadgeQuestAvailable(),
+      'badge_quest_ready': _makeBadgeQuestReady(),
+      'badge_boss_crown': _makeBadgeBossCrown(),
     };
 
 void main(List<String> args) {
@@ -713,7 +818,7 @@ void main(List<String> args) {
   final previewIdx = args.indexOf('--preview');
   if (previewIdx != -1 && previewIdx + 1 < args.length) {
     final previewPath = args[previewIdx + 1];
-    final sheet = _Canvas(520, 360);
+    final sheet = _Canvas(560, 420);
     sheet.rect(0, 0, sheet.width, sheet.height, _ink);
     var x = 8;
     var y = 8;
@@ -738,8 +843,12 @@ void main(List<String> args) {
     x = 8;
     y += _propSize + 14;
     for (final icon in pois.values) {
-      sheet.blit(icon, x, y, scale: 2);
-      x += _poiSize * 2 + 6;
+      sheet.blit(icon, x, y, scale: 1);
+      x += icon.width + 8;
+      if (x + 56 > sheet.width) {
+        x = 8;
+        y += 52;
+      }
     }
     File(previewPath)
       ..parent.createSync(recursive: true)

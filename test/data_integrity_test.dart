@@ -241,6 +241,21 @@ void main() {
           reason:
               'Recipe ${recipe.recipeId} (${recipe.station.jsonValue} tier ${recipe.requiredTier}) is not craftable at any Region 1 hub',
         );
+        if (recipe.station == CraftStation.tiemRen) {
+          final expectedWood = recipe.requiredTier <= 2
+              ? 'item_mat_go_thong'
+              : (recipe.requiredTier <= 4
+                  ? 'item_mat_go_lim'
+                  : (recipe.requiredTier <= 6
+                      ? 'item_mat_go_thiet_moc'
+                      : 'item_mat_go_huyen_moc'));
+          expect(
+            recipe.ingredients.any((ItemQuantity ing) => ing.itemId == expectedWood),
+            isTrue,
+            reason:
+                'Forge recipe ${recipe.recipeId} (tier ${recipe.requiredTier}) must require $expectedWood',
+          );
+        }
         expect(
           catalog.itemsById.containsKey(recipe.resultItemId),
           isTrue,
@@ -845,10 +860,17 @@ void main() {
 
       for (final zone in worldMap.zones) {
         _expectSnakeCase(zone.zoneId, 'world_map.json:zones');
+        expect(zone.restCost, greaterThan(0), reason: 'Zone ${zone.zoneId} must declare rest_cost > 0');
+        expect(zone.restName.isNotEmpty, isTrue, reason: 'Zone ${zone.zoneId} must declare rest_name');
+        final restPois = worldMap.findPois(
+          type: MapPoiType.rest,
+          zoneId: zone.zoneId,
+        );
+        expect(restPois.length, 1, reason: 'Zone ${zone.zoneId} must have exactly 1 rest POI');
         final spawnTile = worldMap.tilesByKey[zone.spawn.key];
         expect(spawnTile, isNotNull, reason: 'Missing spawn tile for ${zone.zoneId}');
         expect(spawnTile!.walkable, isTrue, reason: 'Spawn not walkable for ${zone.zoneId}');
-        final lower = zone.name.toLowerCase();
+        final lower = '${zone.name} ${zone.restName}'.toLowerCase();
         for (final kw in _alwaysForbiddenLoreKeywords) {
           expect(lower.contains(kw), isFalse);
         }
@@ -967,17 +989,18 @@ void main() {
         );
       }
       for (final poi in worldMap.pois) {
-        final reachableAdjacent = fullReach.contains(poi.tileKey) ||
-            dirs.any((HexCoord d) => fullReach.contains('${poi.q + d.q},${poi.r + d.r}'));
+        final poiTile = worldMap.tilesByKey[poi.tileKey];
+        expect(poiTile, isNotNull, reason: 'Missing tile for POI ${poi.poiId}');
+        expect(poiTile!.walkable, isTrue, reason: 'POI ${poi.poiId} tile must be walkable');
         expect(
-          reachableAdjacent,
+          fullReach.contains(poi.tileKey),
           isTrue,
-          reason: 'POI ${poi.poiId} not reachable with all flags',
+          reason: 'POI ${poi.poiId} tile (${poi.tileKey}) must be directly reachable for hexDistance == 0',
         );
       }
     });
 
-    test('world PNG tileset and world_map.json exist, are valid PNGs, and stay under 2 MB total', () {
+    test('world PNG tileset, resource sprites, and world_map.json exist, are valid PNGs, and stay under 2 MB total', () {
       const pngSignature = <int>[137, 80, 78, 71, 13, 10, 26, 10];
       const expectedFiles = <String>[
         'terrain_grass.png',
@@ -1004,15 +1027,16 @@ void main() {
         'prop_well.png',
         'prop_tomb_pillar.png',
         'prop_bridge_rail.png',
-        'poi_npc.png',
-        'poi_quest_available.png',
-        'poi_quest_ready.png',
-        'poi_gather.png',
-        'poi_enemy.png',
-        'poi_boss.png',
-        'poi_y_quan.png',
-        'poi_tiem_ren.png',
-        'poi_hidden_site.png',
+        'poi_rest_house.png',
+        'poi_station_y_quan.png',
+        'poi_station_tiem_ren.png',
+        'poi_hidden_shrine.png',
+        'poi_npc_villager.png',
+        'poi_npc_martial.png',
+        'poi_npc_scholar.png',
+        'badge_quest_available.png',
+        'badge_quest_ready.png',
+        'badge_boss_crown.png',
       ];
 
       var totalBytes = File('assets/data/world_map.json').lengthSync();
@@ -1022,6 +1046,46 @@ void main() {
         final bytes = file.readAsBytesSync();
         expect(bytes.length, greaterThan(24), reason: 'Truncated PNG: $name');
         expect(bytes.sublist(0, 8), pngSignature, reason: 'Invalid PNG: $name');
+        totalBytes += bytes.length;
+      }
+
+      // Every gather activity's loot item must have a dedicated 32x32 resource PNG
+      for (final node in nodes) {
+        for (final act in node.gatherActivities) {
+          for (final drop in act.lootTable) {
+            expect(
+              ResourceAppearance.dedicatedResourceItemIds.contains(drop.itemId),
+              isTrue,
+              reason: 'Missing resource sprite mapping for ${drop.itemId} (${act.activityId})',
+            );
+          }
+        }
+      }
+      for (final woodId in const <String>[
+        'item_mat_go_thong',
+        'item_mat_go_lim',
+        'item_mat_go_thiet_moc',
+        'item_mat_go_huyen_moc',
+      ]) {
+        expect(catalog.itemsById.containsKey(woodId), isTrue, reason: 'Missing wood item $woodId');
+      }
+      for (var i = 1; i <= 8; i++) {
+        final woodActId = 'gather_wood_node_0$i';
+        expect(
+          nodes.any((NodeDefinition n) => n.gatherActivities.any((GatherActivity a) => a.activityId == woodActId && a.apCost == 1)),
+          isTrue,
+          reason: 'Missing 1-AP woodcutting activity $woodActId',
+        );
+      }
+      for (final path in ResourceAppearance.allManifestAssetPaths()) {
+        final file = File(path);
+        expect(file.existsSync(), isTrue, reason: 'Missing resource sprite: $path');
+        final bytes = file.readAsBytesSync();
+        expect(bytes.length, greaterThan(24), reason: 'Truncated PNG: $path');
+        expect(bytes.sublist(0, 8), pngSignature, reason: 'Invalid PNG: $path');
+        final header = ByteData.sublistView(bytes, 16, 24);
+        expect(header.getUint32(0, Endian.big), 32, reason: 'Width != 32 in $path');
+        expect(header.getUint32(4, Endian.big), 32, reason: 'Height != 32 in $path');
         totalBytes += bytes.length;
       }
 

@@ -213,7 +213,7 @@ class ExplorationEngine {
     );
   }
 
-  /// Returns true when [state.playerHex] is within `hexDistance <= 1` of [poi.coord].
+  /// Returns true when [state.playerHex] is directly on [poi.coord] (`hexDistance == 0`).
   bool isWithinInteractionRange({
     required PlayerState state,
     required MapPoi poi,
@@ -222,7 +222,37 @@ class ExplorationEngine {
     if (worldMap.tiles.isEmpty) {
       return true;
     }
-    return HexGridUtils.distance(state.playerHex, poi.coord) <= 1;
+    return HexGridUtils.distance(state.playerHex, poi.coord) == 0;
+  }
+
+  /// Rests at a zone's Rest House / Inn (`0 AP`), paying [silverCost] to restore full `maxHp`.
+  ExplorationResult restAtInn({
+    required PlayerState state,
+    required int silverCost,
+    required DerivedStats derived,
+  }) {
+    if (state.currentHp >= derived.maxHp) {
+      return ExplorationResult(
+        success: false,
+        state: state,
+        message: 'Sinh Lực đã đầy, không cần nghỉ ngơi.',
+      );
+    }
+    if (silverCost < 0 || state.silver < silverCost) {
+      return ExplorationResult(
+        success: false,
+        state: state,
+        message: 'Không đủ Bạc để nghỉ ngơi (cần $silverCost Bạc).',
+      );
+    }
+    return ExplorationResult(
+      success: true,
+      state: state.copyWith(
+        silver: state.silver - silverCost,
+        currentHp: derived.maxHp,
+      ),
+      message: 'Đã nghỉ ngơi hồi đầy ${derived.maxHp} Sinh Lực (-$silverCost Bạc).',
+    );
   }
 
   /// Returns all reasons preventing [targetNodeId] from being unlocked right now.
@@ -433,12 +463,18 @@ class ExplorationEngine {
       }
     }
 
+    final dropTotals = <String, int>{};
+    for (final drop in loot.droppedItems) {
+      dropTotals[drop.itemId] = (dropTotals[drop.itemId] ?? 0) + drop.quantity;
+    }
+    final detailMessage = dropTotals.isEmpty
+        ? 'Chưa thu hoạch được nguyên liệu lần này.'
+        : 'Thu thập được: ${dropTotals.entries.map((MapEntry<String, int> e) => '${itemsById[e.key]?.name ?? e.key} x${e.value}').join(', ')}.';
+
     return ExplorationResult(
       success: true,
       state: nextState,
-      message: loot.droppedItems.isEmpty
-          ? 'Chưa thu hoạch được nguyên liệu lần này.'
-          : 'Thu thập thành công.',
+      message: detailMessage,
       droppedItems: loot.droppedItems,
     );
   }

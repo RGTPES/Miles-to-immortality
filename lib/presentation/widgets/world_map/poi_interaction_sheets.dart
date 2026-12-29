@@ -6,6 +6,7 @@ import 'package:miles_to_immortality/presentation/widgets/node_action/crafting_t
 import 'package:miles_to_immortality/presentation/widgets/node_action/gather_tab.dart';
 import 'package:miles_to_immortality/presentation/widgets/node_action/hunt_tab.dart';
 import 'package:miles_to_immortality/presentation/widgets/node_action/npc_quest_tab.dart';
+import 'package:miles_to_immortality/presentation/widgets/node_action/rest_house_tab.dart';
 import 'package:miles_to_immortality/presentation/widgets/node_action/secret_events_tab.dart';
 
 /// Opens the appropriate modal bottom sheet for an in-range [poi],
@@ -47,6 +48,15 @@ Future<void> showPoiInteractionSheet({
           ? GameMessages.stationTiemRen
           : GameMessages.stationYQuan;
       content = CraftingTab(node: node, stationFilter: station);
+    case MapPoiType.rest:
+      final zone = catalog.worldMap.zonesById[poi.zoneId];
+      if (zone == null) {
+        return Future<void>.value();
+      }
+      title = zone.restName.isNotEmpty
+          ? zone.restName
+          : GameMessages.restHouseDefaultTitle;
+      content = RestHouseTab(zone: zone);
     case MapPoiType.hiddenSite:
       final ev = node.secretEvents.where(
         (SecretEventDefinition e) => e.eventId == poi.targetId,

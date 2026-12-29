@@ -34,6 +34,7 @@ enum MapPoiType {
   enemy('enemy'),
   huntPool('hunt_pool'),
   station('station'),
+  rest('rest'),
   hiddenSite('hidden_site');
 
   const MapPoiType(this.jsonValue);
@@ -57,6 +58,8 @@ class MapZone {
     required this.labelR,
     required this.spawnQ,
     required this.spawnR,
+    this.restCost = 10,
+    this.restName = '',
     this.requiredFlags = const <String>[],
   });
 
@@ -71,6 +74,8 @@ class MapZone {
       labelR: (json['label_r'] as num).toInt(),
       spawnQ: (json['spawn_q'] as num).toInt(),
       spawnR: (json['spawn_r'] as num).toInt(),
+      restCost: (json['rest_cost'] as num?)?.toInt() ?? 10,
+      restName: json['rest_name'] as String? ?? '',
       requiredFlags: rawFlags.map((dynamic e) => e as String).toList(),
     );
   }
@@ -82,6 +87,8 @@ class MapZone {
   final int labelR;
   final int spawnQ;
   final int spawnR;
+  final int restCost;
+  final String restName;
   final List<String> requiredFlags;
 
   HexCoord get spawn => HexCoord(spawnQ, spawnR);
@@ -96,6 +103,8 @@ class MapZone {
       'label_r': labelR,
       'spawn_q': spawnQ,
       'spawn_r': spawnR,
+      'rest_cost': restCost,
+      'rest_name': restName,
       'required_flags': requiredFlags,
     };
   }

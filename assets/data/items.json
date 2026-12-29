@@ -253,6 +253,50 @@
     "description": "Trang giấy ố vàng ghi lại tâm đắc vận kình và bộ pháp thất truyền của bậc cao thủ giang hồ."
   },
   {
+    "item_id": "item_mat_go_thong",
+    "name": "Gỗ Thông",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 5,
+    "description": "Gỗ bậc 1 (Sơ cấp) đốn từ rừng thông ven làng, thớ nhẹ dễ đẽo gọt, dùng chế tác trang bị và nhóm lửa bậc 1–2."
+  },
+  {
+    "item_id": "item_mat_go_lim",
+    "name": "Gỗ Lim",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 14,
+    "description": "Gỗ bậc 2 (Trung cấp) chắc nặng nơi rừng sâu và sườn núi Hắc Thạch, dùng làm chuôi binh khí và khung giáp bậc 3–4."
+  },
+  {
+    "item_id": "item_mat_go_thiet_moc",
+    "name": "Gỗ Thiết Mộc",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 28,
+    "description": "Gỗ bậc 3 (Cao cấp) thớ gỗ rắn như sắt vùng đèo Thanh Phong và Lạc Nhật, chuyên dùng chế tác trang bị bậc 5–6."
+  },
+  {
+    "item_id": "item_mat_go_huyen_moc",
+    "name": "Gỗ Huyền Mộc",
+    "category": "material",
+    "equip_slot": null,
+    "requirements": null,
+    "stats_bonus": null,
+    "consumable_effect": null,
+    "sell_price": 46,
+    "description": "Gỗ bậc 4 (Thượng phẩm) thân gỗ đen đặc quý hiếm vùng Hoàng Đô và cổ lăng, chỉ dùng chế tác binh khí và bảo giáp bậc 7–8."
+  },
+  {
     "item_id": "item_quest_lenh_bai_son_tac",
     "name": "Lệnh Bài Hắc Phong Trại",
     "category": "quest_item",

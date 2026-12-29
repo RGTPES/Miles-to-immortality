@@ -76,3 +76,11 @@ Bám sát nguồn chân lý tại [AGENTS.md](AGENTS.md) và đặc tả tại [
 - [x] Mở rộng `tool/generate_world_map.dart` (`38×30`, cầu/cổng 2 ô, bãi săn ngẫu nhiên `hunt_pool`) & mở khóa A*/`moveAlongPath` đa ô xuyên vùng chưa mở (vẫn chặn cổng khóa & `mist_wall`).
 - [x] Bổ sung `TileInspectCard`, sương mù mở trong `HexWorldPainter`, `fightRandomNormalEnemy()` & ảnh pixel quái trong `HuntTab` / `CombatModal`.
 - [x] Cập nhật toàn bộ test, chạy `.\scripts\verify.ps1`, `Independent Diff Reviewer` 0 Blocker, commit sạch.
+
+## Phase 6.2 — Playtest Overhaul v2.2 (Tương tác đúng ô `== 0`, Báo vật phẩm thu thập, Sprite pixel trên ô, Nhà Nghỉ & Chặt gỗ phân bậc)
+- [x] Cập nhật `AGENTS.md`, `SRS.md`, `.agents/reviewer.md`, `PLAN.md` cho luật `hexDistance == 0`, Nhà Nghỉ (`rest`), Chặt gỗ & 4 bậc gỗ phàm giới.
+- [x] Bổ sung 4 bậc gỗ vào `items.json`, 8 hoạt động chặt gỗ vào `nodes.json`, gỗ đúng bậc vào `recipes.json`, và 9 Nhà Nghỉ (`rest_cost`, `rest_name`, POI `rest`) vào `world_map.json`.
+- [x] Cập nhật domain models/engines (`MapPoiType.rest`, `MapZone.restCost`/`restName`, `ResourceAppearance`, `hexDistance == 0`, thông báo chi tiết thu thập, `restAtInn`, `findApproachPathToCoord` đi tới đúng ô đích).
+- [x] Sinh bộ sprite tài nguyên (`assets/images/resources/*.png`) & sprite POI đặt trực tiếp trên ô (`assets/images/world/*.png`), chạy Visual QA contact sheet.
+- [x] Cập nhật controller, `GameMessages`, `WorldTileAtlas`, `HexWorldPainter`, `WorldMapScreen`, `TileInspectCard`, `GatherTab`, thêm `RestHouseTab` và nối sheet.
+- [x] Cập nhật/mở rộng toàn bộ test, chạy `.\scripts\verify.ps1`, `Independent Diff Reviewer v2.2` 0 Blocker, commit sạch.

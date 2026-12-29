@@ -67,6 +67,8 @@ class _ZoneBox {
     required this.spawnRow,
     required this.labelCol,
     required this.labelRow,
+    required this.restCost,
+    required this.restName,
   });
 
   final String zoneId;
@@ -80,6 +82,8 @@ class _ZoneBox {
   final int spawnRow;
   final int labelCol;
   final int labelRow;
+  final int restCost;
+  final String restName;
 
   bool contains(int c, int r) =>
       c >= minCol && c <= maxCol && r >= minRow && r <= maxRow;
@@ -98,6 +102,8 @@ const List<_ZoneBox> _zoneBoxes = <_ZoneBox>[
     spawnRow: 5,
     labelCol: 5,
     labelRow: 4,
+    restCost: 5,
+    restName: 'Nhà Nghỉ Thanh Khê',
   ),
   _ZoneBox(
     zoneId: 'node_02_bo_suoi_thanh_khe',
@@ -111,6 +117,8 @@ const List<_ZoneBox> _zoneBoxes = <_ZoneBox>[
     spawnRow: 5,
     labelCol: 17,
     labelRow: 4,
+    restCost: 8,
+    restName: 'Lều Nghỉ Ven Suối',
   ),
   _ZoneBox(
     zoneId: 'node_03_rung_sau_ngoai_vi',
@@ -124,6 +132,8 @@ const List<_ZoneBox> _zoneBoxes = <_ZoneBox>[
     spawnRow: 5,
     labelCol: 30,
     labelRow: 4,
+    restCost: 12,
+    restName: 'Trạm Nghỉ Tiều Phu',
   ),
   _ZoneBox(
     zoneId: 'node_04_hac_thach_tran',
@@ -137,6 +147,8 @@ const List<_ZoneBox> _zoneBoxes = <_ZoneBox>[
     spawnRow: 12,
     labelCol: 30,
     labelRow: 14,
+    restCost: 18,
+    restName: 'Hắc Thạch Khách Điếm',
   ),
   _ZoneBox(
     zoneId: 'node_05_trai_son_tac',
@@ -150,6 +162,8 @@ const List<_ZoneBox> _zoneBoxes = <_ZoneBox>[
     spawnRow: 14,
     labelCol: 17,
     labelRow: 14,
+    restCost: 25,
+    restName: 'Lán Trại Tạm Nghỉ',
   ),
   _ZoneBox(
     zoneId: 'node_06_lac_nhat_vo_phu',
@@ -163,6 +177,8 @@ const List<_ZoneBox> _zoneBoxes = <_ZoneBox>[
     spawnRow: 14,
     labelCol: 5,
     labelRow: 14,
+    restCost: 35,
+    restName: 'Sương Phòng Lạc Nhật',
   ),
   _ZoneBox(
     zoneId: 'node_07_hoang_do_thien_khai',
@@ -176,6 +192,8 @@ const List<_ZoneBox> _zoneBoxes = <_ZoneBox>[
     spawnRow: 22,
     labelCol: 6,
     labelRow: 24,
+    restCost: 45,
+    restName: 'Thiên Khải Tửu Lâu',
   ),
   _ZoneBox(
     zoneId: 'node_08_hoang_lang_cam_dia',
@@ -189,6 +207,8 @@ const List<_ZoneBox> _zoneBoxes = <_ZoneBox>[
     spawnRow: 24,
     labelCol: 19,
     labelRow: 24,
+    restCost: 60,
+    restName: 'Thạch Thất Thủ Lăng',
   ),
   _ZoneBox(
     zoneId: 'node_09_hoang_that_mat_that',
@@ -202,6 +222,8 @@ const List<_ZoneBox> _zoneBoxes = <_ZoneBox>[
     spawnRow: 24,
     labelCol: 31,
     labelRow: 24,
+    restCost: 75,
+    restName: 'Tĩnh Thất Cổ Lăng',
   ),
 ];
 
@@ -606,11 +628,24 @@ void main() {
         .toList();
 
     final npcSpots = _spiralOffsets(box, topOffset: 1, leftSide: true);
+    final restSpots = _spiralOffsets(box, topOffset: 3, leftSide: true);
     final stationSpots = _spiralOffsets(box, topOffset: 2, leftSide: true);
     final gatherSpots = _spiralOffsets(box, topOffset: 1, leftSide: false);
     final huntPoolSpots = _spiralOffsets(box, topOffset: 4, leftSide: false);
     final bossSpots = _spiralOffsets(box, topOffset: 5, leftSide: false);
     final hiddenSpots = _spiralOffsets(box, topOffset: 0, leftSide: true);
+
+    // Every zone has exactly 1 Rest House / Inn POI
+    pois.add(
+      placePoi(
+        box: box,
+        poiId: 'poi_rest_${box.zoneId}',
+        type: 'rest',
+        targetId: box.zoneId,
+        preferred: restSpots,
+        minSpacing: 2,
+      ),
+    );
 
     for (final npc in zoneNpcs) {
       final id = npc['npc_id'] as String;
@@ -758,6 +793,8 @@ void main() {
         'label_r': _OffsetPos(box.labelCol, box.labelRow).r,
         'spawn_q': _OffsetPos(box.spawnCol, box.spawnRow).q,
         'spawn_r': _OffsetPos(box.spawnCol, box.spawnRow).r,
+        'rest_cost': box.restCost,
+        'rest_name': box.restName,
         'required_flags':
             (nodesById[box.zoneId]!['required_flags'] as List<dynamic>)
                 .cast<String>(),
@@ -904,6 +941,14 @@ void _verifyTopology(
     final sk = '${z['spawn_q']},${z['spawn_r']}';
     if (!fullReach.contains(sk)) {
       throw StateError('Zone spawn unreachable even with all flags: ${z['zone_id']}');
+    }
+  }
+  final pois = (mapJson['pois'] as List<dynamic>).cast<Map<String, dynamic>>();
+  for (final p in pois) {
+    final pk = '${p['q']},${p['r']}';
+    final tile = tilesByKey[pk];
+    if (tile == null || tile['walkable'] != true || !fullReach.contains(pk)) {
+      throw StateError('POI ${p['poi_id']} tile ($pk) is not walkable/reachable directly!');
     }
   }
 }

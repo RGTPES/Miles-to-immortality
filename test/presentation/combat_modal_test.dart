@@ -21,6 +21,9 @@ void main() {
 
         final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
           currentNodeId: 'node_02_bo_suoi_thanh_khe',
+          playerHexQ: 3,
+          playerHexR: -1,
+          revealedTiles: const <String>['3,-1', '3,0', '4,0'],
           nodeStates: const <String, NodeStatus>{
             'node_01_thanh_khe_thon': NodeStatus.unlocked,
             'node_02_bo_suoi_thanh_khe': NodeStatus.unlocked,
@@ -87,6 +90,9 @@ void main() {
 
         final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
           currentNodeId: 'node_02_bo_suoi_thanh_khe',
+          playerHexQ: 3,
+          playerHexR: 1,
+          revealedTiles: const <String>['3,1', '3,0'],
           silver: 42,
           currentAp: 3,
           nodeStates: const <String, NodeStatus>{
@@ -140,6 +146,9 @@ void main() {
 
         final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
           currentNodeId: 'node_02_bo_suoi_thanh_khe',
+          playerHexQ: 4,
+          playerHexR: 0,
+          revealedTiles: const <String>['4,0', '3,-1', '3,0'],
           nodeStates: const <String, NodeStatus>{
             'node_01_thanh_khe_thon': NodeStatus.unlocked,
             'node_02_bo_suoi_thanh_khe': NodeStatus.unlocked,
@@ -165,7 +174,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Player spd 2 >= enemy_ran_luc_suoi spd 1 => player acts first
+        // Player spd 2 >= enemy_ran_luc_suoi spd 1 => player acts first (standing on (4,0))
         await tester.tap(
           find.byKey(const Key('hunt_challenge_enemy_ran_luc_suoi')),
         );
@@ -176,6 +185,15 @@ void main() {
         );
         expect(find.text(GameMessages.combatHpRatio(0, 4)), findsOneWidget);
         await tester.tap(find.byKey(const Key('combat_close_button')));
+        await tester.pumpAndSettle();
+
+        // Move onto boss tile (3,-1) directly before challenging (hexDistance == 0)
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(HuntTab)),
+        );
+        await container.read(gameSessionControllerProvider.notifier).movePlayerAlongPath(
+              const <HexCoord>[HexCoord(3, 0), HexCoord(3, -1)],
+            );
         await tester.pumpAndSettle();
 
         // Enemy boss spd 10 > player spd 2 => enemy acts first

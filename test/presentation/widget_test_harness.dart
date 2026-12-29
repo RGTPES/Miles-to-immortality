@@ -699,15 +699,18 @@ class WidgetTestHarness {
                 'label_r': 0,
                 'spawn_q': i * 3,
                 'spawn_r': 0,
+                'rest_cost': 5 + i * 5,
+                'rest_name': 'Nhà Nghỉ ${i + 1}',
                 'required_flags': i == 1
                     ? <String>['flag_met_truong_thon']
                     : (i >= 2 ? <String>['flag_unlock_${i + 1}'] : <String>[]),
               },
           ],
           'tiles': <Map<String, dynamic>>[
-            // Node 1 walkable tiles: (-1,0), (0,0), (1,0), (0,-1), (0,1), (1,-1)
+            // Node 1 walkable tiles: (-1,0), (-1,1), (0,0), (1,0), (0,-1), (0,1), (1,-1)
             for (final c in const <List<int>>[
               <int>[-1, 0],
+              <int>[-1, 1],
               <int>[0, 0],
               <int>[1, 0],
               <int>[0, -1],
@@ -764,7 +767,7 @@ class WidgetTestHarness {
               },
           ],
           'pois': <Map<String, dynamic>>[
-            // Node 1 POIs all within distance <= 1 of spawn (0,0)
+            // Node 1 POIs (all walkable, players must step onto POI tile: hexDistance == 0)
             <String, dynamic>{
               'poi_id': 'poi_npc_truong_thon',
               'type': 'npc',
@@ -772,6 +775,14 @@ class WidgetTestHarness {
               'zone_id': 'node_01_thanh_khe_thon',
               'q': -1,
               'r': 0,
+            },
+            <String, dynamic>{
+              'poi_id': 'poi_rest_n1',
+              'type': 'rest',
+              'target_id': 'node_01_thanh_khe_thon',
+              'zone_id': 'node_01_thanh_khe_thon',
+              'q': -1,
+              'r': 1,
             },
             <String, dynamic>{
               'poi_id': 'poi_gather_herbs_node_01',

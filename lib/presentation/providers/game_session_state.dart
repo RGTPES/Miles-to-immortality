@@ -32,6 +32,8 @@ class GameSessionState {
     this.lastCombatResult,
     this.lastDialogueResult,
     this.lastSecretEventResult,
+    this.lastGatherDrops = const <ItemQuantity>[],
+    this.lastGatherSequence = 0,
     this.pendingEncounter,
     this.mapFocusTarget,
     this.actionSequence = 0,
@@ -48,6 +50,8 @@ class GameSessionState {
   final CombatResult? lastCombatResult;
   final DialogueResult? lastDialogueResult;
   final SecretEventResult? lastSecretEventResult;
+  final List<ItemQuantity> lastGatherDrops;
+  final int lastGatherSequence;
   final SecretEventDefinition? pendingEncounter;
   final MapFocusTarget? mapFocusTarget;
   final int actionSequence;
@@ -64,6 +68,8 @@ class GameSessionState {
     CombatResult? lastCombatResult,
     DialogueResult? lastDialogueResult,
     SecretEventResult? lastSecretEventResult,
+    List<ItemQuantity>? lastGatherDrops,
+    int? lastGatherSequence,
     SecretEventDefinition? pendingEncounter,
     bool clearPendingEncounter = false,
     MapFocusTarget? mapFocusTarget,
@@ -84,6 +90,8 @@ class GameSessionState {
       lastDialogueResult: lastDialogueResult ?? this.lastDialogueResult,
       lastSecretEventResult:
           lastSecretEventResult ?? this.lastSecretEventResult,
+      lastGatherDrops: lastGatherDrops ?? this.lastGatherDrops,
+      lastGatherSequence: lastGatherSequence ?? this.lastGatherSequence,
       pendingEncounter: clearPendingEncounter
           ? null
           : (pendingEncounter ?? this.pendingEncounter),

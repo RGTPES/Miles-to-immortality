@@ -11,6 +11,8 @@
       "label_r": 4,
       "spawn_q": 3,
       "spawn_r": 5,
+      "rest_cost": 5,
+      "rest_name": "Nhà Nghỉ Thanh Khê",
       "required_flags": []
     },
     {
@@ -21,6 +23,8 @@
       "label_r": 4,
       "spawn_q": 12,
       "spawn_r": 5,
+      "rest_cost": 8,
+      "rest_name": "Lều Nghỉ Ven Suối",
       "required_flags": [
         "flag_met_village_hunter"
       ]
@@ -33,6 +37,8 @@
       "label_r": 4,
       "spawn_q": 24,
       "spawn_r": 5,
+      "rest_cost": 12,
+      "rest_name": "Trạm Nghỉ Tiều Phu",
       "required_flags": [
         "flag_quest_main_02_done"
       ]
@@ -45,6 +51,8 @@
       "label_r": 14,
       "spawn_q": 24,
       "spawn_r": 12,
+      "rest_cost": 18,
+      "rest_name": "Hắc Thạch Khách Điếm",
       "required_flags": [
         "flag_quest_main_03_done"
       ]
@@ -57,6 +65,8 @@
       "label_r": 14,
       "spawn_q": 14,
       "spawn_r": 14,
+      "rest_cost": 25,
+      "rest_name": "Lán Trại Tạm Nghỉ",
       "required_flags": [
         "flag_quest_main_04_done"
       ]
@@ -69,6 +79,8 @@
       "label_r": 14,
       "spawn_q": 2,
       "spawn_r": 14,
+      "rest_cost": 35,
+      "rest_name": "Sương Phòng Lạc Nhật",
       "required_flags": [
         "flag_quest_main_05_done"
       ]
@@ -81,6 +93,8 @@
       "label_r": 24,
       "spawn_q": -5,
       "spawn_r": 22,
+      "rest_cost": 45,
+      "rest_name": "Thiên Khải Tửu Lâu",
       "required_flags": [
         "flag_quest_main_06_done"
       ]
@@ -93,6 +107,8 @@
       "label_r": 24,
       "spawn_q": 4,
       "spawn_r": 24,
+      "rest_cost": 60,
+      "rest_name": "Thạch Thất Thủ Lăng",
       "required_flags": [
         "flag_quest_main_07_done"
       ]
@@ -105,6 +121,8 @@
       "label_r": 24,
       "spawn_q": 16,
       "spawn_r": 24,
+      "rest_cost": 75,
+      "rest_name": "Tĩnh Thất Cổ Lăng",
       "required_flags": [
         "flag_quest_main_08_done"
       ]
@@ -1404,7 +1422,7 @@
       "zone_id": "node_03_rung_sau_ngoai_vi",
       "terrain": "grass",
       "walkable": true,
-      "prop": "pine_tree",
+      "prop": null,
       "gate_required_flags": []
     },
     {
@@ -1836,7 +1854,7 @@
       "zone_id": "node_01_thanh_khe_thon",
       "terrain": "village_ground",
       "walkable": true,
-      "prop": "bamboo_clump",
+      "prop": null,
       "gate_required_flags": []
     },
     {
@@ -5906,7 +5924,7 @@
       "zone_id": "node_04_hac_thach_tran",
       "terrain": "town_ground",
       "walkable": true,
-      "prop": "house_tile",
+      "prop": null,
       "gate_required_flags": []
     },
     {
@@ -8358,7 +8376,7 @@
       "zone_id": "node_07_hoang_do_thien_khai",
       "terrain": "town_ground",
       "walkable": true,
-      "prop": "house_tile",
+      "prop": null,
       "gate_required_flags": []
     },
     {
@@ -10406,6 +10424,14 @@
   ],
   "pois": [
     {
+      "poi_id": "poi_rest_node_01_thanh_khe_thon",
+      "type": "rest",
+      "target_id": "node_01_thanh_khe_thon",
+      "zone_id": "node_01_thanh_khe_thon",
+      "q": -1,
+      "r": 5
+    },
+    {
       "poi_id": "poi_npc_npc_truong_thon_thanh_khe",
       "type": "npc",
       "target_id": "npc_truong_thon_thanh_khe",
@@ -10446,12 +10472,28 @@
       "r": 3
     },
     {
+      "poi_id": "poi_gather_gather_wood_node_01",
+      "type": "gather",
+      "target_id": "gather_wood_node_01",
+      "zone_id": "node_01_thanh_khe_thon",
+      "q": 5,
+      "r": 3
+    },
+    {
       "poi_id": "poi_hidden_event_01_ria_suong_mu",
       "type": "hidden_site",
       "target_id": "event_01_ria_suong_mu",
       "zone_id": "node_01_thanh_khe_thon",
       "q": 4,
       "r": 2
+    },
+    {
+      "poi_id": "poi_rest_node_02_bo_suoi_thanh_khe",
+      "type": "rest",
+      "target_id": "node_02_bo_suoi_thanh_khe",
+      "zone_id": "node_02_bo_suoi_thanh_khe",
+      "q": 11,
+      "r": 5
     },
     {
       "poi_id": "poi_npc_npc_lao_ngu_phu",
@@ -10486,6 +10528,14 @@
       "r": 3
     },
     {
+      "poi_id": "poi_gather_gather_wood_node_02",
+      "type": "gather",
+      "target_id": "gather_wood_node_02",
+      "zone_id": "node_02_bo_suoi_thanh_khe",
+      "q": 14,
+      "r": 3
+    },
+    {
       "poi_id": "poi_hunt_node_02_bo_suoi_thanh_khe_0",
       "type": "hunt_pool",
       "target_id": "node_02_bo_suoi_thanh_khe",
@@ -10508,6 +10558,14 @@
       "zone_id": "node_02_bo_suoi_thanh_khe",
       "q": 17,
       "r": 7
+    },
+    {
+      "poi_id": "poi_rest_node_03_rung_sau_ngoai_vi",
+      "type": "rest",
+      "target_id": "node_03_rung_sau_ngoai_vi",
+      "zone_id": "node_03_rung_sau_ngoai_vi",
+      "q": 23,
+      "r": 5
     },
     {
       "poi_id": "poi_npc_npc_lao_tieu_phu_rung_sau",
@@ -10542,6 +10600,14 @@
       "r": 3
     },
     {
+      "poi_id": "poi_gather_gather_wood_node_03",
+      "type": "gather",
+      "target_id": "gather_wood_node_03",
+      "zone_id": "node_03_rung_sau_ngoai_vi",
+      "q": 28,
+      "r": 3
+    },
+    {
       "poi_id": "poi_hunt_node_03_rung_sau_ngoai_vi_0",
       "type": "hunt_pool",
       "target_id": "node_03_rung_sau_ngoai_vi",
@@ -10564,6 +10630,14 @@
       "zone_id": "node_03_rung_sau_ngoai_vi",
       "q": 30,
       "r": 7
+    },
+    {
+      "poi_id": "poi_rest_node_04_hac_thach_tran",
+      "type": "rest",
+      "target_id": "node_04_hac_thach_tran",
+      "zone_id": "node_04_hac_thach_tran",
+      "q": 18,
+      "r": 14
     },
     {
       "poi_id": "poi_npc_npc_thuong_nhan_lac_duong",
@@ -10630,20 +10704,36 @@
       "r": 14
     },
     {
+      "poi_id": "poi_gather_gather_wood_node_04",
+      "type": "gather",
+      "target_id": "gather_wood_node_04",
+      "zone_id": "node_04_hac_thach_tran",
+      "q": 20,
+      "r": 14
+    },
+    {
       "poi_id": "poi_hunt_node_04_hac_thach_tran_0",
       "type": "hunt_pool",
       "target_id": "node_04_hac_thach_tran",
       "zone_id": "node_04_hac_thach_tran",
-      "q": 19,
-      "r": 15
+      "q": 27,
+      "r": 16
     },
     {
       "poi_id": "poi_enemy_node_04_hac_thach_tran_enemy_boss_thiet_sa_dau_muc",
       "type": "enemy",
       "target_id": "enemy_boss_thiet_sa_dau_muc",
       "zone_id": "node_04_hac_thach_tran",
-      "q": 27,
+      "q": 25,
       "r": 16
+    },
+    {
+      "poi_id": "poi_rest_node_05_trai_son_tac",
+      "type": "rest",
+      "target_id": "node_05_trai_son_tac",
+      "zone_id": "node_05_trai_son_tac",
+      "q": 6,
+      "r": 14
     },
     {
       "poi_id": "poi_npc_npc_tieu_su_bi_giam",
@@ -10670,6 +10760,14 @@
       "r": 12
     },
     {
+      "poi_id": "poi_gather_gather_wood_node_05",
+      "type": "gather",
+      "target_id": "gather_wood_node_05",
+      "zone_id": "node_05_trai_son_tac",
+      "q": 12,
+      "r": 12
+    },
+    {
       "poi_id": "poi_hunt_node_05_trai_son_tac_0",
       "type": "hunt_pool",
       "target_id": "node_05_trai_son_tac",
@@ -10692,6 +10790,14 @@
       "zone_id": "node_05_trai_son_tac",
       "q": 13,
       "r": 16
+    },
+    {
+      "poi_id": "poi_rest_node_06_lac_nhat_vo_phu",
+      "type": "rest",
+      "target_id": "node_06_lac_nhat_vo_phu",
+      "zone_id": "node_06_lac_nhat_vo_phu",
+      "q": -6,
+      "r": 14
     },
     {
       "poi_id": "poi_npc_npc_phu_chu_lac_nhat",
@@ -10750,12 +10856,20 @@
       "r": 14
     },
     {
+      "poi_id": "poi_gather_gather_wood_node_06",
+      "type": "gather",
+      "target_id": "gather_wood_node_06",
+      "zone_id": "node_06_lac_nhat_vo_phu",
+      "q": 1,
+      "r": 14
+    },
+    {
       "poi_id": "poi_hunt_node_06_lac_nhat_vo_phu_0",
       "type": "hunt_pool",
       "target_id": "node_06_lac_nhat_vo_phu",
       "zone_id": "node_06_lac_nhat_vo_phu",
-      "q": -5,
-      "r": 15
+      "q": -2,
+      "r": 16
     },
     {
       "poi_id": "poi_enemy_node_06_lac_nhat_vo_phu_enemy_boss_lac_nhat_phu_chu",
@@ -10772,6 +10886,14 @@
       "zone_id": "node_06_lac_nhat_vo_phu",
       "q": -1,
       "r": 11
+    },
+    {
+      "poi_id": "poi_rest_node_07_hoang_do_thien_khai",
+      "type": "rest",
+      "target_id": "node_07_hoang_do_thien_khai",
+      "zone_id": "node_07_hoang_do_thien_khai",
+      "q": -11,
+      "r": 24
     },
     {
       "poi_id": "poi_npc_npc_mat_tham_cam_y",
@@ -10830,11 +10952,19 @@
       "r": 22
     },
     {
+      "poi_id": "poi_gather_gather_wood_node_07",
+      "type": "gather",
+      "target_id": "gather_wood_node_07",
+      "zone_id": "node_07_hoang_do_thien_khai",
+      "q": 0,
+      "r": 24
+    },
+    {
       "poi_id": "poi_hunt_node_07_hoang_do_thien_khai_0",
       "type": "hunt_pool",
       "target_id": "node_07_hoang_do_thien_khai",
       "zone_id": "node_07_hoang_do_thien_khai",
-      "q": 0,
+      "q": -3,
       "r": 25
     },
     {
@@ -10842,8 +10972,16 @@
       "type": "enemy",
       "target_id": "enemy_boss_thien_khai_tong_su",
       "zone_id": "node_07_hoang_do_thien_khai",
-      "q": -2,
+      "q": -1,
       "r": 26
+    },
+    {
+      "poi_id": "poi_rest_node_08_hoang_lang_cam_dia",
+      "type": "rest",
+      "target_id": "node_08_hoang_lang_cam_dia",
+      "zone_id": "node_08_hoang_lang_cam_dia",
+      "q": 3,
+      "r": 24
     },
     {
       "poi_id": "poi_npc_npc_thu_lang_phe_nhan",
@@ -10878,6 +11016,14 @@
       "r": 22
     },
     {
+      "poi_id": "poi_gather_gather_wood_node_08",
+      "type": "gather",
+      "target_id": "gather_wood_node_08",
+      "zone_id": "node_08_hoang_lang_cam_dia",
+      "q": 7,
+      "r": 22
+    },
+    {
       "poi_id": "poi_hunt_node_08_hoang_lang_cam_dia_0",
       "type": "hunt_pool",
       "target_id": "node_08_hoang_lang_cam_dia",
@@ -10900,6 +11046,14 @@
       "zone_id": "node_08_hoang_lang_cam_dia",
       "q": 6,
       "r": 21
+    },
+    {
+      "poi_id": "poi_rest_node_09_hoang_that_mat_that",
+      "type": "rest",
+      "target_id": "node_09_hoang_that_mat_that",
+      "zone_id": "node_09_hoang_that_mat_that",
+      "q": 15,
+      "r": 24
     },
     {
       "poi_id": "poi_npc_npc_thu_lang_lao_to",

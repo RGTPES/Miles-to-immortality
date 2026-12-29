@@ -128,7 +128,7 @@ class HexPathfinder {
     );
   }
 
-  /// Finds the cheapest path from [start] to any walkable tile within `hexDistance <= 1` of [target].
+  /// Finds the cheapest path from [start] directly onto [target] so arrival satisfies `hexDistance == 0`.
   static HexPathPlan findApproachPathToCoord({
     required HexCoord start,
     required HexCoord target,
@@ -136,37 +136,16 @@ class HexPathfinder {
     required Set<String> revealedKeys,
     required List<String> storyFlags,
   }) {
-    if (HexGridUtils.distance(start, target) <= 1) {
+    if (start == target) {
       return const HexPathPlan.empty();
     }
-
-    final candidates = <HexCoord>[
-      target,
-      ...HexGridUtils.neighbors(target),
-    ];
-
-    HexPathPlan? best;
-    for (final candidate in candidates) {
-      final plan = findPath(
-        start: start,
-        goal: candidate,
-        worldMap: worldMap,
-        revealedKeys: revealedKeys,
-        storyFlags: storyFlags,
-      );
-      if (!plan.reachable) {
-        continue;
-      }
-      if (best == null ||
-          plan.totalStepCost < best.totalStepCost ||
-          (plan.totalStepCost == best.totalStepCost &&
-              plan.steps.length < best.steps.length)) {
-        best = plan;
-      }
-    }
-
-    return best ??
-        const HexPathPlan.unreachable('Không tìm thấy lối tiếp cận điểm này.');
+    return findPath(
+      start: start,
+      goal: target,
+      worldMap: worldMap,
+      revealedKeys: revealedKeys,
+      storyFlags: storyFlags,
+    );
   }
 
   /// Simulates sequential step cost along [path] expanding fog-of-war via restricted BFS after each newly revealed tile.

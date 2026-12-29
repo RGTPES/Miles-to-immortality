@@ -24,6 +24,10 @@
       {
         "item_id": "item_mat_ca_suoi",
         "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_thong",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_med_ca_suoi_nuong",
@@ -268,6 +272,10 @@
       {
         "item_id": "item_mat_sat_tho",
         "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_thong",
+        "quantity": 2
       }
     ],
     "result_item_id": "item_wpn_thiet_con",
@@ -282,6 +290,10 @@
     "ingredients": [
       {
         "item_id": "item_mat_sat_tho",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_thong",
         "quantity": 2
       }
     ],
@@ -302,6 +314,10 @@
       {
         "item_id": "item_mat_sat_tho",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_thong",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_arm_bi_giap_soi",
@@ -317,6 +333,10 @@
       {
         "item_id": "item_mat_da_thu",
         "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_thong",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_arm_da_hanh_y",
@@ -332,6 +352,10 @@
       {
         "item_id": "item_mat_da_thu",
         "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_thong",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_acc_ho_uyen_da_thu",
@@ -351,6 +375,10 @@
       {
         "item_id": "item_mat_da_thu",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_lim",
+        "quantity": 2
       }
     ],
     "result_item_id": "item_wpn_hac_thiet_kiem",
@@ -370,6 +398,10 @@
       {
         "item_id": "item_mat_hac_thiet",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_lim",
+        "quantity": 2
       }
     ],
     "result_item_id": "item_wpn_thanh_phong_kiem",
@@ -389,6 +421,10 @@
       {
         "item_id": "item_mat_da_thu",
         "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_lim",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_arm_hac_thiet_khai",
@@ -407,6 +443,10 @@
       },
       {
         "item_id": "item_mat_sat_tho",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_lim",
         "quantity": 1
       }
     ],
@@ -427,6 +467,10 @@
       {
         "item_id": "item_mat_da_thu",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_lim",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_acc_vong_nanh_thu",
@@ -445,6 +489,10 @@
       },
       {
         "item_id": "item_mat_nanh_lon_rung",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_lim",
         "quantity": 2
       }
     ],
@@ -465,6 +513,10 @@
       {
         "item_id": "item_mat_nanh_lon_rung",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_lim",
+        "quantity": 2
       }
     ],
     "result_item_id": "item_wpn_hac_thiet_song_chuy",
@@ -483,6 +535,10 @@
       },
       {
         "item_id": "item_mat_da_bao",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_lim",
         "quantity": 1
       }
     ],
@@ -503,6 +559,10 @@
       {
         "item_id": "item_mat_hac_thiet",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_lim",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_arm_khinh_y_hac_thach",
@@ -521,6 +581,10 @@
       },
       {
         "item_id": "item_mat_da_bao",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_lim",
         "quantity": 1
       }
     ],
@@ -541,6 +605,10 @@
       {
         "item_id": "item_mat_xuong_ho",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_thiet_moc",
+        "quantity": 2
       }
     ],
     "result_item_id": "item_wpn_hac_dong_pha_son_dao",
@@ -560,6 +628,10 @@
       {
         "item_id": "item_mat_xuong_ho",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_thiet_moc",
+        "quantity": 2
       }
     ],
     "result_item_id": "item_wpn_ho_nha_khinh_kiem",
@@ -579,6 +651,10 @@
       {
         "item_id": "item_mat_da_bao",
         "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_thiet_moc",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_arm_hac_dong_ho_tam_giap",
@@ -598,6 +674,10 @@
       {
         "item_id": "item_mat_xuong_ho",
         "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_thiet_moc",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_arm_ho_bi_chien_y",
@@ -616,6 +696,10 @@
       },
       {
         "item_id": "item_mat_dong_den",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_thiet_moc",
         "quantity": 1
       }
     ],
@@ -636,6 +720,10 @@
       {
         "item_id": "item_mat_dong_den",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_thiet_moc",
+        "quantity": 2
       }
     ],
     "result_item_id": "item_wpn_tinh_thiet_trong_kich",
@@ -655,6 +743,10 @@
       {
         "item_id": "item_mat_vo_hoc_tan_quyen",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_thiet_moc",
+        "quantity": 2
       }
     ],
     "result_item_id": "item_wpn_lac_nhat_te_kiem",
@@ -673,6 +765,10 @@
       },
       {
         "item_id": "item_mat_xuong_ho",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_thiet_moc",
         "quantity": 1
       }
     ],
@@ -693,6 +789,10 @@
       {
         "item_id": "item_mat_tinh_huyet_manh_thu",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_thiet_moc",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_arm_lac_nhat_vo_bao",
@@ -708,6 +808,10 @@
       {
         "item_id": "item_mat_vo_hoc_tan_quyen",
         "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_thiet_moc",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_acc_ngung_khi_tam_quyen",
@@ -727,6 +831,10 @@
       {
         "item_id": "item_mat_tinh_thiet",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_huyen_moc",
+        "quantity": 2
       }
     ],
     "result_item_id": "item_wpn_huyen_cuong_ba_dao",
@@ -746,6 +854,10 @@
       {
         "item_id": "item_mat_vo_hoc_tan_quyen",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_huyen_moc",
+        "quantity": 2
       }
     ],
     "result_item_id": "item_wpn_thien_khai_luu_van_kiem",
@@ -764,6 +876,10 @@
       },
       {
         "item_id": "item_mat_tinh_huyet_manh_thu",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_huyen_moc",
         "quantity": 1
       }
     ],
@@ -788,6 +904,10 @@
       {
         "item_id": "item_mat_da_bao",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_huyen_moc",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_arm_thien_khai_vo_bao",
@@ -806,6 +926,10 @@
       },
       {
         "item_id": "item_mat_tinh_thiet",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_huyen_moc",
         "quantity": 1
       }
     ],
@@ -826,6 +950,10 @@
       {
         "item_id": "item_mat_tinh_huyet_manh_thu",
         "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_huyen_moc",
+        "quantity": 2
       }
     ],
     "result_item_id": "item_wpn_hoang_lang_huyen_dao",
@@ -844,6 +972,10 @@
       },
       {
         "item_id": "item_mat_vo_hoc_tan_quyen",
+        "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_huyen_moc",
         "quantity": 2
       }
     ],
@@ -864,6 +996,10 @@
       {
         "item_id": "item_mat_tinh_thiet",
         "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_huyen_moc",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_arm_kim_ti_huyen_giap",
@@ -883,6 +1019,10 @@
       {
         "item_id": "item_mat_tinh_huyet_manh_thu",
         "quantity": 2
+      },
+      {
+        "item_id": "item_mat_go_huyen_moc",
+        "quantity": 1
       }
     ],
     "result_item_id": "item_arm_dai_tong_su_chien_y",
@@ -901,6 +1041,10 @@
       },
       {
         "item_id": "item_mat_huyen_cuong",
+        "quantity": 1
+      },
+      {
+        "item_id": "item_mat_go_huyen_moc",
         "quantity": 1
       }
     ],

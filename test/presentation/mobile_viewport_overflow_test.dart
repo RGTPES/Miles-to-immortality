@@ -7,6 +7,7 @@ import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.
 import 'package:miles_to_immortality/presentation/screens/quests_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/splash_permission_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/world_map_screen.dart';
+import 'package:miles_to_immortality/presentation/widgets/node_action/rest_house_tab.dart';
 
 import 'widget_test_harness.dart';
 
@@ -112,6 +113,33 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
         }
+
+        // 6. RestHouseTab at 360x800 & 800x360
+        await tester.pumpWidget(
+          harness.wrapWithApp(
+            const Scaffold(
+              body: RestHouseTab(
+                zone: MapZone(
+                  zoneId: 'node_01_thanh_khe_thon',
+                  name: 'Thanh Khê Thôn',
+                  isHub: true,
+                  labelQ: 0,
+                  labelR: 0,
+                  spawnQ: 0,
+                  spawnR: 0,
+                  restCost: 5,
+                  restName: 'Nhà Nghỉ Thanh Khê',
+                ),
+              ),
+            ),
+          ),
+        );
+        tester.view.physicalSize = const Size(360, 800);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        tester.view.physicalSize = const Size(800, 360);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
       },
     );
   });

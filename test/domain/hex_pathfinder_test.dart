@@ -115,7 +115,7 @@ void main() {
       expect(sim.totalStepCost, 175);
     });
 
-    test('findApproachPathToCoord stops within distance <= 1 of POI', () {
+    test('findApproachPathToCoord walks directly onto target POI tile (distance == 0)', () {
       final map = _buildCorridorMap();
       final approach = HexPathfinder.findApproachPathToCoord(
         start: const HexCoord(0, 0),
@@ -125,8 +125,9 @@ void main() {
         storyFlags: const <String>[],
       );
       expect(approach.reachable, isTrue);
-      expect(approach.steps, const <HexCoord>[HexCoord(1, 0)]);
-      expect(approach.totalStepCost, 25);
+      expect(approach.steps, const <HexCoord>[HexCoord(1, 0), HexCoord(2, 0)]);
+      expect(approach.steps.last, const HexCoord(2, 0));
+      expect(approach.totalStepCost, 50);
     });
   });
 }

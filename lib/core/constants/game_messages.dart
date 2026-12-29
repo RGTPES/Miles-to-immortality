@@ -18,7 +18,7 @@ class GameMessages {
   static const String noAvailableDialogue =
       'Hiện không có đoạn hội thoại mới.';
   static const String tooFarToInteract =
-      'Hãy di chuyển lại gần mục tiêu để tương tác.';
+      'Hãy di chuyển đứng lên ô mục tiêu để tương tác.';
   static const String stepBankInsufficient =
       'Không đủ bước chân để di chuyển theo lộ trình này.';
   static const String worldMapTitle = 'Bản Đồ Biên Hoang';
@@ -110,6 +110,31 @@ class GameMessages {
   static const String tileInspectRouteBlocked = 'Chưa thể đi tới ô này';
   static const String huntRandomSectionTitle = 'Quái thường có thể gặp';
   static const String huntPoolModalTitle = 'Bãi Săn Quái Ngẫu Nhiên';
+
+  // v2.2 Rest House / Inn & Detailed Gather Feedback
+  static const String restHouseDefaultTitle = 'Nhà Nghỉ';
+  static const String restHouseDescription =
+      'Thuê phòng nghỉ ngơi để hồi đầy toàn bộ Sinh Lực (0 AP).';
+  static const String restHouseAlreadyFullHp =
+      'Sinh Lực đã đầy, không cần nghỉ ngơi.';
+  static const String restHouseZeroApBadge = 'Nghỉ: 0 AP';
+  static const String gatherResultHeader = 'Kết quả thu hoạch';
+  static const String gatherEmptyDropLabel =
+      'Chưa thu hoạch được nguyên liệu lần này.';
+
+  static String restHouseCostLabel(int silverCost) => '$silverCost Bạc';
+
+  static String restHouseConfirmButton(int silverCost) =>
+      'Nghỉ Ngơi Hồi Đầy Máu (-$silverCost Bạc · 0 AP)';
+
+  static String restHouseNotEnoughSilver(int silverCost) =>
+      'Không đủ Bạc để nghỉ ngơi (cần $silverCost Bạc).';
+
+  static String restHouseSilverOwnedLabel(int silver) =>
+      'Bạc hiện có: $silver Bạc';
+
+  static String tileInspectRestCostSummary(int silverCost) =>
+      'Hồi đầy HP · $silverCost Bạc · 0 AP';
 
   static String terrainDisplayName(HexTerrain terrain) {
     switch (terrain) {

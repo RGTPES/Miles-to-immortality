@@ -394,10 +394,49 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
       current: current,
       nextPlayer: nextPlayer,
       message: result.message,
+      gatherDrops: result.success ? result.droppedItems : null,
+      incrementGatherSequence: result.success,
       pendingEncounter: encounter,
       clearPendingEncounter: encounter == null,
       persist: result.success,
       showSnackbar: encounter == null,
+    );
+  }
+
+  /// Rests at the current zone's Rest House / Inn (`0 AP`), paying `rest_cost` Silver to restore full `maxHp`.
+  Future<void> restAtCurrentZone() async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return;
+    }
+    final zoneId = current.player.currentNodeId;
+    if (!_isPoiNearby(
+      current: current,
+      type: MapPoiType.rest,
+      targetId: zoneId,
+      zoneId: zoneId,
+    )) {
+      await _commitPlayerState(
+        current: current,
+        nextPlayer: current.player,
+        message: GameMessages.tooFarToInteract,
+        persist: false,
+      );
+      return;
+    }
+
+    final silverCost =
+        current.catalog.worldMap.zonesById[zoneId]?.restCost ?? 10;
+    final result = ref.read(explorationEngineProvider).restAtInn(
+          state: current.player,
+          silverCost: silverCost,
+          derived: current.derivedStats,
+        );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: result.state,
+      message: result.message,
+      persist: result.success,
     );
   }
 
@@ -987,6 +1026,8 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     CombatResult? combatResult,
     DialogueResult? dialogueResult,
     SecretEventResult? secretEventResult,
+    List<ItemQuantity>? gatherDrops,
+    bool incrementGatherSequence = false,
     SecretEventDefinition? pendingEncounter,
     bool clearPendingEncounter = false,
     bool persist = true,
@@ -1013,6 +1054,10 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
         lastCombatResult: combatResult,
         lastDialogueResult: dialogueResult,
         lastSecretEventResult: secretEventResult,
+        lastGatherDrops: gatherDrops,
+        lastGatherSequence: incrementGatherSequence
+            ? current.lastGatherSequence + 1
+            : current.lastGatherSequence,
         pendingEncounter: pendingEncounter,
         clearPendingEncounter: clearPendingEncounter,
         actionSequence: current.actionSequence + 1,

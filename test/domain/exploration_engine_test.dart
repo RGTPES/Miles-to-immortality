@@ -253,6 +253,7 @@ void main() {
       expect(pityHit.success, isTrue);
       expect(pityHit.state.currentAp, 0);
       expect(pityHit.droppedItems.single.itemId, 'item_mat_co_chi_huyet');
+      expect(pityHit.message, 'Thu thập được: Cỏ Chỉ Huyết x1.');
       expect(
         pityHit.state.pityCounters['gather_herbs_node_02:item_mat_co_chi_huyet'],
         0,
@@ -694,9 +695,17 @@ void main() {
       expect(moved.state.nodeStates['node_02_bo_suoi_thanh_khe'], NodeStatus.unlocked);
       expect(moved.state.revealedTiles, contains('3,0'));
 
-      // Proximity check
+      // Exact-tile proximity check (distance == 0 required; distance 1 is false!)
       expect(
         engine.isWithinInteractionRange(state: moved.state, poi: map.pois[1], worldMap: map),
+        isFalse,
+      );
+      expect(
+        engine.isWithinInteractionRange(
+          state: moved.state.copyWith(playerHexQ: 3, playerHexR: 0),
+          poi: map.pois[1],
+          worldMap: map,
+        ),
         isTrue,
       );
       expect(
@@ -716,6 +725,55 @@ void main() {
       final migrated = engine.ensureInitializedOnWorldMap(state: legacy, worldMap: map);
       expect(migrated.playerHex, const HexCoord(2, 0));
       expect(migrated.revealedTiles, containsAll(<String>['0,0', '1,0', '2,0', '3,0']));
+    });
+
+    test('restAtInn restores full HP for silver at 0 AP and rejects full HP or insufficient silver', () {
+      const derived = DerivedStats(
+        str: 2,
+        dex: 2,
+        con: 2,
+        spi: 0,
+        maxHp: 20,
+        atk: 2,
+        def: 1,
+        spd: 2,
+      );
+
+      final fullHp = PlayerState.initial(initialDate: '2026-12-29').copyWith(
+        currentHp: 20,
+        silver: 50,
+        currentAp: 3,
+      );
+      final rejectFull = engine.restAtInn(
+        state: fullHp,
+        silverCost: 5,
+        derived: derived,
+      );
+      expect(rejectFull.success, isFalse);
+      expect(rejectFull.state.silver, 50);
+
+      final poor = fullHp.copyWith(currentHp: 8, silver: 4);
+      final rejectPoor = engine.restAtInn(
+        state: poor,
+        silverCost: 5,
+        derived: derived,
+      );
+      expect(rejectPoor.success, isFalse);
+      expect(rejectPoor.state.currentHp, 8);
+      expect(rejectPoor.state.silver, 4);
+
+      final hurt = fullHp.copyWith(currentHp: 8, silver: 12);
+      final ok = engine.restAtInn(
+        state: hurt,
+        silverCost: 5,
+        derived: derived,
+      );
+      expect(ok.success, isTrue);
+      expect(ok.state.currentHp, 20);
+      expect(ok.state.silver, 7);
+      expect(ok.state.currentAp, 3);
+      expect(ok.message, contains('20'));
+      expect(ok.message, contains('5'));
     });
   });
 }

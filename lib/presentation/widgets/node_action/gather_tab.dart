@@ -8,8 +8,9 @@ import 'package:miles_to_immortality/presentation/widgets/encounter_modal.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
 
-/// Sub-tab 2: Resource gathering activities at the current node (1 AP).
-class GatherTab extends ConsumerWidget {
+/// Sub-tab 2: Resource gathering activities at the current node (1 AP),
+/// displaying dedicated pixel sprites and exact dropped items inline after each gather.
+class GatherTab extends ConsumerStatefulWidget {
   const GatherTab({
     super.key,
     required this.node,
@@ -20,7 +21,16 @@ class GatherTab extends ConsumerWidget {
   final String? activityIdFilter;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GatherTab> createState() => _GatherTabState();
+}
+
+class _GatherTabState extends ConsumerState<GatherTab> {
+  String? _lastResultMessage;
+  List<ItemQuantity> _lastDrops = const <ItemQuantity>[];
+  int _observedSequence = -1;
+
+  @override
+  Widget build(BuildContext context) {
     final session = ref.watch(gameSessionControllerProvider).asData?.value;
     if (session == null) {
       return const Center(child: CircularProgressIndicator());
@@ -30,10 +40,10 @@ class GatherTab extends ConsumerWidget {
     final itemsById = session.catalog.itemsById;
     final theme = Theme.of(context);
 
-    final activities = activityIdFilter == null
-        ? node.gatherActivities
-        : node.gatherActivities
-            .where((GatherActivity a) => a.activityId == activityIdFilter)
+    final activities = widget.activityIdFilter == null
+        ? widget.node.gatherActivities
+        : widget.node.gatherActivities
+            .where((GatherActivity a) => a.activityId == widget.activityIdFilter)
             .toList();
 
     if (activities.isEmpty) {
@@ -52,6 +62,9 @@ class GatherTab extends ConsumerWidget {
           Builder(
             builder: (BuildContext context) {
               final activity = activities[i];
+              final primaryItemId = activity.lootTable.isNotEmpty
+                  ? activity.lootTable.first.itemId
+                  : '';
               final dropNames = activity.lootTable
                   .map(
                     (LootDropEntry e) =>
@@ -73,28 +86,76 @@ class GatherTab extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    if (dropNames.isNotEmpty) ...<Widget>[
-                      Text(
-                        GameMessages.gatherDropsLabel(dropNames),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 12),
-                    ],
+                    Row(
+                      children: <Widget>[
+                        Container(
+                          width: 44,
+                          height: 44,
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: AppColors.inkBackground,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color:
+                                  AppColors.bronzeBorder.withValues(alpha: 0.7),
+                            ),
+                          ),
+                          child: Image.asset(
+                            ResourceAppearance.assetFor(primaryItemId),
+                            width: 32,
+                            height: 32,
+                            filterQuality: FilterQuality.none,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const Icon(
+                              Icons.spa_outlined,
+                              size: 20,
+                              color: AppColors.jadeAccent,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            dropNames.isNotEmpty
+                                ? GameMessages.gatherDropsLabel(dropNames)
+                                : '',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
                     ElevatedButton.icon(
                       key: Key('gather_btn_${activity.activityId}'),
                       onPressed: canAfford
                           ? () async {
+                              final prevSeq = ref
+                                      .read(gameSessionControllerProvider)
+                                      .asData
+                                      ?.value
+                                      .lastGatherSequence ??
+                                  0;
                               await ref
                                   .read(gameSessionControllerProvider.notifier)
                                   .gather(activity.activityId);
-                              if (!context.mounted) {
+                              if (!context.mounted || !mounted) {
                                 return;
                               }
-                              final pending = ref
+                              final latest = ref
                                   .read(gameSessionControllerProvider)
                                   .asData
-                                  ?.value
-                                  .pendingEncounter;
+                                  ?.value;
+                              if (latest != null &&
+                                  latest.lastGatherSequence > prevSeq &&
+                                  latest.lastGatherSequence !=
+                                      _observedSequence) {
+                                setState(() {
+                                  _observedSequence = latest.lastGatherSequence;
+                                  _lastDrops = latest.lastGatherDrops;
+                                  _lastResultMessage = latest.lastMessage;
+                                });
+                              }
+                              final pending = latest?.pendingEncounter;
                               if (pending != null) {
                                 await showDialog<void>(
                                   context: context,
@@ -116,7 +177,118 @@ class GatherTab extends ConsumerWidget {
           ),
           if (i < activities.length - 1) const SizedBox(height: 12),
         ],
+        if (_lastResultMessage != null) ...<Widget>[
+          const SizedBox(height: 12),
+          _GatherResultCard(
+            message: _lastResultMessage!,
+            drops: _lastDrops,
+            itemsById: itemsById,
+          ),
+        ],
       ],
+    );
+  }
+}
+
+class _GatherResultCard extends StatelessWidget {
+  const _GatherResultCard({
+    required this.message,
+    required this.drops,
+    required this.itemsById,
+  });
+
+  final String message;
+  final List<ItemQuantity> drops;
+  final Map<String, ItemDefinition> itemsById;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final aggregated = <String, int>{};
+    for (final drop in drops) {
+      aggregated[drop.itemId] = (aggregated[drop.itemId] ?? 0) + drop.quantity;
+    }
+
+    return Container(
+      key: const Key('gather_result_card'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.woodCard,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: aggregated.isNotEmpty
+              ? AppColors.jadeAccent
+              : AppColors.bronzeBorder,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            GameMessages.gatherResultHeader,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: aggregated.isNotEmpty
+                  ? AppColors.jadeAccent
+                  : AppColors.bronzeBorder,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            aggregated.isEmpty ? GameMessages.gatherEmptyDropLabel : message,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.parchmentText,
+            ),
+          ),
+          if (aggregated.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: <Widget>[
+                for (final entry in aggregated.entries)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.inkBackground,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: AppColors.bronzeBorder.withValues(alpha: 0.7),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Image.asset(
+                          ResourceAppearance.assetFor(entry.key),
+                          width: 24,
+                          height: 24,
+                          filterQuality: FilterQuality.none,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const Icon(
+                            Icons.inventory_2_outlined,
+                            size: 16,
+                            color: AppColors.jadeAccent,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '${itemsById[entry.key]?.name ?? entry.key} ${GameMessages.itemQuantityBadge(entry.value)}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.parchmentText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

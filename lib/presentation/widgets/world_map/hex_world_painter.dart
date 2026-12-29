@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/app_theme.dart';
@@ -199,44 +200,310 @@ class HexWorldPainter extends CustomPainter {
       }
     }
 
-    // 3. Draw visible POI bubbles on revealed tiles only
+    // 3. Draw dedicated on-tile pixel sprites directly on revealed POI hex tiles (no circular icon bubbles)
     for (final poi in worldMap.pois) {
       if (!revealedKeys.contains(poi.tileKey)) {
         continue;
       }
-      final iconKey = _resolvePoiIconKey(poi);
-      if (iconKey == null) {
-        continue;
-      }
-      final center = HexLayout.hexToPixel(poi.coord, origin: origin);
-      final iconImg = atlas.poiImage(iconKey);
-      if (iconImg != null) {
-        const iconSize = 26.0;
-        final floatY = center.dy - 30.0 - math.sin(pulseValue * math.pi * 2) * 1.5;
-        canvas.drawImageRect(
-          iconImg,
-          Rect.fromLTWH(
-            0,
-            0,
-            iconImg.width.toDouble(),
-            iconImg.height.toDouble(),
-          ),
-          Rect.fromLTWH(
-            center.dx - iconSize / 2.0,
-            floatY - iconSize / 2.0,
-            iconSize,
-            iconSize,
-          ),
-          pixelPaint,
-        );
-      } else {
-        canvas.drawCircle(
-          Offset(center.dx, center.dy - 22),
-          9,
-          Paint()..color = _goldHighlight,
-        );
-      }
+      _drawPoiOnTile(canvas, poi, pixelPaint);
     }
+  }
+
+  void _drawShadow(Canvas canvas, Offset center, {double rx = 14, double ry = 5}) {
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(center.dx, center.dy + 6), width: rx * 2, height: ry * 2),
+      Paint()..color = AppColors.inkBackground.withValues(alpha: 0.45),
+    );
+  }
+
+  void _drawSprite(
+    Canvas canvas,
+    ui.Image img, {
+    required Offset anchor,
+    required double width,
+    required double height,
+    required Paint paint,
+  }) {
+    canvas.drawImageRect(
+      img,
+      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+      Rect.fromLTWH(anchor.dx - width / 2.0, anchor.dy - height, width, height),
+      paint,
+    );
+  }
+
+  void _drawPoiOnTile(Canvas canvas, MapPoi poi, Paint pixelPaint) {
+    final center = HexLayout.hexToPixel(poi.coord, origin: origin);
+    final bob = math.sin(pulseValue * math.pi * 2) * 1.4;
+
+    switch (poi.type) {
+      case MapPoiType.gather:
+        final node = catalog.nodesById[poi.zoneId];
+        String? primaryItemId;
+        if (node != null) {
+          for (final a in node.gatherActivities) {
+            if (a.activityId == poi.targetId && a.lootTable.isNotEmpty) {
+              primaryItemId = a.lootTable.first.itemId;
+              break;
+            }
+          }
+        }
+        _drawShadow(canvas, center, rx: 13, ry: 4.5);
+        final img = atlas.resourceImage(primaryItemId ?? '');
+        if (img != null) {
+          _drawSprite(
+            canvas,
+            img,
+            anchor: Offset(center.dx, center.dy + 10),
+            width: 34,
+            height: 34,
+            paint: pixelPaint,
+          );
+        } else {
+          canvas.drawCircle(
+            Offset(center.dx, center.dy - 4),
+            8,
+            Paint()..color = AppColors.jadeAccent,
+          );
+        }
+
+      case MapPoiType.enemy:
+        final enemy = catalog.enemiesById[poi.targetId];
+        if (enemy == null) {
+          return;
+        }
+        final isBoss = enemy.isBoss;
+        if (isBoss) {
+          canvas.drawOval(
+            Rect.fromCenter(
+              center: Offset(center.dx, center.dy + 6),
+              width: 36,
+              height: 14,
+            ),
+            Paint()
+              ..color = AppColors.cinnabarAccent.withValues(alpha: 0.72)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2.0,
+          );
+        }
+        _drawShadow(canvas, center, rx: isBoss ? 15 : 12, ry: 5);
+        final img = atlas.enemyImage(enemy.enemyId);
+        if (img != null) {
+          final size = isBoss ? 44.0 : 36.0;
+          _drawSprite(
+            canvas,
+            img,
+            anchor: Offset(center.dx, center.dy + 9 + (isBoss ? 0 : bob * 0.4)),
+            width: size,
+            height: size,
+            paint: pixelPaint,
+          );
+          if (isBoss) {
+            final crown = atlas.poiImage('badge_boss_crown');
+            if (crown != null) {
+              _drawSprite(
+                canvas,
+                crown,
+                anchor: Offset(center.dx, center.dy - 32 + bob),
+                width: 18,
+                height: 12,
+                paint: pixelPaint,
+              );
+            }
+          }
+        } else {
+          canvas.drawCircle(
+            Offset(center.dx, center.dy - 8),
+            isBoss ? 11 : 8,
+            Paint()..color = AppColors.cinnabarAccent,
+          );
+        }
+
+      case MapPoiType.huntPool:
+        final node = catalog.nodesById[poi.zoneId];
+        final normalEnemies = (node?.enemyIds ?? const <String>[])
+            .map((String id) => catalog.enemiesById[id])
+            .whereType<EnemyDefinition>()
+            .where((EnemyDefinition e) => !e.isBoss)
+            .toList();
+        if (normalEnemies.isEmpty) {
+          return;
+        }
+        final trailing = int.tryParse(poi.poiId.split('_').last) ?? 0;
+        final showcase = normalEnemies[trailing % normalEnemies.length];
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset(center.dx, center.dy + 6),
+            width: 30,
+            height: 11,
+          ),
+          Paint()
+            ..color = AppColors.bronzeBorder.withValues(alpha: 0.75)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6,
+        );
+        _drawShadow(canvas, center, rx: 12, ry: 4.5);
+        final img = atlas.enemyImage(showcase.enemyId);
+        if (img != null) {
+          _drawSprite(
+            canvas,
+            img,
+            anchor: Offset(center.dx, center.dy + 9 + bob * 0.35),
+            width: 36,
+            height: 36,
+            paint: pixelPaint,
+          );
+        } else {
+          canvas.drawCircle(
+            Offset(center.dx, center.dy - 8),
+            8,
+            Paint()..color = AppColors.cinnabarAccent,
+          );
+        }
+
+      case MapPoiType.rest:
+        _drawShadow(canvas, center, rx: 18, ry: 6);
+        final img = atlas.poiImage('poi_rest_house');
+        if (img != null) {
+          _drawSprite(
+            canvas,
+            img,
+            anchor: Offset(center.dx, center.dy + 13),
+            width: 48,
+            height: 48,
+            paint: pixelPaint,
+          );
+        } else {
+          canvas.drawRect(
+            Rect.fromCenter(center: Offset(center.dx, center.dy - 6), width: 20, height: 18),
+            Paint()..color = _goldHighlight,
+          );
+        }
+
+      case MapPoiType.station:
+        final isForge = poi.targetId == CraftStation.tiemRen.jsonValue;
+        _drawShadow(canvas, center, rx: 18, ry: 6);
+        final img = atlas.poiImage(
+          isForge ? 'poi_station_tiem_ren' : 'poi_station_y_quan',
+        );
+        if (img != null) {
+          _drawSprite(
+            canvas,
+            img,
+            anchor: Offset(center.dx, center.dy + 13),
+            width: 48,
+            height: 48,
+            paint: pixelPaint,
+          );
+        } else {
+          canvas.drawRect(
+            Rect.fromCenter(center: Offset(center.dx, center.dy - 6), width: 20, height: 18),
+            Paint()..color = isForge ? AppColors.bronzeBorder : AppColors.jadeAccent,
+          );
+        }
+
+      case MapPoiType.hiddenSite:
+        final node = catalog.nodesById[poi.zoneId];
+        if (node == null) {
+          return;
+        }
+        final visible = explorationEngine.visibleHiddenEvents(
+          state: player,
+          node: node,
+        );
+        if (!visible.any((SecretEventDefinition e) => e.eventId == poi.targetId)) {
+          return;
+        }
+        _drawShadow(canvas, center, rx: 14, ry: 5);
+        final img = atlas.poiImage('poi_hidden_shrine');
+        if (img != null) {
+          _drawSprite(
+            canvas,
+            img,
+            anchor: Offset(center.dx, center.dy + 12),
+            width: 42,
+            height: 42,
+            paint: pixelPaint,
+          );
+        } else {
+          canvas.drawCircle(
+            Offset(center.dx, center.dy - 8),
+            9,
+            Paint()..color = AppColors.jadeAccent,
+          );
+        }
+
+      case MapPoiType.npc:
+        final npc = catalog.npcsById[poi.targetId];
+        if (npc == null || !questEngine.isNpcVisible(state: player, npc: npc)) {
+          return;
+        }
+        _drawShadow(canvas, center, rx: 10, ry: 4);
+        final spriteKey = _resolveNpcSpriteKey(npc.npcId);
+        final img = atlas.poiImage(spriteKey);
+        if (img != null) {
+          _drawSprite(
+            canvas,
+            img,
+            anchor: Offset(center.dx, center.dy + 10),
+            width: 32,
+            height: 40,
+            paint: pixelPaint,
+          );
+        } else {
+          canvas.drawCircle(
+            Offset(center.dx, center.dy - 10),
+            8,
+            Paint()..color = AppColors.parchmentText,
+          );
+        }
+
+        final hasReady = catalog.quests.any(
+          (QuestDefinition q) =>
+              q.giverNpcId == npc.npcId &&
+              questEngine.canCompleteQuest(state: player, quest: q),
+        );
+        final hasAvailable = !hasReady &&
+            catalog.quests.any(
+              (QuestDefinition q) =>
+                  q.giverNpcId == npc.npcId &&
+                  questEngine.canAcceptQuest(state: player, quest: q),
+            );
+        if (hasReady || hasAvailable) {
+          final badge = atlas.poiImage(
+            hasReady ? 'badge_quest_ready' : 'badge_quest_available',
+          );
+          if (badge != null) {
+            _drawSprite(
+              canvas,
+              badge,
+              anchor: Offset(center.dx, center.dy - 29 + bob),
+              width: 16,
+              height: 16,
+              paint: pixelPaint,
+            );
+          }
+        }
+    }
+  }
+
+  String _resolveNpcSpriteKey(String npcId) {
+    if (npcId.contains('vo_su') ||
+        npcId.contains('tho_san') ||
+        npcId.contains('tho_ren') ||
+        npcId.contains('phu_chu') ||
+        npcId.contains('mat_tham') ||
+        npcId.contains('tieu_su')) {
+      return 'poi_npc_martial';
+    }
+    if (npcId.contains('lang_trung') ||
+        npcId.contains('thuong_nhan') ||
+        npcId.contains('truong_lao') ||
+        npcId.contains('chu_tra') ||
+        npcId.contains('bia_huyet')) {
+      return 'poi_npc_scholar';
+    }
+    return 'poi_npc_villager';
   }
 
   void _paintOverview(Canvas canvas) {
@@ -415,60 +682,6 @@ class HexWorldPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = isOverview ? 4.5 : 3.0,
     );
-  }
-
-  String? _resolvePoiIconKey(MapPoi poi) {
-    switch (poi.type) {
-      case MapPoiType.npc:
-        final npc = catalog.npcsById[poi.targetId];
-        if (npc == null || !questEngine.isNpcVisible(state: player, npc: npc)) {
-          return null;
-        }
-        final hasReady = catalog.quests.any(
-          (QuestDefinition q) =>
-              q.giverNpcId == npc.npcId &&
-              questEngine.canCompleteQuest(state: player, quest: q),
-        );
-        if (hasReady) {
-          return 'quest_ready';
-        }
-        final hasAvailable = catalog.quests.any(
-          (QuestDefinition q) =>
-              q.giverNpcId == npc.npcId &&
-              questEngine.canAcceptQuest(state: player, quest: q),
-        );
-        if (hasAvailable) {
-          return 'quest_available';
-        }
-        return 'npc';
-      case MapPoiType.gather:
-        return 'gather';
-      case MapPoiType.enemy:
-        final enemy = catalog.enemiesById[poi.targetId];
-        if (enemy == null) {
-          return null;
-        }
-        return enemy.isBoss ? 'boss' : 'enemy';
-      case MapPoiType.huntPool:
-        return 'enemy';
-      case MapPoiType.station:
-        return poi.targetId == CraftStation.tiemRen.jsonValue
-            ? 'tiem_ren'
-            : 'y_quan';
-      case MapPoiType.hiddenSite:
-        final node = catalog.nodesById[poi.zoneId];
-        if (node == null) {
-          return null;
-        }
-        final visible = explorationEngine.visibleHiddenEvents(
-          state: player,
-          node: node,
-        );
-        if (!visible.any((SecretEventDefinition e) => e.eventId == poi.targetId)) {
-          return null;
-        }
-        return 'hidden_site';
-    }
   }
 
   Path _buildHexPath(Offset center, double radius) {

@@ -285,7 +285,7 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
       return;
     }
 
-    // Detail mode tap handling — every tap shows rich TileInspectCard (or opens adjacent POI immediately)
+    // Detail mode tap handling — every tap shows rich TileInspectCard (or opens POI when standing on its tile)
     final questEngine = ref.read(questEngineProvider);
     final explorationEngine = ref.read(explorationEngineProvider);
 
@@ -299,7 +299,7 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
 
     if (visiblePoi != null) {
       final dist = HexGridUtils.distance(session.player.playerHex, visiblePoi.coord);
-      if (dist <= 1) {
+      if (dist == 0) {
         setState(() {
           _selectedCoord = coord;
           _previewPlan = const HexPathPlan.empty();

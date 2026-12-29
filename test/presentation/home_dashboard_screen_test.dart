@@ -142,6 +142,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(SnackBar), findsNothing);
 
+        // Step directly onto NPC Trưởng Thôn at (-1, 0) so dialogue succeeds and suppresses SnackBar
+        await controller.movePlayerAlongPath(const <HexCoord>[HexCoord(-1, 0)]);
         await controller.talkToNpc('npc_truong_thon');
         await tester.pump();
         expect(find.byType(SnackBar), findsNothing);

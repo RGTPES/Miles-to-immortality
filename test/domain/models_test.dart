@@ -314,6 +314,8 @@ void main() {
             'label_r': 0,
             'spawn_q': 0,
             'spawn_r': 1,
+            'rest_cost': 5,
+            'rest_name': 'Nhà Nghỉ Thanh Khê',
             'required_flags': <String>[],
           },
         ],
@@ -337,16 +339,38 @@ void main() {
             'q': 0,
             'r': 1,
           },
+          <String, dynamic>{
+            'poi_id': 'poi_rest_a',
+            'type': 'rest',
+            'target_id': 'node_01_thanh_khe_thon',
+            'zone_id': 'node_01_thanh_khe_thon',
+            'q': 0,
+            'r': 1,
+          },
         ],
       };
 
       final map = WorldMapDefinition.fromJson(json);
       expect(map.toJson(), equals(json));
       expect(map.zonesById['node_01_thanh_khe_thon']?.spawn, const HexCoord(0, 1));
+      expect(map.zonesById['node_01_thanh_khe_thon']?.restCost, 5);
+      expect(map.zonesById['node_01_thanh_khe_thon']?.restName, 'Nhà Nghỉ Thanh Khê');
       expect(map.tilesByKey['0,1']?.terrain, HexTerrain.villageGround);
       expect(
         map.findPoi(type: MapPoiType.npc, targetId: 'npc_a')?.coord,
         const HexCoord(0, 1),
+      );
+      expect(
+        map.findPoi(type: MapPoiType.rest, targetId: 'node_01_thanh_khe_thon')?.coord,
+        const HexCoord(0, 1),
+      );
+      expect(
+        ResourceAppearance.assetFor('item_mat_go_thong'),
+        'assets/images/resources/item_mat_go_thong.png',
+      );
+      expect(
+        ResourceAppearance.assetFor('unknown_item'),
+        ResourceAppearance.fallbackAsset,
       );
       expect(HexCoord.fromKey('-2,5'), const HexCoord(-2, 5));
     });

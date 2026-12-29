@@ -49,14 +49,18 @@ void main() {
     );
 
     testWidgets(
-      'tapping adjacent NPC POI opens interaction sheet immediately and tapping locked gate shows notice',
+      'requires standing directly on POI tile (distance == 0): tapping adjacent NPC previews path, confirming walks onto it and opens sheet; Rest House heals full HP for silver',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(900, 1200);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        final harness = await WidgetTestHarness.create();
+        final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
+          currentHp: 8,
+          silver: 20,
+        );
+        final harness = await WidgetTestHarness.create(seedPlayer: seed);
         addTearDown(harness.dispose);
 
         await tester.pumpWidget(
@@ -75,6 +79,7 @@ void main() {
           zones: const <MapZone>[],
           tiles: const <HexTile>[
             HexTile(q: -1, r: 0, zoneId: 'node_01_thanh_khe_thon', terrain: HexTerrain.villageGround, walkable: true),
+            HexTile(q: -1, r: 1, zoneId: 'node_01_thanh_khe_thon', terrain: HexTerrain.villageGround, walkable: true),
             HexTile(q: 0, r: 0, zoneId: 'node_01_thanh_khe_thon', terrain: HexTerrain.villageGround, walkable: true),
             HexTile(q: 1, r: 0, zoneId: 'node_01_thanh_khe_thon', terrain: HexTerrain.villageGround, walkable: true),
             HexTile(q: 0, r: -1, zoneId: 'node_01_thanh_khe_thon', terrain: HexTerrain.villageGround, walkable: true),
@@ -102,7 +107,7 @@ void main() {
         final surfaceOrigin =
             tester.getTopLeft(find.byKey(const Key('world_map_tap_surface')));
 
-        // Tap locked gate at (2, 0) -> shows rich TileInspectCard explaining locked gate
+        // 1. Tap locked gate at (2, 0) -> shows rich TileInspectCard explaining locked gate
         final gateScreen = surfaceOrigin +
             MatrixUtils.transformPoint(
               transform,
@@ -114,7 +119,7 @@ void main() {
         expect(find.text(GameMessages.worldMapGateLockedNotice), findsOneWidget);
         expect(find.text(GameMessages.terrainDisplayName(HexTerrain.bridge)), findsOneWidget);
 
-        // Tap adjacent NPC Trưởng Thôn at (-1, 0) -> opens bottom sheet immediately
+        // 2. Tap adjacent NPC Trưởng Thôn at (-1, 0) -> MUST NOT open sheet yet (distance 1 != 0)
         final npcScreen = surfaceOrigin +
             MatrixUtils.transformPoint(
               transform,
@@ -122,12 +127,41 @@ void main() {
             );
         await tester.tapAt(npcScreen);
         await tester.pumpAndSettle();
+        expect(find.byKey(const Key('npc_talk_npc_truong_thon')), findsNothing);
+        expect(find.byKey(const Key('world_map_confirm_move_button')), findsOneWidget);
+
+        // Confirm walk onto (-1, 0) -> arrives & opens NPC sheet!
+        await tester.tap(find.byKey(const Key('world_map_confirm_move_button')));
+        await tester.pumpAndSettle();
+        expect(harness.saveManager.load()?.playerHex, const HexCoord(-1, 0));
         expect(find.byKey(const Key('npc_talk_npc_truong_thon')), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('poi_sheet_close_button')));
         await tester.pumpAndSettle();
 
-        // Tap empty walkable village tile at (0, 0) -> shows terrain info in TileInspectCard
+        // 3. Tap Rest House at (-1, 1) -> walk onto it -> open RestHouseTab -> heal full HP for 5 silver
+        final restScreen = surfaceOrigin +
+            MatrixUtils.transformPoint(
+              transform,
+              HexLayout.hexToPixel(const HexCoord(-1, 1), origin: origin),
+            );
+        await tester.tapAt(restScreen);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('world_map_confirm_move_button')));
+        await tester.pumpAndSettle();
+        expect(harness.saveManager.load()?.playerHex, const HexCoord(-1, 1));
+        expect(find.byKey(const Key('rest_house_confirm_button')), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('rest_house_confirm_button')));
+        await tester.pumpAndSettle();
+        expect(harness.saveManager.load()?.currentHp, 20);
+        expect(harness.saveManager.load()?.silver, 15);
+        expect(find.byKey(const Key('rest_house_feedback_banner')), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('poi_sheet_close_button')));
+        await tester.pumpAndSettle();
+
+        // 4. Tap empty walkable village tile at (0, 0) -> shows terrain info in TileInspectCard
         final selfScreen = surfaceOrigin +
             MatrixUtils.transformPoint(
               transform,

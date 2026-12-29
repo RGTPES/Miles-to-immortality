@@ -75,8 +75,7 @@ class TileInspectCard extends StatelessWidget {
     final canReach = plan != null && plan!.reachable && plan!.steps.isNotEmpty;
     final canAfford = canReach && player.stepBank >= plan!.totalStepCost;
     final isSameTile = tile.coord == player.playerHex;
-    final isAdjacentPoi = poi != null &&
-        HexGridUtils.distance(player.playerHex, poi!.coord) <= 1;
+    final isStandingOnPoi = poi != null && player.playerHex == poi!.coord;
 
     final Color borderColor = isLockedGate
         ? AppColors.cinnabarAccent
@@ -150,7 +149,7 @@ class TileInspectCard extends StatelessWidget {
                 onPressed: isMoving ? null : onCancel,
                 child: const Text(GameMessages.worldMapCancelPath),
               ),
-              if (isAdjacentPoi && onOpenPoiNow != null) ...<Widget>[
+              if (isStandingOnPoi && onOpenPoiNow != null) ...<Widget>[
                 const SizedBox(width: 4),
                 ElevatedButton(
                   key: const Key('tile_inspect_open_poi_button'),
@@ -519,6 +518,10 @@ class TileInspectCard extends StatelessWidget {
             }
           }
         }
+        final primaryItemId =
+            activity != null && activity.lootTable.isNotEmpty
+                ? activity.lootTable.first.itemId
+                : null;
         final drops = activity == null
             ? ''
             : activity.lootTable
@@ -528,45 +531,144 @@ class TileInspectCard extends StatelessWidget {
                 )
                 .toSet()
                 .join(', ');
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        return Row(
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                const Icon(
+            Container(
+              width: 38,
+              height: 38,
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: AppColors.inkBackground,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: AppColors.bronzeBorder.withValues(alpha: 0.7),
+                ),
+              ),
+              child: Image.asset(
+                ResourceAppearance.assetFor(primaryItemId ?? ''),
+                width: 32,
+                height: 32,
+                filterQuality: FilterQuality.none,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => const Icon(
                   Icons.spa_outlined,
                   size: 18,
                   color: AppColors.jadeAccent,
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    activity?.name ?? GameMessages.tileInspectGatherHint,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: AppColors.parchmentText,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                StatusPill(
-                  label: GameMessages.secludedApChip(activity?.apCost ?? 1),
-                  color: AppColors.jadeAccent,
-                ),
-              ],
+              ),
             ),
-            if (drops.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 2),
-              Text(
-                '$zoneName • ${GameMessages.gatherDropsLabel(drops)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          activity?.name ?? GameMessages.tileInspectGatherHint,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: AppColors.parchmentText,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      StatusPill(
+                        label: GameMessages.secludedApChip(activity?.apCost ?? 1),
+                        color: AppColors.jadeAccent,
+                      ),
+                    ],
+                  ),
+                  if (drops.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 2),
+                    Text(
+                      '$zoneName • ${GameMessages.gatherDropsLabel(drops)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppColors.bronzeBorder,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        );
+
+      case MapPoiType.rest:
+        final zone = catalog.worldMap.zonesById[activePoi.zoneId];
+        final restName = (zone != null && zone.restName.isNotEmpty)
+            ? zone.restName
+            : GameMessages.restHouseDefaultTitle;
+        final restCost = zone?.restCost ?? 10;
+        return Row(
+          children: <Widget>[
+            Container(
+              width: 42,
+              height: 42,
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: AppColors.inkBackground,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: AppColors.bronzeBorder.withValues(alpha: 0.7),
+                ),
+              ),
+              child: Image.asset(
+                'assets/images/world/poi_rest_house.png',
+                width: 36,
+                height: 36,
+                filterQuality: FilterQuality.none,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => const Icon(
+                  Icons.home_outlined,
+                  size: 20,
                   color: AppColors.bronzeBorder,
                 ),
               ),
-            ],
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          restName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: AppColors.parchmentText,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const StatusPill(
+                        label: GameMessages.restHouseZeroApBadge,
+                        color: AppColors.jadeAccent,
+                        filled: true,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '$zoneName • ${GameMessages.tileInspectRestCostSummary(restCost)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: AppColors.bronzeBorder,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         );
 
