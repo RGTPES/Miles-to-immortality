@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/app_theme.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/data/repositories/asset_data_repository.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
+import 'package:miles_to_immortality/presentation/screens/character_creation_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.dart';
 import 'package:miles_to_immortality/presentation/screens/splash_permission_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/world_map_screen.dart';
@@ -14,7 +16,7 @@ import 'widget_test_harness.dart';
 void main() {
   group('SplashPermissionScreen', () {
     testWidgets(
-      'syncs Health Connect once on startup and enters MainNavigationShell',
+      'syncs Health Connect once on startup and routes new/migrated save to CharacterCreationScreen',
       (WidgetTester tester) async {
         final harness = await WidgetTestHarness.create(
           stepsByDay: const <String, int>{'2026-12-18': 2000},
@@ -33,6 +35,32 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(GameMessages.enterDongPhuButton), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('splash_enter_game_button')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CharacterCreationScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'routes returning player (hasCreatedCharacter: true) directly to MainNavigationShell',
+      (WidgetTester tester) async {
+        final seed = PlayerState.initial(initialDate: '2026-12-18').copyWith(
+          characterName: 'Lâm Thanh Phong',
+          gender: HeroGender.male,
+          hasCreatedCharacter: true,
+        );
+        final harness = await WidgetTestHarness.create(
+          seedPlayer: seed,
+          stepsByDay: const <String, int>{'2026-12-18': 2000},
+        );
+        addTearDown(harness.dispose);
+
+        await tester.pumpWidget(
+          harness.wrapWithApp(const SplashPermissionScreen()),
+        );
+        await tester.pumpAndSettle();
 
         await tester.tap(find.byKey(const Key('splash_enter_game_button')));
         await tester.pumpAndSettle();
@@ -63,7 +91,7 @@ void main() {
         await tester.tap(find.byKey(const Key('splash_enter_game_button')));
         await tester.pumpAndSettle();
 
-        expect(find.byType(MainNavigationShell), findsOneWidget);
+        expect(find.byType(CharacterCreationScreen), findsOneWidget);
       },
     );
 

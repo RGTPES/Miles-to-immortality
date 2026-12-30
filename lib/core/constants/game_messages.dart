@@ -713,4 +713,49 @@ class GameMessages {
   static String sellDialogQuantityLabel(int qty, int totalSilver) {
     return 'Số lượng: $qty (nhận $totalSilver Bạc)';
   }
+
+  // Character Creation (v3.0 — Male/Female + Naming)
+  static const String defaultHeroName = 'Vô Danh Hiệp Khách';
+  static const String characterCreationTitle = 'Khởi Tạo Nhân Vật';
+  static const String characterCreationSubtitle =
+      'Chọn thân phận và lưu danh tại Biên Hoang Chi Địa';
+  static const String genderMaleLabel = 'Nam Kiếm Khách';
+  static const String genderFemaleLabel = 'Nữ Kiếm Khách';
+  static const String genderMaleSubtitle = 'Khí chất trầm ổn, kiếm ý gọn gàng';
+  static const String genderFemaleSubtitle =
+      'Thân pháp thanh thoát, kiên nghị quả cảm';
+  static const String characterCreationNameLabel = 'Đạo Hiệu / Tên Nhân Vật';
+  static const String characterCreationNameHint = 'Nhập tên (2–16 ký tự)...';
+  static const String characterCreationRandomNameButton = 'Gợi ý tên';
+  static const String characterCreationConfirmButton = 'Khởi Hành Nhập Đạo';
+  static const String characterCreationNameInvalidError =
+      'Tên nhân vật cần từ 2 đến 16 ký tự.';
+  static const String characterCreationMapPreviewLabel = 'Dáng đi bản đồ';
+  static const String characterCreationFemalePreviewNote =
+      'Bóng mực tạm — sẽ thay tranh Nữ HD khi nạp bộ ảnh Nữ';
+
+  static const List<String> maleSuggestedNames = <String>[
+    'Lâm Thanh Phong',
+    'Trần Mặc Nhiên',
+    'Cố Trường An',
+    'Lục Hành Vân',
+    'Tạ Vô Trần',
+    'Thẩm Thanh Huyên',
+  ];
+
+  static const List<String> femaleSuggestedNames = <String>[
+    'Tô Thanh Y',
+    'Liễu Cẩm Nhan',
+    'Lâm Nhược Tuyết',
+    'Thẩm Vân Khê',
+    'Cố Minh Nguyệt',
+    'Diệp Sơ Hạ',
+  ];
+
+  static String characterNameRealmSubtitle(
+    int lv,
+    String realmName,
+    String nodeName,
+  ) =>
+      'Lv. $lv · $realmName · $nodeName';
 }

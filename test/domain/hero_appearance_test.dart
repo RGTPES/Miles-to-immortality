@@ -55,6 +55,42 @@ void main() {
         HeroAppearance.chibiWalkAssetForFrame(-1),
         'assets/images/hero/chibi_walk_3.png',
       );
+      expect(HeroGender.fromJson('female'), HeroGender.female);
+      expect(HeroGender.fromJson('male'), HeroGender.male);
+      expect(HeroGender.fromJson(null), HeroGender.male);
+      expect(HeroGender.fromJson('unknown'), HeroGender.male);
+      expect(
+        HeroAppearance.portraitAssetFor(HeroGender.male),
+        HeroAppearance.portraitAsset,
+      );
+      expect(
+        HeroAppearance.portraitAssetFor(HeroGender.female),
+        HeroAppearance.femalePortraitAsset,
+      );
+      expect(
+        HeroAppearance.showcaseIllustrationAssetFor(HeroGender.male),
+        HeroAppearance.showcaseIllustrationAsset,
+      );
+      expect(
+        HeroAppearance.showcaseIllustrationAssetFor(HeroGender.female),
+        HeroAppearance.femaleShowcaseIllustrationAsset,
+      );
+      expect(
+        HeroAppearance.chibiIdleAssetForFrame(0, gender: HeroGender.female),
+        'assets/images/hero/chibi_female_idle_0.png',
+      );
+      expect(
+        HeroAppearance.chibiIdleAssetForFrame(1, gender: HeroGender.female),
+        'assets/images/hero/chibi_female_idle_1.png',
+      );
+      expect(
+        HeroAppearance.chibiWalkAssetForFrame(2, gender: HeroGender.female),
+        'assets/images/hero/chibi_female_walk_2.png',
+      );
+      expect(
+        HeroAppearance.chibiWalkAssetForFrame(-1, gender: HeroGender.female),
+        'assets/images/hero/chibi_female_walk_3.png',
+      );
       expect(appearance.armorAssetForFrame(0), isNull);
       expect(appearance.weaponAssetForFrame(0), isNull);
     });

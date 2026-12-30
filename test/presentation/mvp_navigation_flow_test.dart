@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
+import 'package:miles_to_immortality/presentation/screens/character_creation_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/character_inventory_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/home_dashboard_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.dart';
@@ -29,11 +30,21 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Enter app -> defaults to WorldMapScreen (index 1)
+      // 1. Enter app -> CharacterCreationScreen -> enter name & confirm -> WorldMapScreen
       await tester.tap(find.byKey(const Key('splash_enter_game_button')));
       await tester.pumpAndSettle();
+      expect(find.byType(CharacterCreationScreen), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('character_name_input')),
+        'Lâm Thanh Phong',
+      );
+      await tester.tap(find.byKey(const Key('character_creation_confirm_button')));
+      await tester.pumpAndSettle();
+
       expect(find.byType(MainNavigationShell), findsOneWidget);
       expect(find.byType(WorldMapScreen), findsOneWidget);
+      expect(harness.saveManager.load()?.hasCreatedCharacter, isTrue);
+      expect(harness.saveManager.load()?.characterName, 'Lâm Thanh Phong');
       expect(harness.saveManager.load()?.currentAp, 5);
       expect(harness.saveManager.load()?.stepBank, 5500);
       expect(harness.saveManager.load()?.currentExp, 80);

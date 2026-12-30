@@ -13,6 +13,7 @@ import 'package:miles_to_immortality/domain/models/models.dart';
 class HeroMapWalker extends StatefulWidget {
   const HeroMapWalker({
     super.key,
+    this.gender = HeroGender.male,
     this.weaponItemId,
     this.armorItemId,
     this.isWalking = false,
@@ -20,6 +21,8 @@ class HeroMapWalker extends StatefulWidget {
     this.hopOffset = 0.0,
     this.animate = true,
   });
+
+  final HeroGender gender;
 
   final String? weaponItemId;
   final String? armorItemId;
@@ -93,8 +96,14 @@ class _HeroMapWalkerState extends State<HeroMapWalker> {
     final hopFactor = (widget.hopOffset.abs() / 6.0).clamp(0.0, 1.0);
     final shadowScale = 1.0 - hopFactor * 0.22;
     final spriteAsset = widget.isWalking
-        ? HeroAppearance.chibiWalkAssetForFrame(_frameIndex)
-        : HeroAppearance.chibiIdleAssetForFrame(_frameIndex);
+        ? HeroAppearance.chibiWalkAssetForFrame(
+            _frameIndex,
+            gender: widget.gender,
+          )
+        : HeroAppearance.chibiIdleAssetForFrame(
+            _frameIndex,
+            gender: widget.gender,
+          );
 
     Widget sprite = Image.asset(
       spriteAsset,

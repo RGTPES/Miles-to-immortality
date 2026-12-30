@@ -12,7 +12,7 @@ import 'package:miles_to_immortality/presentation/widgets/world_map/carved_bronz
 
 enum _CharacterSubPanel { inventory, stats, breakthrough }
 
-/// Màn 6: WalkScape-inspired Character Stage with live 2D pixel protagonist,
+/// Màn 6: WalkScape-inspired Character Stage with HD Xianxia standing hero,
 /// flanking fixed equipment slots (armor / weapon / accessory), and 3 panels
 /// (`Túi Đồ`, `Chỉ Số`, `Đột Phá`).
 class CharacterInventoryScreen extends ConsumerStatefulWidget {
@@ -153,10 +153,12 @@ class _CharacterInventoryScreenState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              GameMessages.characterLevelRealmHeader(
-                                player.lv,
-                                currentLevel.realmName,
-                              ),
+                              player.characterName.trim().isNotEmpty
+                                  ? player.characterName.trim()
+                                  : GameMessages.characterLevelRealmHeader(
+                                      player.lv,
+                                      currentLevel.realmName,
+                                    ),
                               style: theme.textTheme.titleMedium?.copyWith(
                                 color: AppColors.parchmentText,
                                 fontWeight: FontWeight.w800,
@@ -167,9 +169,15 @@ class _CharacterInventoryScreenState
                             ),
                             const SizedBox(height: 1),
                             Text(
-                              GameMessages.characterCurrentNodeLine(
-                                currentNodeName,
-                              ),
+                              player.characterName.trim().isNotEmpty
+                                  ? GameMessages.characterNameRealmSubtitle(
+                                      player.lv,
+                                      currentLevel.realmName,
+                                      currentNodeName,
+                                    )
+                                  : GameMessages.characterCurrentNodeLine(
+                                      currentNodeName,
+                                    ),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: AppColors.bronzeBorder,
                               ),
@@ -315,7 +323,7 @@ class _CharacterInventoryScreenState
                           ),
                           const SizedBox(width: 6),
 
-                          // Center Full-Body 2D Pixel Protagonist on carved stone terrace
+                          // Center HD Standing Hero on carved stone terrace
                           Expanded(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -351,10 +359,11 @@ class _CharacterInventoryScreenState
                                           ),
                                         ),
                                       ),
-                                      const FittedBox(
+                                      FittedBox(
                                         fit: BoxFit.scaleDown,
                                         child: HeroShowcaseIllustration(
-                                          key: Key('character_hero_avatar'),
+                                          key: const Key('character_hero_avatar'),
+                                          gender: player.gender,
                                           width: 152,
                                           height: 224,
                                         ),

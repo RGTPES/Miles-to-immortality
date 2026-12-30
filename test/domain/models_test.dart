@@ -412,5 +412,26 @@ void main() {
         throwsFormatException,
       );
     });
+
+    test('PlayerState serializes gender/name/hasCreatedCharacter and migrates legacy saves cleanly', () {
+      final created = PlayerState.initial(initialDate: '2026-12-30').copyWith(
+        characterName: 'Lâm Thanh Phong',
+        gender: HeroGender.female,
+        hasCreatedCharacter: true,
+      );
+      final roundTrip = PlayerState.fromJson(created.toJson());
+      expect(roundTrip.characterName, 'Lâm Thanh Phong');
+      expect(roundTrip.gender, HeroGender.female);
+      expect(roundTrip.hasCreatedCharacter, isTrue);
+
+      final legacyJson = created.toJson()
+        ..remove('character_name')
+        ..remove('gender')
+        ..remove('has_created_character');
+      final migrated = PlayerState.fromJson(legacyJson);
+      expect(migrated.characterName, '');
+      expect(migrated.gender, HeroGender.male);
+      expect(migrated.hasCreatedCharacter, isFalse);
+    });
   });
 }

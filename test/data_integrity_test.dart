@@ -850,10 +850,12 @@ void main() {
         if (path == HeroAppearance.stageBackdropAsset) {
           expect(w, 240, reason: 'Unexpected backdrop width in $path');
           expect(h, 320, reason: 'Unexpected backdrop height in $path');
-        } else if (path == HeroAppearance.portraitAsset) {
+        } else if (path == HeroAppearance.portraitAsset ||
+            path == HeroAppearance.femalePortraitAsset) {
           expect(w, 128, reason: 'Unexpected portrait width in $path');
           expect(h, 128, reason: 'Unexpected portrait height in $path');
-        } else if (path == HeroAppearance.showcaseIllustrationAsset) {
+        } else if (path == HeroAppearance.showcaseIllustrationAsset ||
+            path == HeroAppearance.femaleShowcaseIllustrationAsset) {
           expect(w, 256, reason: 'Unexpected showcase width in $path');
           expect(h, 384, reason: 'Unexpected showcase height in $path');
         } else if (path.startsWith('${HeroAppearance.heroAssetRoot}/chibi_')) {

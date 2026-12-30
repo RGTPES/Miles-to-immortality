@@ -12,6 +12,7 @@ import 'package:miles_to_immortality/core/services/health_step_service.dart';
 import 'package:miles_to_immortality/data/repositories/asset_data_repository.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
+import 'package:miles_to_immortality/presentation/screens/character_creation_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/character_inventory_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.dart';
 import 'package:miles_to_immortality/presentation/screens/splash_permission_screen.dart';
@@ -102,6 +103,17 @@ void main() {
         expect(saveManager.load()?.stepBank, 3500);
 
         await tester.tap(find.byKey(const Key('splash_enter_game_button')));
+        await tester.pumpAndSettle();
+        expect(find.byType(CharacterCreationScreen), findsOneWidget);
+        await tester.ensureVisible(
+          find.byKey(const Key('character_random_name_button')),
+        );
+        await tester.tap(find.byKey(const Key('character_random_name_button')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.byKey(const Key('character_creation_confirm_button')),
+        );
+        await tester.tap(find.byKey(const Key('character_creation_confirm_button')));
         await tester.pumpAndSettle();
         expect(find.byType(MainNavigationShell), findsOneWidget);
         expect(find.byType(WorldMapScreen), findsOneWidget);

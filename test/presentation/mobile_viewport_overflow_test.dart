@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
+import 'package:miles_to_immortality/presentation/screens/character_creation_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/character_inventory_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.dart';
 import 'package:miles_to_immortality/presentation/screens/quests_screen.dart';
@@ -61,6 +62,33 @@ void main() {
           find.byKey(const Key('splash_enter_game_button')),
         );
         await tester.tap(find.byKey(const Key('splash_enter_game_button')));
+        await tester.pumpAndSettle();
+        expect(find.byType(CharacterCreationScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // 1b. CharacterCreationScreen at 360x800 & 800x360 (both Male & Female)
+        tester.view.physicalSize = const Size(800, 360);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.ensureVisible(find.byKey(const Key('select_gender_female')));
+        await tester.tap(find.byKey(const Key('select_gender_female')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        tester.view.physicalSize = const Size(360, 800);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.ensureVisible(find.byKey(const Key('select_gender_male')));
+        await tester.tap(find.byKey(const Key('select_gender_male')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.byKey(const Key('character_random_name_button')),
+        );
+        await tester.tap(find.byKey(const Key('character_random_name_button')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.byKey(const Key('character_creation_confirm_button')),
+        );
+        await tester.tap(find.byKey(const Key('character_creation_confirm_button')));
         await tester.pumpAndSettle();
         expect(find.byType(MainNavigationShell), findsOneWidget);
         expect(find.byType(WorldMapScreen), findsOneWidget);

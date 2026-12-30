@@ -1,3 +1,4 @@
+import 'package:miles_to_immortality/domain/models/hero_appearance.dart';
 import 'package:miles_to_immortality/domain/models/hex_coord.dart';
 import 'package:miles_to_immortality/domain/models/item_definition.dart';
 import 'package:miles_to_immortality/domain/models/node_definition.dart';
@@ -129,6 +130,9 @@ class PlayerState {
     this.gatherSkillExp = const <String, int>{},
     this.gatherChargesUsed = const <String, int>{},
     this.gatherRespawnSteps = const <String, int>{},
+    this.characterName = '',
+    this.gender = HeroGender.male,
+    this.hasCreatedCharacter = false,
   });
 
   factory PlayerState.initial({required String initialDate}) {
@@ -239,6 +243,9 @@ class PlayerState {
       gatherSkillExp: _readIntMap(json['gather_skill_exp']),
       gatherChargesUsed: _readIntMap(json['gather_charges_used']),
       gatherRespawnSteps: _readIntMap(json['gather_respawn_steps']),
+      characterName: json['character_name'] as String? ?? '',
+      gender: HeroGender.fromJson(json['gender'] as String?),
+      hasCreatedCharacter: json['has_created_character'] as bool? ?? false,
     );
   }
 
@@ -281,6 +288,9 @@ class PlayerState {
   final Map<String, int> gatherSkillExp;
   final Map<String, int> gatherChargesUsed;
   final Map<String, int> gatherRespawnSteps;
+  final String characterName;
+  final HeroGender gender;
+  final bool hasCreatedCharacter;
 
   HexCoord get playerHex => HexCoord(playerHexQ, playerHexR);
 
@@ -327,6 +337,9 @@ class PlayerState {
     Map<String, int>? gatherSkillExp,
     Map<String, int>? gatherChargesUsed,
     Map<String, int>? gatherRespawnSteps,
+    String? characterName,
+    HeroGender? gender,
+    bool? hasCreatedCharacter,
   }) {
     return PlayerState(
       lv: lv ?? this.lv,
@@ -360,6 +373,9 @@ class PlayerState {
       gatherSkillExp: gatherSkillExp ?? this.gatherSkillExp,
       gatherChargesUsed: gatherChargesUsed ?? this.gatherChargesUsed,
       gatherRespawnSteps: gatherRespawnSteps ?? this.gatherRespawnSteps,
+      characterName: characterName ?? this.characterName,
+      gender: gender ?? this.gender,
+      hasCreatedCharacter: hasCreatedCharacter ?? this.hasCreatedCharacter,
     );
   }
 
@@ -399,6 +415,9 @@ class PlayerState {
       'gather_skill_exp': gatherSkillExp,
       'gather_charges_used': gatherChargesUsed,
       'gather_respawn_steps': gatherRespawnSteps,
+      'character_name': characterName,
+      'gender': gender.jsonValue,
+      'has_created_character': hasCreatedCharacter,
     };
   }
 }

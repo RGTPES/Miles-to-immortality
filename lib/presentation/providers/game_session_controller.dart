@@ -956,6 +956,36 @@ class GameSessionController extends AsyncNotifier<GameSessionState> {
     );
   }
 
+  /// Persists the player's chosen [characterName] and [gender] from the
+  /// Character Creation screen while keeping all existing progression intact.
+  /// Returns `false` if the normalized name length is outside `2..16`.
+  Future<bool> completeCharacterCreation({
+    required String characterName,
+    required HeroGender gender,
+  }) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      return false;
+    }
+    final cleaned = characterName.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (cleaned.length < 2 || cleaned.length > 16) {
+      return false;
+    }
+    final nextPlayer = current.player.copyWith(
+      characterName: cleaned,
+      gender: gender,
+      hasCreatedCharacter: true,
+    );
+    await _commitPlayerState(
+      current: current,
+      nextPlayer: nextPlayer,
+      message: '',
+      persist: true,
+      showSnackbar: false,
+    );
+    return true;
+  }
+
   Future<void> _commitPlayerState({
     required GameSessionState current,
     required PlayerState nextPlayer,

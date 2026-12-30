@@ -9,6 +9,7 @@ import 'package:miles_to_immortality/presentation/widgets/hero_pixel_avatar.dart
 class HeroMapToken extends StatelessWidget {
   const HeroMapToken({
     super.key,
+    this.gender = HeroGender.male,
     this.weaponItemId,
     this.armorItemId,
     this.diameter = 42.0,
@@ -16,6 +17,8 @@ class HeroMapToken extends StatelessWidget {
     this.showShadow = true,
     this.hopOffset = 0.0,
   });
+
+  final HeroGender gender;
 
   final String? weaponItemId;
   final String? armorItemId;
@@ -91,7 +94,7 @@ class HeroMapToken extends StatelessWidget {
                 ),
               ),
               child: Image.asset(
-                HeroAppearance.portraitAsset,
+                HeroAppearance.portraitAssetFor(gender),
                 fit: BoxFit.cover,
                 filterQuality: FilterQuality.medium,
                 errorBuilder: (_, _, _) => OverflowBox(

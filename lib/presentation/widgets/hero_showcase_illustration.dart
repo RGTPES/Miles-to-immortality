@@ -13,12 +13,15 @@ import 'package:miles_to_immortality/domain/models/models.dart';
 class HeroShowcaseIllustration extends StatefulWidget {
   const HeroShowcaseIllustration({
     super.key,
+    this.gender = HeroGender.male,
     this.width = 152,
     this.height = 224,
     this.animate = true,
     this.framed = false,
     this.breathDuration = const Duration(milliseconds: 900),
   });
+
+  final HeroGender gender;
 
   final double width;
   final double height;
@@ -81,7 +84,7 @@ class _HeroShowcaseIllustrationState extends State<HeroShowcaseIllustration> {
       child: Transform.translate(
         offset: Offset(0, _inhale ? -1.5 : 0.0),
         child: Image.asset(
-          HeroAppearance.showcaseIllustrationAsset,
+          HeroAppearance.showcaseIllustrationAssetFor(widget.gender),
           key: const Key('hero_showcase_image'),
           filterQuality: FilterQuality.medium,
           gaplessPlayback: true,

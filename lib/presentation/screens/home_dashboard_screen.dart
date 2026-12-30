@@ -121,8 +121,9 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
-                      const HeroShowcaseIllustration(
-                        key: Key('home_hero_avatar'),
+                      HeroShowcaseIllustration(
+                        key: const Key('home_hero_avatar'),
+                        gender: player.gender,
                         width: 52,
                         height: 76,
                         framed: true,
@@ -132,6 +133,18 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
+                            if (player.characterName.trim().isNotEmpty) ...<Widget>[
+                              Text(
+                                player.characterName.trim(),
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: AppColors.bronzeBorder,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                            ],
                             Text(
                               levelInfo.realmName,
                               style: theme.textTheme.headlineSmall,

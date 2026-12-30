@@ -7,6 +7,7 @@ import 'package:miles_to_immortality/core/constants/app_theme.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/core/services/health_step_service.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
+import 'package:miles_to_immortality/presentation/screens/character_creation_screen.dart';
 import 'package:miles_to_immortality/presentation/screens/main_navigation_shell.dart';
 import 'package:miles_to_immortality/presentation/widgets/debug_step_simulator_panel.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
@@ -77,10 +78,19 @@ class _SplashPermissionScreenState
       widget.onEnterGame!();
       return;
     }
+    final hasCreatedCharacter = ref
+            .read(gameSessionControllerProvider)
+            .asData
+            ?.value
+            .player
+            .hasCreatedCharacter ??
+        false;
     unawaited(
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => const MainNavigationShell(),
+          builder: (_) => hasCreatedCharacter
+              ? const MainNavigationShell()
+              : const CharacterCreationScreen(),
         ),
       ),
     );

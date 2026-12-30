@@ -810,6 +810,7 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
                                 child: IgnorePointer(
                                   child: HeroMapWalker(
                                     key: const Key('world_map_hero_avatar'),
+                                    gender: player.gender,
                                     weaponItemId:
                                         player.equippedItems[EquipSlot.weapon],
                                     armorItemId:

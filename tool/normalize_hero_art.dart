@@ -522,18 +522,28 @@ void _writeQaSheet({
 void main(List<String> args) {
   String? srcDir;
   String? qaPath;
+  var gender = 'male';
   for (var i = 0; i < args.length; i++) {
     if (args[i] == '--src' && i + 1 < args.length) {
       srcDir = args[++i];
     } else if (args[i] == '--qa' && i + 1 < args.length) {
       qaPath = args[++i];
+    } else if (args[i] == '--gender' && i + 1 < args.length) {
+      gender = args[++i].toLowerCase();
     }
   }
-  if (srcDir == null) {
-    stderr.writeln('Usage: dart run tool/normalize_hero_art.dart --src <dir> [--qa <out.png>]');
+  if (srcDir == null || (gender != 'male' && gender != 'female')) {
+    stderr.writeln(
+      'Usage: dart run tool/normalize_hero_art.dart --src <dir> [--gender male|female] [--qa <out.png>]',
+    );
     exitCode = 1;
     return;
   }
+
+  final isFemale = gender == 'female';
+  final portraitName = isFemale ? 'hero_female_portrait.png' : 'hero_portrait.png';
+  final showcaseName = isFemale ? 'hero_female_showcase.png' : 'hero_showcase.png';
+  final chibiPrefix = isFemale ? 'chibi_female' : 'chibi';
 
   const outDir = 'assets/images/hero';
   Directory(outDir).createSync(recursive: true);
@@ -541,14 +551,14 @@ void main(List<String> args) {
   // 1. Portrait (128x128 smooth)
   final avatarRaw = _decodePng(File('$srcDir/avatar.png').readAsBytesSync());
   final portrait = _areaDownscaleSmooth(avatarRaw, 128, 128);
-  File('$outDir/hero_portrait.png').writeAsBytesSync(_encodePng(portrait));
+  File('$outDir/$portraitName').writeAsBytesSync(_encodePng(portrait));
 
   // 2. Full-body showcase illustration (256x384 smooth transparent)
   final fullbodyRaw = _decodePng(File('$srcDir/fullbody.png').readAsBytesSync());
   _chromaKeyAndDespill(fullbodyRaw, smoothEdge: true);
   _removeTinyNoiseComponents(fullbodyRaw, minPixels: 300);
   final showcase = _placeSmoothFit(fullbodyRaw, targetW: 256, targetH: 384, marginY: 6);
-  File('$outDir/hero_showcase.png').writeAsBytesSync(_encodePng(showcase));
+  File('$outDir/$showcaseName').writeAsBytesSync(_encodePng(showcase));
 
   // 3. Chibi 2x2 sheet -> 48x64 pixel-art normalized frames with unified scale
   final sheetRaw = _decodePng(File('$srcDir/chibi_sheet.png').readAsBytesSync());
@@ -621,18 +631,18 @@ void main(List<String> args) {
   );
   final walk3 = walk1;
 
-  File('$outDir/chibi_idle_0.png').writeAsBytesSync(_encodePng(idle0));
-  File('$outDir/chibi_idle_1.png').writeAsBytesSync(_encodePng(idle1));
-  File('$outDir/chibi_walk_0.png').writeAsBytesSync(_encodePng(walk0));
-  File('$outDir/chibi_walk_1.png').writeAsBytesSync(_encodePng(walk1));
-  File('$outDir/chibi_walk_2.png').writeAsBytesSync(_encodePng(walk2));
-  File('$outDir/chibi_walk_3.png').writeAsBytesSync(_encodePng(walk3));
+  File('$outDir/${chibiPrefix}_idle_0.png').writeAsBytesSync(_encodePng(idle0));
+  File('$outDir/${chibiPrefix}_idle_1.png').writeAsBytesSync(_encodePng(idle1));
+  File('$outDir/${chibiPrefix}_walk_0.png').writeAsBytesSync(_encodePng(walk0));
+  File('$outDir/${chibiPrefix}_walk_1.png').writeAsBytesSync(_encodePng(walk1));
+  File('$outDir/${chibiPrefix}_walk_2.png').writeAsBytesSync(_encodePng(walk2));
+  File('$outDir/${chibiPrefix}_walk_3.png').writeAsBytesSync(_encodePng(walk3));
 
   stdout.writeln(
-    'Normalized v2.9 hero art: '
-    'portrait=128x128 (${(File('$outDir/hero_portrait.png').lengthSync() / 1024).toStringAsFixed(1)} KB), '
-    'showcase=256x384 (${(File('$outDir/hero_showcase.png').lengthSync() / 1024).toStringAsFixed(1)} KB), '
-    'chibi=6x 48x64 (unifiedScale=${unifiedScale.toStringAsFixed(4)})',
+    'Normalized hero art ($gender): '
+    '$portraitName=128x128 (${(File('$outDir/$portraitName').lengthSync() / 1024).toStringAsFixed(1)} KB), '
+    '$showcaseName=256x384 (${(File('$outDir/$showcaseName').lengthSync() / 1024).toStringAsFixed(1)} KB), '
+    '$chibiPrefix=6x 48x64 (unifiedScale=${unifiedScale.toStringAsFixed(4)})',
   );
 
   if (qaPath != null) {

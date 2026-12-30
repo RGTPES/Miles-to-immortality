@@ -119,7 +119,9 @@ class CombatModal extends ConsumerWidget {
                 children: <Widget>[
                   Expanded(
                     child: _CombatantStatsCard(
-                      title: GameMessages.combatPlayerLabel,
+                      title: session.player.characterName.trim().isNotEmpty
+                          ? session.player.characterName.trim()
+                          : GameMessages.combatPlayerLabel,
                       hpLine: GameMessages.combatHpRatio(
                         result.state.currentHp,
                         derived.maxHp,
@@ -130,8 +132,9 @@ class CombatModal extends ConsumerWidget {
                         derived.spd,
                       ),
                       accentColor: AppColors.jadeAccent,
-                      leadingAvatar: const HeroMapToken(
-                        key: Key('combat_hero_avatar'),
+                      leadingAvatar: HeroMapToken(
+                        key: const Key('combat_hero_avatar'),
+                        gender: session.player.gender,
                         diameter: 44,
                         showShadow: false,
                       ),

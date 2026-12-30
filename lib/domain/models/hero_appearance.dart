@@ -1,7 +1,20 @@
 import 'item_definition.dart';
 
-/// Pure-Dart resolver mapping equipped weapon/armor/accessory item IDs
-/// to bundled 2D pixel sprite asset paths (`assets/images/hero/`).
+/// Selectable protagonist gender (`male` / `female`) persisted in [PlayerState].
+enum HeroGender {
+  male('male'),
+  female('female');
+
+  const HeroGender(this.jsonValue);
+  final String jsonValue;
+
+  static HeroGender fromJson(String? value) {
+    return value == 'female' ? HeroGender.female : HeroGender.male;
+  }
+}
+
+/// Pure-Dart resolver mapping equipped weapon/armor/accessory item IDs and
+/// protagonist [HeroGender] to bundled 2D art paths (`assets/images/hero/`).
 ///
 /// Appearance changes strictly by equipped `armor` and `weapon` — never by
 /// realm level or `accessory`. Unknown non-null IDs fall back safely to real
@@ -38,6 +51,10 @@ class HeroAppearance {
   static const String portraitAsset = '$heroAssetRoot/hero_portrait.png';
   static const String showcaseIllustrationAsset =
       '$heroAssetRoot/hero_showcase.png';
+  static const String femalePortraitAsset =
+      '$heroAssetRoot/hero_female_portrait.png';
+  static const String femaleShowcaseIllustrationAsset =
+      '$heroAssetRoot/hero_female_showcase.png';
 
   static const int idleFrameCount = 4;
   static const int walkFrameCount = 4;
@@ -54,6 +71,18 @@ class HeroAppearance {
     '$heroAssetRoot/chibi_walk_1.png',
     '$heroAssetRoot/chibi_walk_2.png',
     '$heroAssetRoot/chibi_walk_3.png',
+  ];
+
+  static const List<String> femaleChibiIdleFrameAssets = <String>[
+    '$heroAssetRoot/chibi_female_idle_0.png',
+    '$heroAssetRoot/chibi_female_idle_1.png',
+  ];
+
+  static const List<String> femaleChibiWalkFrameAssets = <String>[
+    '$heroAssetRoot/chibi_female_walk_0.png',
+    '$heroAssetRoot/chibi_female_walk_1.png',
+    '$heroAssetRoot/chibi_female_walk_2.png',
+    '$heroAssetRoot/chibi_female_walk_3.png',
   ];
 
   static const List<String> bodyIdleFrameAssets = <String>[
@@ -147,14 +176,36 @@ class HeroAppearance {
     return bodyWalkFrameAssets[_normalizeWalkFrame(frameIndex)];
   }
 
-  static String chibiIdleAssetForFrame(int frameIndex) {
-    final mod = frameIndex % chibiIdleFrameCount;
-    return chibiIdleFrameAssets[mod < 0 ? mod + chibiIdleFrameCount : mod];
+  static String portraitAssetFor(HeroGender gender) {
+    return gender == HeroGender.female ? femalePortraitAsset : portraitAsset;
   }
 
-  static String chibiWalkAssetForFrame(int frameIndex) {
+  static String showcaseIllustrationAssetFor(HeroGender gender) {
+    return gender == HeroGender.female
+        ? femaleShowcaseIllustrationAsset
+        : showcaseIllustrationAsset;
+  }
+
+  static String chibiIdleAssetForFrame(
+    int frameIndex, {
+    HeroGender gender = HeroGender.male,
+  }) {
+    final frames = gender == HeroGender.female
+        ? femaleChibiIdleFrameAssets
+        : chibiIdleFrameAssets;
+    final mod = frameIndex % chibiIdleFrameCount;
+    return frames[mod < 0 ? mod + chibiIdleFrameCount : mod];
+  }
+
+  static String chibiWalkAssetForFrame(
+    int frameIndex, {
+    HeroGender gender = HeroGender.male,
+  }) {
+    final frames = gender == HeroGender.female
+        ? femaleChibiWalkFrameAssets
+        : chibiWalkFrameAssets;
     final mod = frameIndex % chibiWalkFrameCount;
-    return chibiWalkFrameAssets[mod < 0 ? mod + chibiWalkFrameCount : mod];
+    return frames[mod < 0 ? mod + chibiWalkFrameCount : mod];
   }
 
   String? armorAssetForFrame(int frameIndex, {bool walking = false}) {
@@ -215,6 +266,10 @@ class HeroAppearance {
       showcaseIllustrationAsset,
       ...chibiIdleFrameAssets,
       ...chibiWalkFrameAssets,
+      femalePortraitAsset,
+      femaleShowcaseIllustrationAsset,
+      ...femaleChibiIdleFrameAssets,
+      ...femaleChibiWalkFrameAssets,
       for (final slot in EquipSlot.values) emptySlotIconAsset(slot),
       for (final id in dedicatedArmorItemIds) ...<String>[
         '$heroAssetRoot/armor_${id}_f0.png',

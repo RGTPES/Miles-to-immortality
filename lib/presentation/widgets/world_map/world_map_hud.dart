@@ -222,6 +222,7 @@ class WorldMapHud extends StatelessWidget {
                     child: Row(
                       children: <Widget>[
                         HeroMapToken(
+                          gender: player.gender,
                           weaponItemId:
                               player.equippedItems[EquipSlot.weapon],
                           armorItemId: player.equippedItems[EquipSlot.armor],
