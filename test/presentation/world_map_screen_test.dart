@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/screens/world_map_screen.dart';
+import 'package:miles_to_immortality/presentation/widgets/world_map/carved_bronze_frame.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/hero_map_token.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/hex_layout.dart';
 
@@ -35,6 +36,8 @@ void main() {
           isA<HeroMapToken>(),
         );
         expect(find.byType(HeroMapToken), findsNWidgets(2)); // map token + HUD portrait
+        expect(find.byType(CarvedBronzeFrame), findsAtLeastNWidgets(2)); // top pill + bottom dock
+        expect(find.byKey(const Key('world_map_vignette')), findsOneWidget);
         expect(find.byKey(const Key('world_map_overview_toggle_button')), findsOneWidget);
         expect(find.byKey(const Key('world_map_recenter_button')), findsOneWidget);
         expect(find.byKey(const Key('world_map_sync_button')), findsOneWidget);
@@ -47,6 +50,7 @@ void main() {
         await tester.tap(find.byKey(const Key('world_map_overview_toggle_button')));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('world_map_hero_avatar')), findsNothing);
+        expect(find.text(GameMessages.worldMapOverviewHeader(1)), findsOneWidget);
 
         // Toggle back to Detail Mode
         await tester.tap(find.byKey(const Key('world_map_overview_toggle_button')));

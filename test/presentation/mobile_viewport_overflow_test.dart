@@ -82,6 +82,27 @@ void main() {
         tester.view.physicalSize = const Size(360, 800);
         await tester.pumpAndSettle();
 
+        // 2b. WorldMap with active TileInspectCard (adjacent NPC + route seal + CTA buttons) at 360x800 & 800x360
+        await tester.tap(find.byKey(const Key('world_map_recenter_button')));
+        await tester.pumpAndSettle();
+        final surfaceRect =
+            tester.getRect(find.byKey(const Key('world_map_tap_surface')));
+        // Hero is centered at (0,0); adjacent NPC Trưởng Thôn is directly West at (-1,0) (-62.35px)
+        await tester.tapAt(surfaceRect.center + const Offset(-62, 0));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('tile_inspect_card')), findsOneWidget);
+        expect(find.byKey(const Key('world_map_confirm_move_button')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        tester.view.physicalSize = const Size(800, 360);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.byKey(const Key('world_map_cancel_move_button')));
+        await tester.pumpAndSettle();
+        tester.view.physicalSize = const Size(360, 800);
+        await tester.pumpAndSettle();
+
         // 3. QuestsScreen at 360x800 & 800x360
         await tester.tap(find.text(GameMessages.tabQuests));
         await tester.pumpAndSettle();

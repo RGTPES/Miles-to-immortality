@@ -461,7 +461,15 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
             screenPt.dy < marginY ||
             screenPt.dy > _viewportSize.height - marginY)) {
       final scale = matrix.storage[0];
-      _jumpCameraTo(nextOffset, scale);
+      final targetTx = _viewportSize.width / 2.0 - nextOffset.dx * scale;
+      final targetTy = _viewportSize.height / 2.0 - nextOffset.dy * scale;
+      final curTx = matrix.storage[12];
+      final curTy = matrix.storage[13];
+      final dampedTx = curTx + (targetTx - curTx) * 0.22;
+      final dampedTy = curTy + (targetTy - curTy) * 0.22;
+      _transformController.value = Matrix4.identity()
+        ..translateByDouble(dampedTx, dampedTy, 0.0, 1.0)
+        ..scaleByDouble(scale, scale, scale, 1.0);
     }
   }
 
@@ -783,7 +791,7 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
                             if (!_isOverview && worldMap.tiles.isNotEmpty)
                               Positioned(
                                 left: heroWorldPos.dx - 21,
-                                top: heroWorldPos.dy - 21 - 3 + _walkHopOffset,
+                                top: heroWorldPos.dy - 21 - 3,
                                 child: IgnorePointer(
                                   child: HeroMapToken(
                                     key: const Key('world_map_hero_avatar'),
@@ -793,10 +801,29 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
                                         player.equippedItems[EquipSlot.armor],
                                     diameter: 42.0,
                                     isWalking: _isWalking,
+                                    hopOffset: _walkHopOffset,
                                   ),
                                 ),
                               ),
                           ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Subtle dark-ink tabletop vignette framing the hex world without blocking taps
+                  IgnorePointer(
+                    child: DecoratedBox(
+                      key: const Key('world_map_vignette'),
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: Alignment.center,
+                          radius: 0.92,
+                          colors: <Color>[
+                            Colors.transparent,
+                            AppColors.inkBackground.withValues(alpha: 0.0),
+                            AppColors.inkBackground.withValues(alpha: 0.42),
+                          ],
+                          stops: const <double>[0.0, 0.55, 1.0],
                         ),
                       ),
                     ),

@@ -66,10 +66,10 @@ Future<void> showPoiInteractionSheet({
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.inkBackground,
+    backgroundColor: AppColors.woodCard,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      side: BorderSide(color: AppColors.bronzeBorder, width: 1.2),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      side: BorderSide(color: AppColors.bronzeBorder, width: 1.3),
     ),
     builder: (BuildContext sheetContext) {
       final maxHeight = MediaQuery.of(sheetContext).size.height * 0.72;
@@ -79,8 +79,19 @@ Future<void> showPoiInteractionSheet({
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              const SizedBox(height: 8),
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.bronzeBorder.withValues(alpha: 0.65),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                 child: Row(
                   children: <Widget>[
                     Expanded(

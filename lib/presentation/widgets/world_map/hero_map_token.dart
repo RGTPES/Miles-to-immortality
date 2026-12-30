@@ -12,6 +12,7 @@ class HeroMapToken extends StatelessWidget {
     this.diameter = 42.0,
     this.isWalking = false,
     this.showShadow = true,
+    this.hopOffset = 0.0,
   });
 
   final String? weaponItemId;
@@ -19,6 +20,7 @@ class HeroMapToken extends StatelessWidget {
   final double diameter;
   final bool isWalking;
   final bool showShadow;
+  final double hopOffset;
 
   static const Color _goldHighlight = Color(0xFFE9C46A);
 
@@ -113,6 +115,9 @@ class HeroMapToken extends StatelessWidget {
       return medallion;
     }
 
+    final hopFactor = (hopOffset.abs() / 6.0).clamp(0.0, 1.0);
+    final shadowScale = 1.0 - hopFactor * 0.22;
+
     return SizedBox(
       width: diameter,
       height: diameter + 6,
@@ -123,17 +128,22 @@ class HeroMapToken extends StatelessWidget {
           Positioned(
             bottom: 0,
             child: Container(
-              width: diameter * 0.72,
-              height: 8,
+              width: diameter * 0.72 * shadowScale,
+              height: 8 * (1.0 - hopFactor * 0.16),
               decoration: BoxDecoration(
-                color: AppColors.inkBackground.withValues(alpha: 0.52),
+                color: AppColors.inkBackground.withValues(
+                  alpha: 0.56 - hopFactor * 0.16,
+                ),
                 borderRadius: BorderRadius.all(
-                  Radius.elliptical(diameter * 0.36, 4),
+                  Radius.elliptical(diameter * 0.36 * shadowScale, 4),
                 ),
               ),
             ),
           ),
-          medallion,
+          Transform.translate(
+            offset: Offset(0, hopOffset),
+            child: medallion,
+          ),
         ],
       ),
     );

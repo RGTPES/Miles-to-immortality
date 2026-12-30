@@ -4,10 +4,14 @@ import 'package:miles_to_immortality/core/constants/app_theme.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
+import 'package:miles_to_immortality/presentation/widgets/world_map/carved_bronze_frame.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/hero_map_token.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/tile_inspect_card.dart';
 
-/// Floating HUD overlay for `WorldMapScreen`, safe for both `360×800` portrait and `800×360` landscape.
+/// Hybrid B+C floating HUD overlay for `WorldMapScreen`:
+/// - Map-first slim top zone pill + unified single-bar bottom resource dock (Option B)
+/// - Carved bronze corner brackets & circular compass-medallion map controls (Option C)
+/// Safe for both `360×800` portrait and `800×360` landscape viewports.
 class WorldMapHud extends StatelessWidget {
   const WorldMapHud({
     super.key,
@@ -46,6 +50,8 @@ class WorldMapHud extends StatelessWidget {
   final VoidCallback? onConfirmMove;
   final VoidCallback? onCancelMove;
 
+  static const Color _goldHighlight = Color(0xFFE9C46A);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -60,297 +66,360 @@ class WorldMapHud extends StatelessWidget {
     final apRatio =
         (player.currentAp / HealthStepCalculator.maxApCapacity).clamp(0.0, 1.0);
 
-    return IgnorePointer(
-      ignoring: false,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          // Top-left zone header chip
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: Container(
-                constraints: const BoxConstraints(maxWidth: 260),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(
-                  color: AppColors.woodCard.withValues(alpha: 0.92),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.bronzeBorder, width: 1.2),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      GameMessages.worldMapZoneHeader(zoneName, player.lv),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: AppColors.parchmentText,
-                        fontWeight: FontWeight.w700,
+    final headerText = isOverview
+        ? GameMessages.worldMapOverviewHeader(player.lv)
+        : GameMessages.worldMapZoneHeader(zoneName, player.lv);
+    final subtitleText =
+        isOverview ? GameMessages.worldMapOverviewSubtitle : activeMainQuestTitle;
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints outer) {
+        final isLandscapeCompact = outer.maxHeight < 460;
+        final compact = outer.maxWidth < 430;
+        final showSubtitle =
+            subtitleText != null && subtitleText.isNotEmpty && !isLandscapeCompact;
+
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            // Top bar: slim carved bronze zone pill (left) + circular compass controls (right)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Flexible(
+                    child: CarvedBronzeFrame(
+                      borderRadius: 10,
+                      cornerLength: 5.5,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? 10 : 12,
+                        vertical: isLandscapeCompact ? 5 : 6,
                       ),
-                    ),
-                    if (activeMainQuestTitle != null)
-                      Text(
-                        activeMainQuestTitle!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppColors.bronzeBorder,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: compact ? 225 : 265,
                         ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // Bottom controls cluster
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                // Rich tile/POI inspection card (shown when tapping any tile, near or far)
-                if (inspectCard != null) ...<Widget>[
-                  inspectCard!,
-                  const SizedBox(height: 8),
-                ] else if (previewPlan != null &&
-                    previewPlan!.reachable &&
-                    previewPlan!.steps.isNotEmpty) ...<Widget>[
-                  _MoveConfirmBar(
-                    plan: previewPlan!,
-                    canAfford: player.stepBank >= previewPlan!.totalStepCost,
-                    isMoving: isMoving,
-                    onConfirm: onConfirmMove,
-                    onCancel: onCancelMove,
-                  ),
-                  const SizedBox(height: 8),
-                ],
-
-                // Quick map action buttons aligned above bottom-right card
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: <Widget>[
-                    _MapIconActionButton(
-                      key: const Key('world_map_recenter_button'),
-                      icon: Icons.my_location,
-                      tooltip: GameMessages.worldMapRecenterButton,
-                      onPressed: onRecenter,
-                    ),
-                    const SizedBox(width: 8),
-                    _MapIconActionButton(
-                      key: const Key('world_map_overview_toggle_button'),
-                      icon: isOverview ? Icons.zoom_in_map : Icons.map_outlined,
-                      tooltip: isOverview
-                          ? GameMessages.worldMapDetailButton
-                          : GameMessages.worldMapOverviewButton,
-                      onPressed: onToggleOverview,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-
-                // Two floating bottom HUD cards (Avatar/HP/EXP + Steps/AP/Sync)
-                LayoutBuilder(
-                  builder: (BuildContext context, BoxConstraints constraints) {
-                    final compact = constraints.maxWidth < 430;
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: <Widget>[
-                        Expanded(
-                          flex: compact ? 11 : 10,
-                          child: _HudBox(
-                            child: Row(
-                              children: <Widget>[
-                                HeroMapToken(
-                                  weaponItemId:
-                                      player.equippedItems[EquipSlot.weapon],
-                                  armorItemId:
-                                      player.equippedItems[EquipSlot.armor],
-                                  diameter: compact ? 44 : 50,
-                                  showShadow: false,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: <Widget>[
-                                      _MiniGauge(
-                                        label:
-                                            '${player.currentHp}/${derivedStats.maxHp}',
-                                        value: hpRatio,
-                                        color: AppColors.cinnabarAccent,
-                                      ),
-                                      const SizedBox(height: 5),
-                                      _MiniGauge(
-                                        label: nextLevelRequiredExp > 0
-                                            ? '${player.currentExp}/$nextLevelRequiredExp'
-                                            : '${player.currentExp}',
-                                        value: expRatio,
-                                        color: AppColors.jadeAccent,
-                                      ),
-                                    ],
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isOverview
+                                    ? _goldHighlight
+                                    : (activeMainQuestTitle != null
+                                        ? AppColors.cinnabarAccent
+                                        : _goldHighlight),
+                                boxShadow: const <BoxShadow>[
+                                  BoxShadow(
+                                    color: Color(0x66E9C46A),
+                                    blurRadius: 4,
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          flex: compact ? 13 : 12,
-                          child: _HudBox(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                _LabeledGauge(
-                                  title: GameMessages.worldMapStepBankShortLabel,
-                                  valueText:
-                                      '${player.stepBank}/${HealthStepCalculator.maxStepBank}',
-                                  ratio: stepRatio,
-                                  color: AppColors.bronzeBorder,
-                                ),
-                                const SizedBox(height: 4),
-                                _LabeledGauge(
-                                  title: GameMessages.worldMapApShortLabel,
-                                  valueText:
-                                      '${player.currentAp}/${HealthStepCalculator.maxApCapacity}',
-                                  ratio: apRatio,
-                                  color: AppColors.jadeAccent,
-                                ),
-                                const SizedBox(height: 6),
-                                Row(
-                                  children: <Widget>[
-                                    Expanded(
-                                      child: SizedBox(
-                                        height: 28,
-                                        child: OutlinedButton(
-                                          key: const Key('world_map_sync_button'),
-                                          style: OutlinedButton.styleFrom(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                            ),
-                                            side: const BorderSide(
-                                              color: AppColors.bronzeBorder,
-                                            ),
-                                          ),
-                                          onPressed:
-                                              isSyncing ? null : onSyncSteps,
-                                          child: Text(
-                                            GameMessages.worldMapSyncShortButton,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: theme.textTheme.labelSmall
-                                                ?.copyWith(
-                                              color: AppColors.parchmentText,
-                                            ),
-                                          ),
-                                        ),
+                            const SizedBox(width: 7),
+                            Flexible(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    headerText,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.labelMedium?.copyWith(
+                                      color: AppColors.parchmentText,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: compact ? 12 : 13,
+                                    ),
+                                  ),
+                                  if (showSubtitle)
+                                    Text(
+                                      subtitleText,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color: AppColors.bronzeBorder,
+                                        fontSize: 10,
                                       ),
                                     ),
-                                    if (kDebugMode) ...<Widget>[
-                                      const SizedBox(width: 6),
-                                      SizedBox(
-                                        height: 28,
-                                        child: ElevatedButton(
-                                          key: const Key(
-                                            'world_map_debug_add_1k_button',
-                                          ),
-                                          style: ElevatedButton.styleFrom(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                            ),
-                                            backgroundColor:
-                                                AppColors.bronzeBorder,
-                                            foregroundColor:
-                                                AppColors.inkBackground,
-                                          ),
-                                          onPressed: onDebugAddSteps,
-                                          child: const Text(
-                                            GameMessages.worldMapDebugAdd1kButton,
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      _CompassMedallionButton(
+                        key: const Key('world_map_recenter_button'),
+                        icon: Icons.my_location,
+                        tooltip: GameMessages.worldMapRecenterButton,
+                        size: isLandscapeCompact ? 36 : 40,
+                        onPressed: onRecenter,
+                      ),
+                      const SizedBox(height: 6),
+                      _CompassMedallionButton(
+                        key: const Key('world_map_overview_toggle_button'),
+                        icon: isOverview
+                            ? Icons.zoom_in_map
+                            : Icons.map_outlined,
+                        tooltip: isOverview
+                            ? GameMessages.worldMapDetailButton
+                            : GameMessages.worldMapOverviewButton,
+                        size: isLandscapeCompact ? 36 : 40,
+                        highlight: isOverview,
+                        onPressed: onToggleOverview,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            // Bottom cluster: contextual TileInspectCard + unified single-bar resource dock
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (inspectCard != null) ...<Widget>[
+                    inspectCard!,
+                    const SizedBox(height: 6),
+                  ] else if (previewPlan != null &&
+                      previewPlan!.reachable &&
+                      previewPlan!.steps.isNotEmpty) ...<Widget>[
+                    _MoveConfirmBar(
+                      plan: previewPlan!,
+                      canAfford: player.stepBank >= previewPlan!.totalStepCost,
+                      isMoving: isMoving,
+                      onConfirm: onConfirmMove,
+                      onCancel: onCancelMove,
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+
+                  // Unified single-bar bottom resource dock (Option B layout + Option C carved bronze frame)
+                  CarvedBronzeFrame(
+                    borderRadius: 11,
+                    cornerLength: 6.0,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? 7 : 10,
+                      vertical: compact ? 5 : 6,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        HeroMapToken(
+                          weaponItemId:
+                              player.equippedItems[EquipSlot.weapon],
+                          armorItemId: player.equippedItems[EquipSlot.armor],
+                          diameter: compact ? 36 : 42,
+                          showShadow: false,
+                        ),
+                        SizedBox(width: compact ? 6 : 8),
+                        // HP & EXP micro-gauges
+                        Expanded(
+                          flex: compact ? 5 : 6,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              _CompactGaugeRow(
+                                label: GameMessages.worldMapHpCompactLabel,
+                                valueText:
+                                    '${player.currentHp}/${derivedStats.maxHp}',
+                                ratio: hpRatio,
+                                color: AppColors.cinnabarAccent,
+                                compact: compact,
+                              ),
+                              const SizedBox(height: 4),
+                              _CompactGaugeRow(
+                                label: GameMessages.worldMapExpCompactLabel,
+                                valueText: nextLevelRequiredExp > 0
+                                    ? '${player.currentExp}/$nextLevelRequiredExp'
+                                    : '${player.currentExp}',
+                                ratio: expRatio,
+                                color: AppColors.jadeAccent,
+                                compact: compact,
+                              ),
+                            ],
+                          ),
+                        ),
+                        _VerticalBronzeDivider(height: compact ? 28 : 32),
+                        // Step bank counter
+                        Expanded(
+                          flex: compact ? 3 : 3,
+                          child: _CounterColumn(
+                            valueText: '${player.stepBank}',
+                            label: GameMessages.worldMapStepBankShortLabel,
+                            ratio: stepRatio,
+                            valueColor: AppColors.parchmentText,
+                            accentColor: AppColors.bronzeBorder,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        // Action points counter
+                        Expanded(
+                          flex: 2,
+                          child: _CounterColumn(
+                            valueText: '${player.currentAp}',
+                            label: GameMessages.worldMapApCompactLabel,
+                            ratio: apRatio,
+                            valueColor: AppColors.jadeAccent,
+                            accentColor: AppColors.jadeAccent,
+                          ),
+                        ),
+                        SizedBox(width: compact ? 5 : 7),
+                        // Compact Sync icon button
+                        Tooltip(
+                          message: GameMessages.worldMapSyncShortButton,
+                          child: Material(
+                            color: AppColors.inkBackground,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: const BorderSide(
+                                color: AppColors.bronzeBorder,
+                                width: 1.1,
+                              ),
+                            ),
+                            child: InkWell(
+                              key: const Key('world_map_sync_button'),
+                              borderRadius: BorderRadius.circular(8),
+                              onTap: isSyncing ? null : onSyncSteps,
+                              child: SizedBox(
+                                width: compact ? 32 : 34,
+                                height: compact ? 32 : 34,
+                                child: isSyncing
+                                    ? const Padding(
+                                        padding: EdgeInsets.all(8),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
                                         ),
+                                      )
+                                    : Icon(
+                                        Icons.sync,
+                                        size: compact ? 17 : 18,
+                                        color: AppColors.parchmentText,
                                       ),
-                                    ],
-                                  ],
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
+                        if (kDebugMode) ...<Widget>[
+                          const SizedBox(width: 4),
+                          SizedBox(
+                            height: compact ? 30 : 32,
+                            child: ElevatedButton(
+                              key: const Key('world_map_debug_add_1k_button'),
+                              style: ElevatedButton.styleFrom(
+                                minimumSize: const Size(0, 30),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: compact ? 5 : 7,
+                                ),
+                                backgroundColor: AppColors.bronzeBorder,
+                                foregroundColor: AppColors.inkBackground,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(7),
+                                ),
+                              ),
+                              onPressed: onDebugAddSteps,
+                              child: Text(
+                                GameMessages.worldMapDebugAdd1kButton,
+                                style: TextStyle(
+                                  fontSize: compact ? 9.5 : 10.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
-                    );
-                  },
-                ),
-              ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 }
 
-class _HudBox extends StatelessWidget {
-  const _HudBox({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: AppColors.woodCard.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.bronzeBorder, width: 1.2),
-      ),
-      child: child,
-    );
-  }
-}
-
-class _MapIconActionButton extends StatelessWidget {
-  const _MapIconActionButton({
+class _CompassMedallionButton extends StatelessWidget {
+  const _CompassMedallionButton({
     super.key,
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.size = 40.0,
+    this.highlight = false,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
+  final double size;
+  final bool highlight;
+
+  static const Color _goldHighlight = Color(0xFFE9C46A);
 
   @override
   Widget build(BuildContext context) {
+    final rimColor = highlight ? AppColors.jadeAccent : AppColors.bronzeBorder;
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: AppColors.woodCard.withValues(alpha: 0.94),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: const BorderSide(color: AppColors.bronzeBorder, width: 1.2),
-        ),
+        color: Colors.transparent,
+        shape: const CircleBorder(),
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          customBorder: const CircleBorder(),
           onTap: onPressed,
-          child: SizedBox(
-            width: 38,
-            height: 38,
-            child: Icon(icon, size: 20, color: AppColors.parchmentText),
+          child: Container(
+            width: size,
+            height: size,
+            padding: const EdgeInsets.all(2.0),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: <Color>[
+                  highlight ? AppColors.jadeAccent : _goldHighlight,
+                  rimColor,
+                  const Color(0xFF5D4B30),
+                ],
+              ),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: AppColors.inkBackground.withValues(alpha: 0.7),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.woodCard.withValues(alpha: 0.96),
+              ),
+              child: Icon(
+                icon,
+                size: size * 0.48,
+                color: highlight ? AppColors.jadeAccent : AppColors.parchmentText,
+              ),
+            ),
           ),
         ),
       ),
@@ -358,60 +427,38 @@ class _MapIconActionButton extends StatelessWidget {
   }
 }
 
-class _MiniGauge extends StatelessWidget {
-  const _MiniGauge({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
+class _VerticalBronzeDivider extends StatelessWidget {
+  const _VerticalBronzeDivider({required this.height});
 
-  final String label;
-  final double value;
-  final Color color;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: <Widget>[
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 10,
-            color: AppColors.parchmentText,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 2),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(3),
-          child: LinearProgressIndicator(
-            value: value,
-            minHeight: 5,
-            backgroundColor: AppColors.inkBackground,
-            valueColor: AlwaysStoppedAnimation<Color>(color),
-          ),
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Container(
+        width: 1,
+        height: height,
+        color: AppColors.bronzeBorder.withValues(alpha: 0.45),
+      ),
     );
   }
 }
 
-class _LabeledGauge extends StatelessWidget {
-  const _LabeledGauge({
-    required this.title,
+class _CompactGaugeRow extends StatelessWidget {
+  const _CompactGaugeRow({
+    required this.label,
     required this.valueText,
     required this.ratio,
     required this.color,
+    required this.compact,
   });
 
-  final String title;
+  final String label;
   final String valueText;
   final double ratio;
   final Color color;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -422,30 +469,33 @@ class _LabeledGauge extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Flexible(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 10,
-                  color: AppColors.bronzeBorder,
-                  fontWeight: FontWeight.w600,
-                ),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: compact ? 8.5 : 9.5,
+                color: color,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.2,
               ),
             ),
-            Text(
-              valueText,
-              maxLines: 1,
-              style: const TextStyle(
-                fontSize: 10,
-                color: AppColors.parchmentText,
-                fontWeight: FontWeight.w700,
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  valueText,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: compact ? 9.5 : 10.5,
+                    color: AppColors.parchmentText,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 1.5),
         ClipRRect(
           borderRadius: BorderRadius.circular(3),
           child: LinearProgressIndicator(
@@ -453,6 +503,67 @@ class _LabeledGauge extends StatelessWidget {
             minHeight: 4,
             backgroundColor: AppColors.inkBackground,
             valueColor: AlwaysStoppedAnimation<Color>(color),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CounterColumn extends StatelessWidget {
+  const _CounterColumn({
+    required this.valueText,
+    required this.label,
+    required this.ratio,
+    required this.valueColor,
+    required this.accentColor,
+  });
+
+  final String valueText;
+  final String label;
+  final double ratio;
+  final Color valueColor;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: <Widget>[
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            valueText,
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: valueColor,
+              fontWeight: FontWeight.w800,
+              height: 1.05,
+            ),
+          ),
+        ),
+        const SizedBox(height: 1),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 9,
+            color: accentColor,
+            fontWeight: FontWeight.w600,
+            height: 1.05,
+          ),
+        ),
+        const SizedBox(height: 2.5),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: LinearProgressIndicator(
+            value: ratio,
+            minHeight: 2.5,
+            backgroundColor: AppColors.inkBackground,
+            valueColor: AlwaysStoppedAnimation<Color>(accentColor),
           ),
         ),
       ],
@@ -477,16 +588,11 @@ class _MoveConfirmBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.woodCard.withValues(alpha: 0.96),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: canAfford ? AppColors.jadeAccent : AppColors.cinnabarAccent,
-          width: 1.4,
-        ),
-      ),
+    return CarvedBronzeFrame(
+      borderRadius: 10,
+      borderColor: canAfford ? AppColors.jadeAccent : AppColors.cinnabarAccent,
+      cornerLength: 5.5,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       child: Row(
         children: <Widget>[
           Expanded(
@@ -501,8 +607,9 @@ class _MoveConfirmBar extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color:
-                    canAfford ? AppColors.parchmentText : AppColors.cinnabarAccent,
+                color: canAfford
+                    ? AppColors.parchmentText
+                    : AppColors.cinnabarAccent,
               ),
             ),
           ),

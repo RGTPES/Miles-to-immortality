@@ -197,18 +197,19 @@ _Canvas _makeHexTile({
   const hh = _hexHh;
   final depth = isWater ? 5 : _skirtDepth;
 
-  // 1. Extruded 2.5D bottom cliff/earth skirt directly under lower hex edges
+  // 1. Extruded 2.5D bottom cliff/earth skirt directly under lower hex edges with layered geological strata
   for (var y = 0; y < _tileH; y++) {
     for (var x = 0; x < _tileW; x++) {
       if (_inPointyHex(x + 0.5, y + 0.5, cx, cy, hw, hh)) continue;
       for (var d = 1; d <= depth; d++) {
         if (_inPointyHex(x + 0.5, y + 0.5 - d, cx, cy, hw, hh)) {
           final isLeftFace = x < cx;
-          final baseSkirt = isLeftFace ? rimColor.shift(6) : rimColor.shift(-10);
-          final verticalShade = d > depth - 2 ? -18 : (d > depth ~/ 2 ? -7 : 0);
-          final strata = ((y % 4 == 0) ? -5 : 0);
+          final baseSkirt = isLeftFace ? rimColor.shift(8) : rimColor.shift(-12);
+          final verticalShade = d > depth - 2 ? -22 : (d > depth ~/ 2 ? -9 : (d == 1 ? 7 : 0));
+          final strata = d == 3 || d == 7 ? -7 : ((d == 2 && isLeftFace) ? 5 : 0);
+          final fissure = !isWater && ((_hash(x ~/ 2, 0, seed + 31) % 13 == 0) && d > 2 && d < depth - 1) ? -8 : 0;
           final n = (_hash(x, y, seed + 17) % 5) - 2;
-          c.set(x, y, baseSkirt.shift(verticalShade + strata + n));
+          c.set(x, y, baseSkirt.shift(verticalShade + strata + fissure + n));
           break;
         }
       }
@@ -270,13 +271,19 @@ _Canvas _makeHexTile({
           col = col.shift(11);
         } else if (localY == rowH - 1) {
           col = col.shift(-7);
+        } else {
+          final slabVar = ((_hash(x ~/ 14, rowIdx, seed + 5) % 9) - 4);
+          final pebble = (_hash(x, y, seed + 23) % 37 == 0) ? -9 : 0;
+          col = col.shift(slabVar + pebble);
         }
       } else if (hasPathTint) {
-        final n = _hash(x, y, seed) % 29;
+        final n = _hash(x, y, seed) % 23;
         if (n == 0) {
-          col = col.mix(_Rgba.hex(0xFFAD996E), 0.55);
-        } else if (n == 11) {
-          col = col.shift(7);
+          col = col.mix(_Rgba.hex(0xFF9F8962), 0.60);
+        } else if (n == 7) {
+          col = col.shift(8);
+        } else if (n == 15) {
+          col = col.shift(-8);
         }
       } else if (isBridge) {
         final plank = y % 6 == 0;
@@ -835,6 +842,7 @@ Map<String, _Canvas> _buildPois() => <String, _Canvas>{
     };
 
 void main(List<String> args) {
+  final terrainsOnly = args.contains('--terrains-only');
   final outDir = Directory('assets/images/world')..createSync(recursive: true);
   final terrains = _buildTerrains();
   final props = _buildProps();
@@ -853,11 +861,13 @@ void main(List<String> args) {
   }
 
   writeAll(terrains);
-  writeAll(props);
-  writeAll(pois);
+  if (!terrainsOnly) {
+    writeAll(props);
+    writeAll(pois);
+  }
 
   stdout.writeln(
-    'Generated $fileCount world PNG assets (${(totalBytes / 1024).toStringAsFixed(1)} KB total).',
+    'Generated $fileCount world PNG assets (${(totalBytes / 1024).toStringAsFixed(1)} KB total)${terrainsOnly ? ' [terrains-only]' : ''}.',
   );
 
   final previewIdx = args.indexOf('--preview');

@@ -31,6 +31,18 @@ class GameMessages {
   static const String worldMapDebugAdd1kButton = '+1k QA';
   static const String worldMapStepBankShortLabel = 'Bước';
   static const String worldMapApShortLabel = 'Hành Lực';
+  static const String worldMapHpCompactLabel = 'HP';
+  static const String worldMapExpCompactLabel = 'EXP';
+  static const String worldMapApCompactLabel = 'AP';
+  static const String worldMapRecenterShortLabel = 'Định vị';
+  static const String worldMapOverviewShortLabel = 'Toàn Cảnh';
+  static const String worldMapDetailShortLabel = 'Cận Cảnh';
+  static const String worldMapOverviewSubtitle = '9 khu vực · Toàn cảnh Vùng 1';
+
+  static String worldMapOverviewHeader(int lv) => 'Biên Hoang Chi Địa · Lv $lv';
+
+  static String tileInspectRouteSeal(int stepsCount, int cost) =>
+      '$stepsCount ô • $cost bước';
   static const String worldMapGateLockedNotice =
       'Lối đi đang bị phong tỏa. Hoàn thành nhiệm vụ liên quan để mở cổng.';
   static const String worldMapUnseenTileNotice =

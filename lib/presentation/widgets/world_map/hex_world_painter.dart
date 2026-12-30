@@ -55,13 +55,15 @@ class HexWorldPainter extends CustomPainter {
   final bool isSelectedBlocked;
   final MapFocusTarget? focusTarget;
 
-  static const Color _fogShrouded = Color(0x740D1920);
-  static const Color _fogUnseen = Color(0xA60B151C);
+  static const Color _fogShrouded = Color(0x640D1920);
+  static const Color _fogUnseen = Color(0xA8091218);
   static const Color _goldHighlight = Color(0xFFE9C46A);
+  static const Color _lanternAmber = Color(0xFFC87D32);
   static const Color _bronzeBorderLight = Color(0xFFC2A36B);
   static const Color _roadBorder = Color(0xFF786342);
   static const Color _roadCore = Color(0xFFD6C39A);
   static const Color _waterFoam = Color(0xB8C7F5F4);
+  static const Color _waterShimmer = Color(0x61DDF8F7);
 
   static const List<HexCoord> _hexEdgeDirs = <HexCoord>[
     HexCoord(1, 0), // edge 0 -> 1 (E)
@@ -137,7 +139,7 @@ class HexWorldPainter extends CustomPainter {
         canvas.drawPath(hexPath, strokePaint);
       }
 
-      // Subtle shoreline foam highlight along water edges bordering land
+      // Subtle shoreline foam highlight along water edges bordering land + animated shimmer
       if (tile.terrain == HexTerrain.water) {
         final foamCenter = Offset(center.dx, center.dy + 5.0);
         final insetCorners = HexLayout.hexCorners(
@@ -155,11 +157,32 @@ class HexWorldPainter extends CustomPainter {
             canvas.drawLine(insetCorners[i], insetCorners[(i + 1) % 6], foamPaint);
           }
         }
+        if (revealedKeys.contains(tile.key)) {
+          final phase = ((tile.q * 7 + tile.r * 13) % 10) / 10.0;
+          final drift = math.sin((pulseValue + phase) * math.pi * 2) * 4.5;
+          final shimmerPaint = Paint()
+            ..color = _waterShimmer
+            ..strokeWidth = 1.6
+            ..strokeCap = StrokeCap.round;
+          canvas.drawLine(
+            Offset(foamCenter.dx - 9 + drift, foamCenter.dy - 7),
+            Offset(foamCenter.dx - 2 + drift, foamCenter.dy - 7),
+            shimmerPaint,
+          );
+          canvas.drawLine(
+            Offset(foamCenter.dx + 1 - drift * 0.7, foamCenter.dy + 6),
+            Offset(foamCenter.dx + 9 - drift * 0.7, foamCenter.dy + 6),
+            shimmerPaint,
+          );
+        }
       }
     }
 
     // 1b. Connected winding dirt roads across path/bridge/hub-spawn tiles
     _paintWindingRoads(canvas, sortedTiles);
+
+    // 1b2. Grounded warm oil-lantern glow pools around revealed Hub buildings & lanterns
+    _paintHubLanternGlows(canvas, sortedTiles);
 
     // 1c. Decorative props, locked gate seals & cool twilight fog-of-war
     for (final tile in sortedTiles) {
@@ -216,10 +239,14 @@ class HexWorldPainter extends CustomPainter {
       }
     }
 
-    // 1d. Luminous warm-gold frontier border around revealed area
+    // 1d. Two-pass luminous warm-gold frontier border around revealed area
+    final frontierGlowPaint = Paint()
+      ..color = _goldHighlight.withValues(alpha: 0.14)
+      ..strokeWidth = 5.0
+      ..strokeCap = StrokeCap.round;
     final frontierPaint = Paint()
-      ..color = _goldHighlight.withValues(alpha: 0.30)
-      ..strokeWidth = 2.2
+      ..color = _goldHighlight.withValues(alpha: 0.38)
+      ..strokeWidth = 1.8
       ..strokeCap = StrokeCap.round;
     for (final tile in sortedTiles) {
       if (!revealedKeys.contains(tile.key)) {
@@ -233,6 +260,7 @@ class HexWorldPainter extends CustomPainter {
         if (nb != null &&
             nb.terrain != HexTerrain.mistWall &&
             !revealedKeys.contains(nb.key)) {
+          canvas.drawLine(corners[i], corners[(i + 1) % 6], frontierGlowPaint);
           canvas.drawLine(corners[i], corners[(i + 1) % 6], frontierPaint);
         }
       }
@@ -247,6 +275,63 @@ class HexWorldPainter extends CustomPainter {
         continue;
       }
       _drawPoiOnTile(canvas, poi, pixelPaint);
+    }
+  }
+
+  void _paintHubLanternGlows(Canvas canvas, List<HexTile> sortedTiles) {
+    final breathe = math.sin(pulseValue * math.pi * 2) * 0.025;
+    final warmPoints = <(Offset, double, double)>[];
+
+    for (final tile in sortedTiles) {
+      if (!revealedKeys.contains(tile.key)) {
+        continue;
+      }
+      if (tile.prop == 'lantern') {
+        warmPoints.add((
+          HexLayout.hexToPixel(tile.coord, origin: origin),
+          44.0,
+          0.20 + breathe,
+        ));
+      } else if (tile.prop == 'house_thatch' || tile.prop == 'house_tile') {
+        warmPoints.add((
+          HexLayout.hexToPixel(tile.coord, origin: origin),
+          48.0,
+          0.14 + breathe * 0.7,
+        ));
+      }
+    }
+
+    for (final poi in worldMap.pois) {
+      if (!revealedKeys.contains(poi.tileKey)) {
+        continue;
+      }
+      if (poi.type == MapPoiType.rest || poi.type == MapPoiType.station) {
+        warmPoints.add((
+          HexLayout.hexToPixel(poi.coord, origin: origin),
+          56.0,
+          0.19 + breathe,
+        ));
+      }
+    }
+
+    for (final item in warmPoints) {
+      final center = item.$1;
+      final radius = item.$2;
+      final alpha = item.$3.clamp(0.05, 0.28);
+      final rect = Rect.fromCircle(center: center, radius: radius);
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..shader = RadialGradient(
+            colors: <Color>[
+              _goldHighlight.withValues(alpha: alpha),
+              _lanternAmber.withValues(alpha: alpha * 0.36),
+              _lanternAmber.withValues(alpha: 0.0),
+            ],
+            stops: const <double>[0.0, 0.52, 1.0],
+          ).createShader(rect),
+      );
     }
   }
 
@@ -448,9 +533,14 @@ class HexWorldPainter extends CustomPainter {
   }
 
   void _drawShadow(Canvas canvas, Offset center, {double rx = 14, double ry = 5}) {
+    final shadowCenter = Offset(center.dx, center.dy + 6);
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(center.dx, center.dy + 6), width: rx * 2, height: ry * 2),
-      Paint()..color = AppColors.inkBackground.withValues(alpha: 0.45),
+      Rect.fromCenter(center: shadowCenter, width: rx * 2.35, height: ry * 2.45),
+      Paint()..color = AppColors.inkBackground.withValues(alpha: 0.24),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: shadowCenter, width: rx * 1.85, height: ry * 1.85),
+      Paint()..color = AppColors.inkBackground.withValues(alpha: 0.44),
     );
   }
 
@@ -782,6 +872,25 @@ class HexWorldPainter extends CustomPainter {
       }
     }
 
+    // 2b. Subtle dashed bronze caravan routes linking Hub settlements
+    final hubs = worldMap.zones.where((MapZone z) => z.isHub).toList();
+    final routePaint = Paint()
+      ..color = _bronzeBorderLight.withValues(alpha: 0.36)
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+    for (var h = 0; h < hubs.length - 1; h++) {
+      final p1 = HexLayout.hexToPixel(hubs[h].labelCoord, origin: origin);
+      final p2 = HexLayout.hexToPixel(hubs[h + 1].labelCoord, origin: origin);
+      final delta = p2 - p1;
+      final dist = delta.distance;
+      if (dist < 10.0) continue;
+      final dir = delta / dist;
+      for (var t = 14.0; t < dist - 14.0; t += 18.0) {
+        final segEnd = math.min(t + 8.0, dist - 14.0);
+        canvas.drawLine(p1 + dir * t, p1 + dir * segEnd, routePaint);
+      }
+    }
+
     // 3. Player glowing marker
     final pulseRadius = 11.0 + pulseValue * 5.0;
     canvas.drawCircle(
@@ -839,6 +948,7 @@ class HexWorldPainter extends CustomPainter {
     // Decorative bronze underline with diamond ──◆──
     final lineY = textOffset.dy + textPainter.height + 5;
     final halfW = math.max(46.0, textPainter.width * 0.48);
+    textPainter.dispose();
     final linePaint = Paint()
       ..color = _bronzeBorderLight
       ..strokeWidth = 2.2;
@@ -886,6 +996,7 @@ class HexWorldPainter extends CustomPainter {
         center.dy - textPainter.height / 2,
       ),
     );
+    textPainter.dispose();
   }
 
   void _paintFocusPin(Canvas canvas) {

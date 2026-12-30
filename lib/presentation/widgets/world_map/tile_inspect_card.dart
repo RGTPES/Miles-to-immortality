@@ -4,8 +4,9 @@ import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
+import 'package:miles_to_immortality/presentation/widgets/world_map/carved_bronze_frame.dart';
 
-/// Rich inspection panel shown when tapping any hex tile (near or far) on `WorldMapScreen`.
+/// Rich Hybrid B+C inspection panel shown when tapping any hex tile (near or far) on `WorldMapScreen`.
 class TileInspectCard extends StatelessWidget {
   const TileInspectCard({
     super.key,
@@ -47,7 +48,7 @@ class TileInspectCard extends StatelessWidget {
         color: AppColors.inkBackground,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: AppColors.bronzeBorder.withValues(alpha: 0.7),
+          color: AppColors.bronzeBorder.withValues(alpha: 0.78),
         ),
       ),
       child: Image.asset(
@@ -65,6 +66,25 @@ class TileInspectCard extends StatelessWidget {
     );
   }
 
+  Widget _buildRouteSeal({
+    required bool canReach,
+    required bool canAfford,
+    required bool isDangerTile,
+  }) {
+    if (!canReach || plan == null) {
+      return const SizedBox.shrink();
+    }
+    final useCinnabar = !canAfford || isDangerTile;
+    return StatusPill(
+      label: GameMessages.tileInspectRouteSeal(
+        plan!.steps.length,
+        plan!.totalStepCost,
+      ),
+      color: useCinnabar ? AppColors.cinnabarAccent : AppColors.bronzeBorder,
+      filled: useCinnabar,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -76,21 +96,27 @@ class TileInspectCard extends StatelessWidget {
     final canAfford = canReach && player.stepBank >= plan!.totalStepCost;
     final isSameTile = tile.coord == player.playerHex;
     final isStandingOnPoi = poi != null && player.playerHex == poi!.coord;
+    final isEnemyTile = isRevealed && poi?.type == MapPoiType.enemy;
 
     final Color borderColor = isLockedGate
         ? AppColors.cinnabarAccent
         : (canReach && !canAfford
             ? AppColors.cinnabarAccent
-            : AppColors.bronzeBorder);
+            : (isStandingOnPoi ? AppColors.jadeAccent : AppColors.bronzeBorder));
 
-    return Container(
+    final routeSeal = _buildRouteSeal(
+      canReach: canReach,
+      canAfford: canAfford,
+      isDangerTile: isEnemyTile,
+    );
+
+    return CarvedBronzeFrame(
       key: const Key('tile_inspect_card'),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.woodCard.withValues(alpha: 0.96),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor, width: 1.3),
-      ),
+      borderRadius: 12,
+      borderColor: borderColor,
+      cornerLength: 6.5,
+      backgroundAlpha: 0.96,
+      padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,78 +127,81 @@ class TileInspectCard extends StatelessWidget {
             terrainName: terrainName,
             isLockedGate: isLockedGate,
             isSameTile: isSameTile,
+            routeSeal: routeSeal,
           ),
-          const SizedBox(height: 8),
+          if (plan != null && !plan!.reachable) ...<Widget>[
+            const SizedBox(height: 5),
+            Text(
+              plan!.blockedReason ?? GameMessages.tileInspectRouteBlocked,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.cinnabarAccent,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ] else if (canReach && !canAfford) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(
+              GameMessages.worldMapMovePreviewLabel(
+                plan!.steps.length,
+                plan!.totalStepCost,
+                false,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 10.5,
+                color: AppColors.cinnabarAccent,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          const SizedBox(height: 7),
           Row(
             children: <Widget>[
-              if (canReach)
-                Expanded(
-                  child: Text(
-                    GameMessages.worldMapMovePreviewLabel(
-                      plan!.steps.length,
-                      plan!.totalStepCost,
-                      canAfford,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: canAfford
-                          ? AppColors.parchmentText
-                          : AppColors.cinnabarAccent,
-                    ),
-                  ),
-                )
-              else if (plan != null && !plan!.reachable)
-                Expanded(
-                  child: Text(
-                    plan!.blockedReason ?? GameMessages.tileInspectRouteBlocked,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.cinnabarAccent,
-                    ),
-                  ),
-                )
-              else
-                const Spacer(),
-              const SizedBox(width: 6),
-              TextButton(
+              OutlinedButton(
                 key: const Key('world_map_cancel_move_button'),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   minimumSize: const Size(0, 32),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  side: const BorderSide(color: AppColors.bronzeBorder),
                 ),
                 onPressed: isMoving ? null : onCancel,
                 child: const Text(GameMessages.worldMapCancelPath),
               ),
               if (isStandingOnPoi && onOpenPoiNow != null) ...<Widget>[
-                const SizedBox(width: 4),
-                ElevatedButton(
-                  key: const Key('tile_inspect_open_poi_button'),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    minimumSize: const Size(0, 32),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ElevatedButton(
+                    key: const Key('tile_inspect_open_poi_button'),
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: isMoving ? null : onOpenPoiNow,
+                    child: const Text(GameMessages.tileInspectOpenNowButton),
                   ),
-                  onPressed: isMoving ? null : onOpenPoiNow,
-                  child: const Text(GameMessages.tileInspectOpenNowButton),
                 ),
               ] else if (canReach) ...<Widget>[
-                const SizedBox(width: 4),
-                ElevatedButton(
-                  key: const Key('world_map_confirm_move_button'),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    minimumSize: const Size(0, 32),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  onPressed: canAfford && !isMoving ? onConfirmMove : null,
-                  child: Text(
-                    GameMessages.worldMapConfirmMoveButton(plan!.totalStepCost),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ElevatedButton(
+                    key: const Key('world_map_confirm_move_button'),
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: canAfford && !isMoving ? onConfirmMove : null,
+                    child: Text(
+                      GameMessages.worldMapConfirmMoveButton(
+                        plan!.totalStepCost,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -189,6 +218,7 @@ class TileInspectCard extends StatelessWidget {
     required String terrainName,
     required bool isLockedGate,
     required bool isSameTile,
+    required Widget routeSeal,
   }) {
     final activePoi = isRevealed ? poi : null;
     if (activePoi == null) {
@@ -224,7 +254,10 @@ class TileInspectCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (stepCostTag != null) ...<Widget>[
+              if (routeSeal is! SizedBox) ...<Widget>[
+                const SizedBox(width: 6),
+                routeSeal,
+              ] else if (stepCostTag != null) ...<Widget>[
                 const SizedBox(width: 6),
                 StatusPill(
                   label: stepCostTag,
@@ -293,6 +326,24 @@ class TileInspectCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (routeSeal is! SizedBox) ...<Widget>[
+                  const SizedBox(width: 4),
+                  routeSeal,
+                ],
+              ],
+            ),
+            const SizedBox(height: 3),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                Text(
+                  '$zoneName • $terrainName',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: AppColors.bronzeBorder,
+                  ),
+                ),
                 StatusPill(
                   label: statusText,
                   color: (hasReady || hasAvailable)
@@ -301,13 +352,6 @@ class TileInspectCard extends StatelessWidget {
                   filled: hasReady,
                 ),
               ],
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '$zoneName • $terrainName',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: AppColors.bronzeBorder,
-              ),
             ),
           ],
         );
@@ -318,8 +362,9 @@ class TileInspectCard extends StatelessWidget {
           return Text(terrainName, style: theme.textTheme.titleSmall);
         }
         return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            _enemySprite(enemy.enemyId, size: 40),
+            _enemySprite(enemy.enemyId, size: 42),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -338,12 +383,18 @@ class TileInspectCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (enemy.isBoss)
+                      if (enemy.isBoss) ...<Widget>[
+                        const SizedBox(width: 4),
                         const StatusPill(
                           label: GameMessages.bossBadge,
                           color: AppColors.cinnabarAccent,
                           filled: true,
                         ),
+                      ],
+                      if (routeSeal is! SizedBox) ...<Widget>[
+                        const SizedBox(width: 4),
+                        routeSeal,
+                      ],
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -352,19 +403,16 @@ class TileInspectCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: AppColors.parchmentText,
+                      color: AppColors.parchmentText.withValues(alpha: 0.88),
                     ),
                   ),
-                  Text(
-                    GameMessages.enemyRewardsLine(
+                  const SizedBox(height: 3),
+                  StatusPill(
+                    label: GameMessages.enemyRewardsLine(
                       enemy.silverReward,
                       enemy.expReward,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: AppColors.jadeAccent,
-                    ),
+                    color: AppColors.jadeAccent,
                   ),
                 ],
               ),
@@ -418,6 +466,10 @@ class TileInspectCard extends StatelessWidget {
                   color: AppColors.jadeAccent,
                   filled: true,
                 ),
+                if (routeSeal is! SizedBox) ...<Widget>[
+                  const SizedBox(width: 4),
+                  routeSeal,
+                ],
               ],
             ),
             const SizedBox(height: 2),
@@ -454,7 +506,8 @@ class TileInspectCard extends StatelessWidget {
                 activity: activity,
               );
         final maxCharges = activity?.maxCharges ?? 3;
-        final skillType = activity?.effectiveSkillType ?? GatherSkillType.herbalism;
+        final skillType =
+            activity?.effectiveSkillType ?? GatherSkillType.herbalism;
         final skillName = GameMessages.gatherSkillName(skillType);
         final playerSkillLv = player.gatherSkillLevel(skillType);
         final reqSkillLv = activity?.requiredSkillLv ?? 1;
@@ -479,8 +532,8 @@ class TileInspectCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
                   color: remaining > 0
-                      ? AppColors.bronzeBorder.withValues(alpha: 0.7)
-                      : AppColors.cinnabarAccent.withValues(alpha: 0.7),
+                      ? AppColors.bronzeBorder.withValues(alpha: 0.78)
+                      : AppColors.cinnabarAccent.withValues(alpha: 0.78),
                 ),
               ),
               child: Opacity(
@@ -520,7 +573,10 @@ class TileInspectCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       StatusPill(
                         label: remaining > 0
-                            ? GameMessages.gatherChargesLabel(remaining, maxCharges)
+                            ? GameMessages.gatherChargesLabel(
+                                remaining,
+                                maxCharges,
+                              )
                             : GameMessages.gatherDepletedLabel,
                         color: remaining > 0
                             ? AppColors.jadeAccent
@@ -529,15 +585,25 @@ class TileInspectCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    '${GameMessages.gatherSkillRequiredLabel(skillName, reqSkillLv, playerSkillLv)}${drops.isNotEmpty ? ' • $drops' : ''}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: meetsSkill
-                          ? AppColors.bronzeBorder
-                          : AppColors.cinnabarAccent,
-                    ),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          '${GameMessages.gatherSkillRequiredLabel(skillName, reqSkillLv, playerSkillLv)}${drops.isNotEmpty ? ' • $drops' : ''}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: meetsSkill
+                                ? AppColors.bronzeBorder
+                                : AppColors.cinnabarAccent,
+                          ),
+                        ),
+                      ),
+                      if (routeSeal is! SizedBox) ...<Widget>[
+                        const SizedBox(width: 4),
+                        routeSeal,
+                      ],
+                    ],
                   ),
                 ],
               ),
@@ -561,7 +627,7 @@ class TileInspectCard extends StatelessWidget {
                 color: AppColors.inkBackground,
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: AppColors.bronzeBorder.withValues(alpha: 0.7),
+                  color: AppColors.bronzeBorder.withValues(alpha: 0.78),
                 ),
               ),
               child: Image.asset(
@@ -604,13 +670,23 @@ class TileInspectCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    '$zoneName • ${GameMessages.tileInspectRestCostSummary(restCost)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: AppColors.bronzeBorder,
-                    ),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          '$zoneName • ${GameMessages.tileInspectRestCostSummary(restCost)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.bronzeBorder,
+                          ),
+                        ),
+                      ),
+                      if (routeSeal is! SizedBox) ...<Widget>[
+                        const SizedBox(width: 4),
+                        routeSeal,
+                      ],
+                    ],
                   ),
                 ],
               ),
@@ -659,6 +735,10 @@ class TileInspectCard extends StatelessWidget {
                     label: GameMessages.secretEventCostBadge(event.apCost),
                     color: AppColors.jadeAccent,
                   ),
+                if (routeSeal is! SizedBox) ...<Widget>[
+                  const SizedBox(width: 4),
+                  routeSeal,
+                ],
               ],
             ),
             const SizedBox(height: 2),

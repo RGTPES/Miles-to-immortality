@@ -100,3 +100,11 @@ Bám sát nguồn chân lý tại [AGENTS.md](AGENTS.md) và đặc tả tại [
 - [x] Nâng cấp `HexWorldPainter`: nối đường đất uốn lượn, viền bọt nước, sương mù hoàng hôn + viền sáng biên, đường chấm phát sáng + thẻ chi phí bước nổi trên ô đích.
 - [x] Thêm hoạt ảnh lướt mượt theo từng ô kèm vén sương dần và lia camera nhẹ trong `WorldMapScreen`.
 - [x] Kiểm tra `.\scripts\verify.ps1`, `Independent Diff Reviewer v2.4` 0 Blocker, commit sạch.
+
+## Phase 6.5 — World Map Aesthetic Overhaul v2.5 (Hybrid B+C HUD & Hybrid Pixel Assets)
+- [x] Tạo bộ thiết kế `DESIGN.md` & 4 mẫu trực quan Stitch Design (Option A/B/C + Overview), chốt **Hybrid B+C** & **Hybrid Asset**.
+- [x] Sinh 4 sprite sheet pixel (`image-generator` nền `#FF00FF`) + viết `tool/normalize_pixel_sprites.dart` chuẩn hóa 27 sprite trong suốt (Visual QA sạch viền, `world=46.7 KB`, `resources=9.6 KB`, `enemies=10.2 KB`, tổng `< 2 MB`).
+- [x] Nâng cấp terrain `64×88` trong `tool/generate_world_tiles.dart` (`--terrains-only`, vách đất phân tầng, mặt đá lát, Visual QA diorama không khe hở).
+- [x] Xây dựng `CarvedBronzeFrame`, nâng cấp `WorldMapHud` (pill trên gọn + nút la bàn tròn + dock tài nguyên 1 hàng), `TileInspectCard` (ấn triện chu sa/ngọc), `PoiInteractionSheets` (tay kéo đồng), `HeroMapToken` (bóng đổ tách rời độ nhún).
+- [x] Nâng cấp hiệu ứng `HexWorldPainter` (quầng đèn lồng Hub, gợn lấp lánh nước theo `Timer.periodic`, sương mù hoàng hôn + viền vàng 2 lớp, tuyến nét đứt nối Hub, `dispose()` `TextPainter`) và vignette + camera lia mềm trong `WorldMapScreen`.
+- [x] Kiểm tra `.\scripts\verify.ps1`, chống tràn `360×800` & `800×360`, `Independent Diff Reviewer v2.5` 0 Blocker, commit sạch.
