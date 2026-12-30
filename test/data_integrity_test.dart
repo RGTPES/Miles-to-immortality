@@ -1016,12 +1016,31 @@ void main() {
       for (final poi in worldMap.pois) {
         final poiTile = worldMap.tilesByKey[poi.tileKey];
         expect(poiTile, isNotNull, reason: 'Missing tile for POI ${poi.poiId}');
-        expect(poiTile!.walkable, isTrue, reason: 'POI ${poi.poiId} tile must be walkable');
-        expect(
-          fullReach.contains(poi.tileKey),
-          isTrue,
-          reason: 'POI ${poi.poiId} tile (${poi.tileKey}) must be directly reachable for hexDistance == 0',
-        );
+        if (poi.isAdjacentWaterInteraction) {
+          expect(poiTile!.terrain, HexTerrain.water, reason: 'Fishing POI ${poi.poiId} must sit on water');
+          expect(poiTile.walkable, isFalse, reason: 'Fishing POI ${poi.poiId} water tile must be non-walkable');
+          final hasReachableShore = dirs.any((HexCoord d) {
+            final nk = '${poi.q + d.q},${poi.r + d.r}';
+            final nt = worldMap.tilesByKey[nk];
+            return nt != null &&
+                nt.zoneId == poi.zoneId &&
+                nt.walkable &&
+                nt.terrain != HexTerrain.water &&
+                fullReach.contains(nk);
+          });
+          expect(
+            hasReachableShore,
+            isTrue,
+            reason: 'Fishing POI ${poi.poiId} (${poi.tileKey}) must border a reachable same-zone land tile',
+          );
+        } else {
+          expect(poiTile!.walkable, isTrue, reason: 'POI ${poi.poiId} tile must be walkable');
+          expect(
+            fullReach.contains(poi.tileKey),
+            isTrue,
+            reason: 'POI ${poi.poiId} tile (${poi.tileKey}) must be directly reachable for hexDistance == 0',
+          );
+        }
       }
     });
 

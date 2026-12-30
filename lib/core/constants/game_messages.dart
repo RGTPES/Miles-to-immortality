@@ -113,6 +113,7 @@ class GameMessages {
   static const String tileInspectNpcTalk = 'Có thể đối thoại (0 AP)';
   static const String tileInspectStationCraftZeroAp = 'Chế tác: 0 AP';
   static const String tileInspectGatherHint = 'Thu thập nguyên liệu';
+  static const String tileInspectFishingShoreHint = 'Đứng ô đất kề bờ để câu';
   static const String tileInspectHiddenSiteTitle = 'Bí Cảnh Ẩn';
   static const String tileInspectHiddenSiteHint = 'Có thể khám phá cơ duyên';
   static const String tileInspectCurrentPos = 'Vị trí hiện tại của bạn';

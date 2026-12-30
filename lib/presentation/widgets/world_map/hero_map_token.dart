@@ -27,8 +27,8 @@ class HeroMapToken extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ringColor = isWalking ? _goldHighlight : AppColors.bronzeBorder;
-    final avatarW = diameter * 1.68;
-    final avatarH = diameter * 2.52;
+    final avatarW = diameter * 1.18;
+    final avatarH = diameter * 1.77;
 
     final medallion = Container(
       width: diameter,
@@ -95,7 +95,7 @@ class HeroMapToken extends StatelessWidget {
                 minHeight: avatarH,
                 maxHeight: avatarH,
                 child: Transform.translate(
-                  offset: Offset(0, -diameter * 0.14),
+                  offset: Offset(0, -diameter * 0.17),
                   child: HeroPixelAvatar(
                     weaponItemId: weaponItemId,
                     armorItemId: armorItemId,

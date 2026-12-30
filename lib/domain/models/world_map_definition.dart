@@ -191,6 +191,10 @@ class MapPoi {
   HexCoord get coord => HexCoord(q, r);
   String get tileKey => '$q,$r';
 
+  /// True for fishing POIs (`gather_fish_*`) on water tiles interacted from adjacent shore (`hexDistance == 1`).
+  bool get isAdjacentWaterInteraction =>
+      type == MapPoiType.gather && targetId.startsWith('gather_fish_');
+
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'poi_id': poiId,

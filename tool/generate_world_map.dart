@@ -711,26 +711,44 @@ void main() {
         poiTile.prop = null;
         if (isFish) {
           poiTile.terrain = 'water';
-          poiTile.walkable = true;
-          // Carve 1 adjacent non-walkable deep-water tile if none exists yet so the pond looks authentic
-          const nbOffsets = <List<int>>[
+          // Players fish from an adjacent walkable land tile (hexDistance == 1), never standing on water.
+          poiTile.walkable = false;
+          const axialDirs = <List<int>>[
             <int>[1, 0],
-            <int>[-1, 0],
-            <int>[0, 1],
+            <int>[1, -1],
             <int>[0, -1],
+            <int>[-1, 0],
+            <int>[-1, 1],
+            <int>[0, 1],
           ];
-          final hasWaterNeighbor = nbOffsets.any((List<int> o) {
-            final nc = poiTile!.col + o[0];
-            final nr = poiTile.row + o[1];
-            if (!box.contains(nc, nr)) return false;
-            return at(nc, nr).terrain == 'water';
+          final axialByKey = <String, _MutableTile>{
+            for (var rr = box.minRow; rr <= box.maxRow; rr++)
+              for (var cc = box.minCol; cc <= box.maxCol; cc++)
+                at(cc, rr).key: at(cc, rr),
+          };
+          int countLandNeighbors() {
+            var count = 0;
+            for (final d in axialDirs) {
+              final nb = axialByKey['${poiTile!.q + d[0]},${poiTile.r + d[1]}'];
+              if (nb != null &&
+                  nb.walkable &&
+                  nb.terrain != 'water' &&
+                  nb.gateRequiredFlags.isEmpty) {
+                count++;
+              }
+            }
+            return count;
+          }
+
+          // Carve 1 adjacent non-walkable deep-water tile if none exists yet and >= 2 land shore tiles remain
+          final hasWaterNeighbor = axialDirs.any((List<int> d) {
+            final nb = axialByKey['${poiTile!.q + d[0]},${poiTile.r + d[1]}'];
+            return nb != null && nb.terrain == 'water';
           });
-          if (!hasWaterNeighbor) {
-            for (final o in nbOffsets) {
-              final nc = poiTile.col + o[0];
-              final nr = poiTile.row + o[1];
-              if (!box.contains(nc, nr)) continue;
-              final nt = at(nc, nr);
+          if (!hasWaterNeighbor && countLandNeighbors() >= 2) {
+            for (final d in axialDirs) {
+              final nt = axialByKey['${poiTile.q + d[0]},${poiTile.r + d[1]}'];
+              if (nt == null) continue;
               if (nt.walkable &&
                   nt.terrain != 'path' &&
                   nt.terrain != 'bridge' &&
@@ -743,6 +761,11 @@ void main() {
                 break;
               }
             }
+          }
+          if (countLandNeighbors() == 0) {
+            throw StateError(
+              'Fishing POI $id at (${poiTile.q},${poiTile.r}) in ${box.zoneId} has no adjacent walkable land tile!',
+            );
           }
         } else if (isHerb) {
           if (!const <String>{'grass', 'village_ground', 'forest', 'bamboo'}
@@ -1010,7 +1033,29 @@ void _verifyTopology(
     }
     final pk = '${p['q']},${p['r']}';
     final tile = tilesByKey[pk];
-    if (tile == null || tile['walkable'] != true || !fullReach.contains(pk)) {
+    if (tile == null) {
+      throw StateError('POI ${p['poi_id']} tile ($pk) does not exist!');
+    }
+    final isFish = type == 'gather' && (p['target_id'] as String).startsWith('gather_fish_');
+    if (isFish) {
+      if (tile['terrain'] != 'water' || tile['walkable'] == true) {
+        throw StateError('Fishing POI ${p['poi_id']} ($pk) must sit on non-walkable water!');
+      }
+      final pq = p['q'] as int;
+      final pr = p['r'] as int;
+      final hasReachableShore = dirs.any((List<int> d) {
+        final nk = '${pq + d[0]},${pr + d[1]}';
+        final nt = tilesByKey[nk];
+        return nt != null &&
+            nt['zone_id'] == p['zone_id'] &&
+            nt['walkable'] == true &&
+            nt['terrain'] != 'water' &&
+            fullReach.contains(nk);
+      });
+      if (!hasReachableShore) {
+        throw StateError('Fishing POI ${p['poi_id']} ($pk) lacks a reachable same-zone land shore tile!');
+      }
+    } else if (tile['walkable'] != true || !fullReach.contains(pk)) {
       throw StateError('POI ${p['poi_id']} tile ($pk) is not walkable/reachable directly!');
     }
     if (type == 'gather') {

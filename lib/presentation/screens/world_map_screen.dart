@@ -311,8 +311,12 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
     );
 
     if (visiblePoi != null) {
-      final dist = HexGridUtils.distance(session.player.playerHex, visiblePoi.coord);
-      if (dist == 0) {
+      final inRange = explorationEngine.isWithinInteractionRange(
+        state: session.player,
+        poi: visiblePoi,
+        worldMap: worldMap,
+      );
+      if (inRange) {
         setState(() {
           _selectedCoord = coord;
           _previewPlan = const HexPathPlan.empty();
@@ -342,6 +346,10 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
         worldMap: worldMap,
         revealedKeys: revealedKeys,
         storyFlags: session.player.storyFlags,
+        adjacentOnly: ExplorationEngine.requiresAdjacentInteraction(
+          poi: visiblePoi,
+          worldMap: worldMap,
+        ),
       );
       setState(() {
         _selectedCoord = coord;

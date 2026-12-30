@@ -352,29 +352,25 @@ class HexWorldPainter extends CustomPainter {
     }
 
     final borderPaint = Paint()
-      ..color = _roadBorder.withValues(alpha: 0.85)
-      ..strokeWidth = 11.0
+      ..color = _roadBorder.withValues(alpha: 0.48)
+      ..strokeWidth = 10.0
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
     final corePaint = Paint()
-      ..color = _roadCore.withValues(alpha: 0.90)
-      ..strokeWidth = 7.0
+      ..color = _roadCore.withValues(alpha: 0.68)
+      ..strokeWidth = 6.0
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
 
-    // Draw border pass then core pass so junctions merge seamlessly without seams
+    // Draw organic road segments, suppressing diagonal truss-bridge triangles on double-wide paths
     final segments = <(Offset, Offset)>[];
-    final junctions = <Offset>[];
     for (final key in roadKeys) {
       final tile = worldMap.tilesByKey[key];
       if (tile == null) continue;
       final isBridge = tile.terrain == HexTerrain.bridge;
       final c = HexLayout.hexToPixel(tile.coord, origin: origin);
-      if (!isBridge) {
-        junctions.add(c);
-      }
       for (final d in _hexEdgeDirs) {
         final nbKey = '${tile.q + d.q},${tile.r + d.r}';
         if (!roadKeys.contains(nbKey) || nbKey.compareTo(key) <= 0) {
@@ -382,10 +378,45 @@ class HexWorldPainter extends CustomPainter {
         }
         final nbTile = worldMap.tilesByKey[nbKey];
         if (nbTile == null) continue;
-        final nc = HexLayout.hexToPixel(nbTile.coord, origin: origin);
         if (isBridge && nbTile.terrain == HexTerrain.bridge) {
           continue;
         }
+
+        // Suppress zig-zag diagonal cross-chords when 3 adjacent road tiles form a triangle
+        final isHorizontal = d.r == 0;
+        if (!isHorizontal) {
+          var formsTriangle = false;
+          for (final cd in _hexEdgeDirs) {
+            final commonKey = '${tile.q + cd.q},${tile.r + cd.r}';
+            if (!roadKeys.contains(commonKey) ||
+                commonKey == key ||
+                commonKey == nbKey) {
+              continue;
+            }
+            if (HexGridUtils.distance(
+                  HexCoord(tile.q + cd.q, tile.r + cd.r),
+                  nbTile.coord,
+                ) ==
+                1) {
+              formsTriangle = true;
+              break;
+            }
+          }
+          if (formsTriangle) {
+            // Keep one clean vertical/SE connector only at the western end of wide lanes
+            final upperTile = tile.r < nbTile.r ? tile : nbTile;
+            final lowerTile = tile.r < nbTile.r ? nbTile : tile;
+            final isSeConnector =
+                lowerTile.q == upperTile.q && lowerTile.r == upperTile.r + 1;
+            final hasWestUpper =
+                roadKeys.contains('${upperTile.q - 1},${upperTile.r}');
+            if (!isSeConnector || hasWestUpper) {
+              continue;
+            }
+          }
+        }
+
+        final nc = HexLayout.hexToPixel(nbTile.coord, origin: origin);
         segments.add((c, nc));
       }
     }
@@ -395,12 +426,6 @@ class HexWorldPainter extends CustomPainter {
     }
     for (final seg in segments) {
       canvas.drawLine(seg.$1, seg.$2, corePaint);
-    }
-    final dotBorder = Paint()..color = _roadBorder.withValues(alpha: 0.72);
-    final dotCore = Paint()..color = _roadCore.withValues(alpha: 0.88);
-    for (final j in junctions) {
-      canvas.drawCircle(j, 5.2, dotBorder);
-      canvas.drawCircle(j, 3.4, dotCore);
     }
   }
 

@@ -108,3 +108,10 @@ Bám sát nguồn chân lý tại [AGENTS.md](AGENTS.md) và đặc tả tại [
 - [x] Xây dựng `CarvedBronzeFrame`, nâng cấp `WorldMapHud` (pill trên gọn + nút la bàn tròn + dock tài nguyên 1 hàng), `TileInspectCard` (ấn triện chu sa/ngọc), `PoiInteractionSheets` (tay kéo đồng), `HeroMapToken` (bóng đổ tách rời độ nhún).
 - [x] Nâng cấp hiệu ứng `HexWorldPainter` (quầng đèn lồng Hub, gợn lấp lánh nước theo `Timer.periodic`, sương mù hoàng hôn + viền vàng 2 lớp, tuyến nét đứt nối Hub, `dispose()` `TextPainter`) và vignette + camera lia mềm trong `WorldMapScreen`.
 - [x] Kiểm tra `.\scripts\verify.ps1`, chống tràn `360×800` & `800×360`, `Independent Diff Reviewer v2.5` 0 Blocker, commit sạch.
+
+## Phase 6.6 — Fishing From Adjacent Shore & Live Emulator Visual Polish (v2.6)
+- [x] Cập nhật `AGENTS.md`, `SRS.md` & `PLAN.md` cho luật câu cá từ ô đất kề bờ (`hexDistance == 1`, `water` `walkable: false`).
+- [x] Sinh & chuẩn hóa 6 sprite prop bổ sung (`prop_house_thatch`, `prop_house_tile`, `prop_lantern`, `prop_rock`, `prop_gate_wood`, `prop_gate_stone`) qua `image-generator` + `normalize_pixel_sprites.dart`.
+- [x] Cập nhật `MapPoi`, `tool/generate_world_map.dart` (tái sinh `world_map.json`), `ExplorationEngine`, `HexPathfinder`, `WorldMapScreen`, `TileInspectCard`.
+- [x] Sửa 3 lỗi hiển thị trên máy ảo: ghim nút la bàn mép phải (`WorldMapHud`), căn giữa mặt `HeroMapToken`, làm đường mòn mượt không nối tam giác (`HexWorldPainter`).
+- [x] Cập nhật test, chạy `.\scripts\verify.ps1`, `Independent Diff Reviewer v2.6` 0 Blocker, commit sạch & xác minh trực tiếp trên `emulator-5554`.

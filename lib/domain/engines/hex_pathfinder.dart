@@ -128,24 +128,70 @@ class HexPathfinder {
     );
   }
 
-  /// Finds the cheapest path from [start] directly onto [target] so arrival satisfies `hexDistance == 0`.
+  /// Finds the cheapest path from [start] to interact with [target]:
+  /// - When [adjacentOnly] is `false` (default), walks directly onto [target] (`hexDistance == 0`).
+  /// - When [adjacentOnly] is `true` (fishing spots on water), walks to the cheapest reachable
+  ///   adjacent walkable non-water tile (`hexDistance == 1`).
   static HexPathPlan findApproachPathToCoord({
     required HexCoord start,
     required HexCoord target,
     required WorldMapDefinition worldMap,
     required Set<String> revealedKeys,
     required List<String> storyFlags,
+    bool adjacentOnly = false,
   }) {
-    if (start == target) {
+    if (!adjacentOnly) {
+      if (start == target) {
+        return const HexPathPlan.empty();
+      }
+      return findPath(
+        start: start,
+        goal: target,
+        worldMap: worldMap,
+        revealedKeys: revealedKeys,
+        storyFlags: storyFlags,
+      );
+    }
+
+    final startTile = worldMap.tilesByKey[start.key];
+    if (startTile != null &&
+        startTile.walkable &&
+        startTile.terrain != HexTerrain.water &&
+        HexGridUtils.distance(start, target) == 1) {
       return const HexPathPlan.empty();
     }
-    return findPath(
-      start: start,
-      goal: target,
-      worldMap: worldMap,
-      revealedKeys: revealedKeys,
-      storyFlags: storyFlags,
-    );
+
+    HexPathPlan? bestPlan;
+    for (final neighbor in HexGridUtils.neighbors(target)) {
+      final neighborTile = worldMap.tilesByKey[neighbor.key];
+      if (neighborTile == null ||
+          !neighborTile.walkable ||
+          neighborTile.terrain == HexTerrain.water ||
+          HexGridUtils.isGateLocked(neighborTile, storyFlags)) {
+        continue;
+      }
+      final candidate = findPath(
+        start: start,
+        goal: neighbor,
+        worldMap: worldMap,
+        revealedKeys: revealedKeys,
+        storyFlags: storyFlags,
+      );
+      if (!candidate.reachable) {
+        continue;
+      }
+      if (bestPlan == null ||
+          candidate.totalStepCost < bestPlan.totalStepCost ||
+          (candidate.totalStepCost == bestPlan.totalStepCost &&
+              candidate.steps.length < bestPlan.steps.length)) {
+        bestPlan = candidate;
+      }
+    }
+
+    return bestPlan ??
+        const HexPathPlan.unreachable(
+          'Không có lối đi tới bờ đất liền kề để câu cá.',
+        );
   }
 
   /// Simulates sequential step cost along [path] expanding fog-of-war via restricted BFS after each newly revealed tile.

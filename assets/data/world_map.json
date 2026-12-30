@@ -1232,7 +1232,7 @@
       "r": 3,
       "zone_id": "node_01_thanh_khe_thon",
       "terrain": "water",
-      "walkable": true,
+      "walkable": false,
       "prop": null,
       "gate_required_flags": []
     },
@@ -1340,7 +1340,7 @@
       "r": 3,
       "zone_id": "node_02_bo_suoi_thanh_khe",
       "terrain": "water",
-      "walkable": true,
+      "walkable": false,
       "prop": null,
       "gate_required_flags": []
     },
@@ -1457,7 +1457,7 @@
       "r": 3,
       "zone_id": "node_03_rung_sau_ngoai_vi",
       "terrain": "water",
-      "walkable": true,
+      "walkable": false,
       "prop": null,
       "gate_required_flags": []
     },
@@ -4322,7 +4322,7 @@
       "r": 12,
       "zone_id": "node_06_lac_nhat_vo_phu",
       "terrain": "water",
-      "walkable": true,
+      "walkable": false,
       "prop": null,
       "gate_required_flags": []
     },
@@ -7754,7 +7754,7 @@
       "r": 22,
       "zone_id": "node_07_hoang_do_thien_khai",
       "terrain": "water",
-      "walkable": true,
+      "walkable": false,
       "prop": null,
       "gate_required_flags": []
     },
@@ -7880,7 +7880,7 @@
       "r": 22,
       "zone_id": "node_08_hoang_lang_cam_dia",
       "terrain": "water",
-      "walkable": true,
+      "walkable": false,
       "prop": null,
       "gate_required_flags": []
     },

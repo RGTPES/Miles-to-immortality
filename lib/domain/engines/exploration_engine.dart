@@ -239,7 +239,21 @@ class ExplorationEngine {
     );
   }
 
-  /// Returns true when [state.playerHex] is directly on [poi.coord] (`hexDistance == 0`).
+  /// True when [poi] is a fishing spot on water interacted from an adjacent walkable land tile (`hexDistance == 1`).
+  static bool requiresAdjacentInteraction({
+    required MapPoi poi,
+    required WorldMapDefinition worldMap,
+  }) {
+    if (poi.isAdjacentWaterInteraction) {
+      return true;
+    }
+    return poi.type == MapPoiType.gather &&
+        worldMap.tilesByKey[poi.tileKey]?.terrain == HexTerrain.water;
+  }
+
+  /// Returns true when [state.playerHex] is in interaction range of [poi]:
+  /// - `hexDistance == 1` on a walkable non-water tile for fishing spots (`gather_fish_*` / water gather).
+  /// - `hexDistance == 0` for all other POIs.
   bool isWithinInteractionRange({
     required PlayerState state,
     required MapPoi poi,
@@ -247,6 +261,13 @@ class ExplorationEngine {
   }) {
     if (worldMap.tiles.isEmpty) {
       return true;
+    }
+    if (requiresAdjacentInteraction(poi: poi, worldMap: worldMap)) {
+      final playerTile = worldMap.tilesByKey[state.playerHex.key];
+      return playerTile != null &&
+          playerTile.walkable &&
+          playerTile.terrain != HexTerrain.water &&
+          HexGridUtils.distance(state.playerHex, poi.coord) == 1;
     }
     return HexGridUtils.distance(state.playerHex, poi.coord) == 0;
   }

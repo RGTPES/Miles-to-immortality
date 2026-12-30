@@ -129,5 +129,63 @@ void main() {
       expect(approach.steps.last, const HexCoord(2, 0));
       expect(approach.totalStepCost, 50);
     });
+
+    test('findApproachPathToCoord with adjacentOnly stops on nearest walkable land shore for fishing', () {
+      final pondMap = WorldMapDefinition(
+        mapId: 'pond',
+        regionName: 'Pond',
+        visionRadius: 2,
+        zones: const <MapZone>[
+          MapZone(
+            zoneId: 'z1',
+            name: 'Z1',
+            isHub: true,
+            labelQ: 0,
+            labelR: 0,
+            spawnQ: 0,
+            spawnR: 0,
+          ),
+        ],
+        tiles: const <HexTile>[
+          HexTile(q: 0, r: 0, zoneId: 'z1', terrain: HexTerrain.grass, walkable: true),
+          HexTile(q: 1, r: 0, zoneId: 'z1', terrain: HexTerrain.grass, walkable: true),
+          HexTile(q: 2, r: 0, zoneId: 'z1', terrain: HexTerrain.water, walkable: false),
+          HexTile(q: 3, r: 0, zoneId: 'z1', terrain: HexTerrain.water, walkable: false),
+        ],
+        pois: const <MapPoi>[
+          MapPoi(
+            poiId: 'poi_fish',
+            type: MapPoiType.gather,
+            targetId: 'gather_fish_node_01',
+            zoneId: 'z1',
+            q: 2,
+            r: 0,
+          ),
+        ],
+      );
+
+      final fromFar = HexPathfinder.findApproachPathToCoord(
+        start: const HexCoord(0, 0),
+        target: const HexCoord(2, 0),
+        worldMap: pondMap,
+        revealedKeys: const <String>{'0,0', '1,0', '2,0'},
+        storyFlags: const <String>[],
+        adjacentOnly: true,
+      );
+      expect(fromFar.reachable, isTrue);
+      expect(fromFar.steps, const <HexCoord>[HexCoord(1, 0)]);
+      expect(fromFar.totalStepCost, 25);
+
+      final alreadyAtShore = HexPathfinder.findApproachPathToCoord(
+        start: const HexCoord(1, 0),
+        target: const HexCoord(2, 0),
+        worldMap: pondMap,
+        revealedKeys: const <String>{'0,0', '1,0', '2,0'},
+        storyFlags: const <String>[],
+        adjacentOnly: true,
+      );
+      expect(alreadyAtShore.reachable, isTrue);
+      expect(alreadyAtShore.steps, isEmpty);
+    });
   });
 }

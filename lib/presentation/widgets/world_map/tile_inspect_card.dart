@@ -95,7 +95,12 @@ class TileInspectCard extends StatelessWidget {
     final canReach = plan != null && plan!.reachable && plan!.steps.isNotEmpty;
     final canAfford = canReach && player.stepBank >= plan!.totalStepCost;
     final isSameTile = tile.coord == player.playerHex;
-    final isStandingOnPoi = poi != null && player.playerHex == poi!.coord;
+    final isStandingOnPoi = poi != null &&
+        explorationEngine.isWithinInteractionRange(
+          state: player,
+          poi: poi!,
+          worldMap: catalog.worldMap,
+        );
     final isEnemyTile = isRevealed && poi?.type == MapPoiType.enemy;
 
     final Color borderColor = isLockedGate
@@ -521,6 +526,19 @@ class TileInspectCard extends StatelessWidget {
                 )
                 .toSet()
                 .join(', ');
+        final isFishingSpot = ExplorationEngine.requiresAdjacentInteraction(
+          poi: activePoi,
+          worldMap: catalog.worldMap,
+        );
+        final isInFishingRange = isFishingSpot &&
+            explorationEngine.isWithinInteractionRange(
+              state: player,
+              poi: activePoi,
+              worldMap: catalog.worldMap,
+            );
+        final shoreHint = (isFishingSpot && !isInFishingRange)
+            ? ' • ${GameMessages.tileInspectFishingShoreHint}'
+            : '';
         return Row(
           children: <Widget>[
             Container(
@@ -589,7 +607,7 @@ class TileInspectCard extends StatelessWidget {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          '${GameMessages.gatherSkillRequiredLabel(skillName, reqSkillLv, playerSkillLv)}${drops.isNotEmpty ? ' • $drops' : ''}',
+                          '${GameMessages.gatherSkillRequiredLabel(skillName, reqSkillLv, playerSkillLv)}${drops.isNotEmpty ? ' • $drops' : ''}$shoreHint',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(

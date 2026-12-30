@@ -732,6 +732,62 @@ void main() {
       expect(migrated.revealedTiles, containsAll(<String>['0,0', '1,0', '2,0', '3,0']));
     });
 
+    test('isWithinInteractionRange allows fishing POIs from adjacent walkable land (distance == 1) and rejects water or distance >= 2', () {
+      const engine = ExplorationEngine();
+      final map = WorldMapDefinition(
+        mapId: 'fishing_test',
+        regionName: 'Test',
+        visionRadius: 2,
+        zones: const <MapZone>[
+          MapZone(
+            zoneId: 'node_01_thanh_khe_thon',
+            name: 'Thanh Khê Thôn',
+            isHub: true,
+            labelQ: 0,
+            labelR: 0,
+            spawnQ: 0,
+            spawnR: 0,
+          ),
+        ],
+        tiles: const <HexTile>[
+          HexTile(q: 0, r: 0, zoneId: 'node_01_thanh_khe_thon', terrain: HexTerrain.grass, walkable: true),
+          HexTile(q: 1, r: 0, zoneId: 'node_01_thanh_khe_thon', terrain: HexTerrain.grass, walkable: true),
+          HexTile(q: 2, r: 0, zoneId: 'node_01_thanh_khe_thon', terrain: HexTerrain.water, walkable: false),
+          HexTile(q: 3, r: 0, zoneId: 'node_01_thanh_khe_thon', terrain: HexTerrain.water, walkable: true),
+        ],
+        pois: const <MapPoi>[
+          MapPoi(
+            poiId: 'poi_fish',
+            type: MapPoiType.gather,
+            targetId: 'gather_fish_node_01',
+            zoneId: 'node_01_thanh_khe_thon',
+            q: 2,
+            r: 0,
+          ),
+          MapPoi(
+            poiId: 'poi_herb',
+            type: MapPoiType.gather,
+            targetId: 'gather_herbs_node_01',
+            zoneId: 'node_01_thanh_khe_thon',
+            q: 1,
+            r: 0,
+          ),
+        ],
+      );
+      final fishPoi = map.pois[0];
+      final herbPoi = map.pois[1];
+      final base = PlayerState.initial(initialDate: '2026-12-30');
+
+      // Distance 2 -> false
+      expect(engine.isWithinInteractionRange(state: base.copyWith(playerHexQ: 0, playerHexR: 0), poi: fishPoi, worldMap: map), isFalse);
+      // Distance 1 on walkable land -> TRUE for fishing, FALSE for land herb
+      expect(engine.isWithinInteractionRange(state: base.copyWith(playerHexQ: 1, playerHexR: 0), poi: fishPoi, worldMap: map), isTrue);
+      expect(engine.isWithinInteractionRange(state: base.copyWith(playerHexQ: 0, playerHexR: 0), poi: herbPoi, worldMap: map), isFalse);
+      expect(engine.isWithinInteractionRange(state: base.copyWith(playerHexQ: 1, playerHexR: 0), poi: herbPoi, worldMap: map), isTrue);
+      // Standing on water at distance 1 -> FALSE for fishing
+      expect(engine.isWithinInteractionRange(state: base.copyWith(playerHexQ: 3, playerHexR: 0), poi: fishPoi, worldMap: map), isFalse);
+    });
+
     test('restAtInn restores full HP for silver at 0 AP and rejects full HP or insufficient silver', () {
       const derived = DerivedStats(
         str: 2,
