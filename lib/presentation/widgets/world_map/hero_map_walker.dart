@@ -23,8 +23,8 @@ class HeroMapWalker extends StatelessWidget {
   final bool facingLeft;
   final double hopOffset;
 
-  static const double widgetWidth = 46.0;
-  static const double widgetHeight = 64.0;
+  static const double widgetWidth = 48.0;
+  static const double widgetHeight = 68.0;
   static const Color _goldHighlight = Color(0xFFE9C46A);
 
   @override
@@ -88,8 +88,8 @@ class HeroMapWalker extends StatelessWidget {
               child: HeroPixelAvatar(
                 weaponItemId: weaponItemId,
                 armorItemId: armorItemId,
-                width: 42,
-                height: 62,
+                width: 44,
+                height: 66,
                 isWalking: isWalking,
                 flipHorizontal: facingLeft,
                 frameDuration: isWalking

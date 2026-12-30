@@ -321,7 +321,7 @@ class _CharacterInventoryScreenState
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 SizedBox(
-                                  height: 186,
+                                  height: 196,
                                   child: Stack(
                                     alignment: Alignment.bottomCenter,
                                     children: <Widget>[
@@ -351,12 +351,15 @@ class _CharacterInventoryScreenState
                                           ),
                                         ),
                                       ),
-                                      HeroPixelAvatar(
-                                        key: const Key('character_hero_avatar'),
-                                        weaponItemId: weaponId,
-                                        armorItemId: armorId,
-                                        width: 118,
-                                        height: 177,
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: HeroPixelAvatar(
+                                          key: const Key('character_hero_avatar'),
+                                          weaponItemId: weaponId,
+                                          armorItemId: armorId,
+                                          width: 128,
+                                          height: 192,
+                                        ),
                                       ),
                                     ],
                                   ),

@@ -3,55 +3,64 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-// Pure-Dart pixel art sprite generator for Miles to Immortality.
+// Pure-Dart HD-2D Xianxia / Co Phong pixel art sprite generator for Miles to Immortality (v2.8).
 // Produces:
-// - assets/images/hero/body_idle_0..3.png (32x48)
-// - assets/images/hero/body_walk_0..3.png (32x48)
-// - assets/images/hero/armor_<item_id>_f0/f1.png (32x48)
-// - assets/images/hero/weapon_<item_id>_f0/f1.png (32x48)
+// - assets/images/hero/body_idle_0..3.png (64x96, zero baked shadow)
+// - assets/images/hero/body_walk_0..3.png (64x96, zero baked shadow)
+// - assets/images/hero/armor_<item_id>_f0/f1.png (64x96)
+// - assets/images/hero/weapon_<item_id>_f0/f1.png (64x96)
 // - assets/images/hero/stage_backdrop.png (legacy 96x128; skipped with --skip-backdrop for 240x320 Xianxia stage)
 // - assets/images/hero/icons/<item_id>.png (24x24)
 // - assets/images/hero/icons/empty_{weapon,armor,accessory}.png (24x24)
-// Optional: --preview <output.png> writes a 4x nearest-neighbor contact sheet.
+// Optional: --preview <output.png> writes a 2x nearest-neighbor contact sheet.
 
-const int _heroW = 32;
-const int _heroH = 48;
+const int _heroW = 64;
+const int _heroH = 96;
 const int _iconSize = 24;
 const int _stageW = 96;
 const int _stageH = 128;
+const int _upperSplitY = 56;
+const int _inhaleLift = -2;
 
 // Core palette (Thuy Mac Co Phong + mortal martial tones)
 final Rgba _ink = Rgba.hex(0xFF121417);
 final Rgba _inkSoft = Rgba.hex(0xFF1F2227);
-final Rgba _shadowAlpha = const Rgba(10, 12, 14, 130);
-final Rgba _skinLight = Rgba.hex(0xFFE6C5A3);
-final Rgba _skinMid = Rgba.hex(0xFFD0A37E);
-final Rgba _skinDark = Rgba.hex(0xFF9F7151);
-final Rgba _hairDark = Rgba.hex(0xFF1C1B20);
-final Rgba _hairMid = Rgba.hex(0xFF2E2C36);
-final Rgba _hairHi = Rgba.hex(0xFF4B4756);
-final Rgba _eyeWhite = Rgba.hex(0xFFEAE0D5);
-final Rgba _eyeIris = Rgba.hex(0xFF202A34);
-final Rgba _bronzeDark = Rgba.hex(0xFF5D4B30);
+final Rgba _skinHi = Rgba.hex(0xFFF5E1C8);
+final Rgba _skinLight = Rgba.hex(0xFFEBCAAA);
+final Rgba _skinMid = Rgba.hex(0xFFD4A782);
+final Rgba _skinDark = Rgba.hex(0xFFA0704E);
+final Rgba _hairDeep = Rgba.hex(0xFF15141B);
+final Rgba _hairDark = Rgba.hex(0xFF1D1C26);
+final Rgba _hairMid = Rgba.hex(0xFF2E2C3B);
+final Rgba _hairHi = Rgba.hex(0xFF4F4C63);
+final Rgba _hairSheen = Rgba.hex(0xFF6A6980);
+final Rgba _eyeWhite = Rgba.hex(0xFFF2ECE2);
+final Rgba _eyeIris = Rgba.hex(0xFF1C2733);
+final Rgba _bronzeDark = Rgba.hex(0xFF564228);
 final Rgba _bronzeMid = Rgba.hex(0xFF8C734B);
-final Rgba _bronzeHi = Rgba.hex(0xFFC2A36B);
+final Rgba _bronzeHi = Rgba.hex(0xFFD3B474);
+final Rgba _gold = Rgba.hex(0xFFE9C46A);
 final Rgba _parchment = Rgba.hex(0xFFEAE0D5);
-final Rgba _pantsDark = Rgba.hex(0xFF202022);
-final Rgba _pantsMid = Rgba.hex(0xFF343337);
-final Rgba _pantsHi = Rgba.hex(0xFF4C4A4F);
-final Rgba _bootDark = Rgba.hex(0xFF1E1916);
-final Rgba _bootMid = Rgba.hex(0xFF3B2F27);
-final Rgba _bootHi = Rgba.hex(0xFF5B483A);
-final Rgba _underTunicDark = Rgba.hex(0xFF46423D);
-final Rgba _underTunicMid = Rgba.hex(0xFF6A6359);
-final Rgba _underTunicHi = Rgba.hex(0xFF92887A);
-final Rgba _beltDark = Rgba.hex(0xFF2D251F);
-final Rgba _beltMid = Rgba.hex(0xFF4B3D32);
+final Rgba _parchmentShade = Rgba.hex(0xFFCBBBA4);
+final Rgba _pantsDark = Rgba.hex(0xFF1B1C20);
+final Rgba _pantsMid = Rgba.hex(0xFF2D2E35);
+final Rgba _pantsHi = Rgba.hex(0xFF464752);
+final Rgba _bootDark = Rgba.hex(0xFF1B1512);
+final Rgba _bootMid = Rgba.hex(0xFF3A2B22);
+final Rgba _bootHi = Rgba.hex(0xFF5D4636);
+final Rgba _tunicDeep = Rgba.hex(0xFF1B242B);
+final Rgba _tunicDark = Rgba.hex(0xFF26333D);
+final Rgba _tunicMid = Rgba.hex(0xFF354754);
+final Rgba _tunicHi = Rgba.hex(0xFF4E6573);
+final Rgba _beltDark = Rgba.hex(0xFF241D18);
+final Rgba _beltMid = Rgba.hex(0xFF44362B);
+final Rgba _beltHi = Rgba.hex(0xFF645040);
+final Rgba _cinnabarDark = Rgba.hex(0xFF7D2818);
 final Rgba _cinnabar = Rgba.hex(0xFFC84B31);
-final Rgba _cinnabarDark = Rgba.hex(0xFF842D1C);
+final Rgba _cinnabarHi = Rgba.hex(0xFFE47258);
+final Rgba _jadeDark = Rgba.hex(0xFF206763);
 final Rgba _jade = Rgba.hex(0xFF3AAFA9);
-final Rgba _jadeDark = Rgba.hex(0xFF236E6A);
-final Rgba _jadeHi = Rgba.hex(0xFF6FD3CD);
+final Rgba _jadeHi = Rgba.hex(0xFF74D6D0);
 
 class Rgba {
   const Rgba(this.r, this.g, this.b, [this.a = 255]);
@@ -69,8 +78,6 @@ class Rgba {
   final int g;
   final int b;
   final int a;
-
-  bool get isTransparent => a == 0;
 
   Rgba withAlpha(int alpha) => Rgba(r, g, b, alpha);
 
@@ -105,7 +112,6 @@ class PixelCanvas {
       pixels[i + 3] = c.a;
       return;
     }
-    // Alpha blend src over dst.
     final sa = c.a / 255.0;
     final da = pixels[i + 3] / 255.0;
     final outA = sa + da * (1 - sa);
@@ -115,6 +121,17 @@ class PixelCanvas {
     pixels[i + 3] = (outA * 255).round();
   }
 
+  void clearPixel(int x, int y) {
+    if (x < 0 || y < 0 || x >= width || y >= height) {
+      return;
+    }
+    final i = (y * width + x) * 4;
+    pixels[i] = 0;
+    pixels[i + 1] = 0;
+    pixels[i + 2] = 0;
+    pixels[i + 3] = 0;
+  }
+
   Rgba get(int x, int y) {
     if (x < 0 || y < 0 || x >= width || y >= height) {
       return const Rgba(0, 0, 0, 0);
@@ -122,8 +139,6 @@ class PixelCanvas {
     final i = (y * width + x) * 4;
     return Rgba(pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]);
   }
-
-  bool isOpaque(int x, int y) => get(x, y).a > 128;
 
   void fillRect(int x, int y, int w, int h, Rgba c) {
     for (var dy = 0; dy < h; dy++) {
@@ -174,13 +189,143 @@ class PixelCanvas {
     }
   }
 
-  void ellipse(int cx, int cy, double rx, double ry, Rgba c) {
-    for (var y = (cy - ry).floor(); y <= (cy + ry).ceil(); y++) {
-      for (var x = (cx - rx).floor(); x <= (cx + rx).ceil(); x++) {
-        final nx = (x - cx) / rx;
-        final ny = (y - cy) / ry;
+  void thickLine(double x0, double y0, double x1, double y1, double radius, Rgba c) {
+    final minX = (math.min(x0, x1) - radius - 1).floor();
+    final maxX = (math.max(x0, x1) + radius + 1).ceil();
+    final minY = (math.min(y0, y1) - radius - 1).floor();
+    final maxY = (math.max(y0, y1) + radius + 1).ceil();
+    final dx = x1 - x0;
+    final dy = y1 - y0;
+    final lenSq = dx * dx + dy * dy;
+    for (var y = minY; y <= maxY; y++) {
+      for (var x = minX; x <= maxX; x++) {
+        double t = 0;
+        if (lenSq > 1e-6) {
+          t = (((x + 0.5) - x0) * dx + ((y + 0.5) - y0) * dy) / lenSq;
+          t = t.clamp(0.0, 1.0);
+        }
+        final px = x0 + dx * t;
+        final py = y0 + dy * t;
+        final distSq = (x + 0.5 - px) * (x + 0.5 - px) + (y + 0.5 - py) * (y + 0.5 - py);
+        if (distSq <= radius * radius) {
+          set(x, y, c);
+        }
+      }
+    }
+  }
+
+  void ellipse(double cx, double cy, double rx, double ry, Rgba c) {
+    for (var y = (cy - ry - 1).floor(); y <= (cy + ry + 1).ceil(); y++) {
+      for (var x = (cx - rx - 1).floor(); x <= (cx + rx + 1).ceil(); x++) {
+        final nx = (x + 0.5 - cx) / rx;
+        final ny = (y + 0.5 - cy) / ry;
         if (nx * nx + ny * ny <= 1.0) {
           set(x, y, c);
+        }
+      }
+    }
+  }
+
+  /// Scanline polygon rasterizer for crisp non-boxy pixel silhouettes.
+  void fillPolygon(List<(double, double)> pts, Rgba c) {
+    if (pts.length < 3) {
+      return;
+    }
+    var minY = pts.first.$2;
+    var maxY = pts.first.$2;
+    for (final p in pts) {
+      if (p.$2 < minY) minY = p.$2;
+      if (p.$2 > maxY) maxY = p.$2;
+    }
+    final yStart = math.max(0, minY.floor());
+    final yEnd = math.min(height - 1, maxY.ceil());
+    final nodes = <double>[];
+    for (var y = yStart; y <= yEnd; y++) {
+      nodes.clear();
+      final sy = y + 0.5;
+      var j = pts.length - 1;
+      for (var i = 0; i < pts.length; i++) {
+        final yi = pts[i].$2;
+        final yj = pts[j].$2;
+        if ((yi < sy && yj >= sy) || (yj < sy && yi >= sy)) {
+          final xi = pts[i].$1;
+          final xj = pts[j].$1;
+          nodes.add(xi + (sy - yi) / (yj - yi) * (xj - xi));
+        }
+        j = i;
+      }
+      nodes.sort();
+      for (var i = 0; i + 1 < nodes.length; i += 2) {
+        final x0 = math.max(0, nodes[i].round());
+        final x1 = math.min(width - 1, (nodes[i + 1] - 0.01).round());
+        for (var x = x0; x <= x1; x++) {
+          set(x, y, c);
+        }
+      }
+    }
+  }
+
+  /// Draws a smooth tapered band along a polyline (sleeves, blades, ribbons, sashes).
+  void taperedBand(
+    double x0,
+    double y0,
+    double x1,
+    double y1,
+    double w0,
+    double w1,
+    Rgba c,
+  ) {
+    final dx = x1 - x0;
+    final dy = y1 - y0;
+    final len = math.sqrt(dx * dx + dy * dy);
+    if (len < 1e-4) {
+      return;
+    }
+    final nx = -dy / len;
+    final ny = dx / len;
+    final h0 = w0 * 0.5;
+    final h1 = w1 * 0.5;
+    fillPolygon(<(double, double)>[
+      (x0 + nx * h0, y0 + ny * h0),
+      (x1 + nx * h1, y1 + ny * h1),
+      (x1 - nx * h1, y1 - ny * h1),
+      (x0 - nx * h0, y0 - ny * h0),
+    ], c);
+  }
+
+  void clearPolygon(List<(double, double)> pts) {
+    if (pts.length < 3) {
+      return;
+    }
+    var minY = pts.first.$2;
+    var maxY = pts.first.$2;
+    for (final p in pts) {
+      if (p.$2 < minY) minY = p.$2;
+      if (p.$2 > maxY) maxY = p.$2;
+    }
+    final yStart = math.max(0, minY.floor());
+    final yEnd = math.min(height - 1, maxY.ceil());
+    final nodes = <double>[];
+    for (var y = yStart; y <= yEnd; y++) {
+      nodes.clear();
+      final sy = y + 0.5;
+      var j = pts.length - 1;
+      for (var i = 0; i < pts.length; i++) {
+        final yi = pts[i].$2;
+        final yj = pts[j].$2;
+        if ((yi < sy && yj >= sy) || (yj < sy && yi >= sy)) {
+          final xi = pts[i].$1;
+          final xj = pts[j].$1;
+          nodes.add(xi + (sy - yi) / (yj - yi) * (xj - xi));
+        }
+        j = i;
+      }
+      nodes.sort();
+      for (var i = 0; i + 1 < nodes.length; i += 2) {
+        final x0 = math.max(0, nodes[i].round());
+        final x1 = math.min(width - 1, (nodes[i + 1] - 0.01).round());
+        for (var x = x0; x <= x1; x++) {
+          clearPixel(x, y);
         }
       }
     }
@@ -205,6 +350,28 @@ class PixelCanvas {
             out.set(x, y, outlineColor);
             break;
           }
+        }
+      }
+    }
+    pixels.setAll(0, out.pixels);
+  }
+
+  void addSelectiveOutline(Rgba darkInk, {int minAlpha = 200}) {
+    // Slightly softer top-edge outline and crisp dark ink on sides/bottom for HD-2D warmth.
+    final out = PixelCanvas(width, height);
+    out.pixels.setAll(0, pixels);
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        if (get(x, y).a != 0) {
+          continue;
+        }
+        final hasLeft = get(x - 1, y).a >= minAlpha;
+        final hasRight = get(x + 1, y).a >= minAlpha;
+        final hasUp = get(x, y - 1).a >= minAlpha;
+        final hasDown = get(x, y + 1).a >= minAlpha;
+        if (hasLeft || hasRight || hasUp || hasDown) {
+          final isTopOnly = hasDown && !hasLeft && !hasRight && !hasUp;
+          out.set(x, y, isTopOnly ? darkInk.lerp(_inkSoft, 0.45) : darkInk);
         }
       }
     }
@@ -240,7 +407,7 @@ class PixelCanvas {
     return out;
   }
 
-  PixelCanvas shiftUpperBodyUpOne(int splitY) {
+  PixelCanvas shiftUpperBodyUp(int splitY, int dy) {
     final out = PixelCanvas(width, height);
     for (var y = 0; y < height; y++) {
       for (var x = 0; x < width; x++) {
@@ -249,28 +416,21 @@ class PixelCanvas {
           continue;
         }
         if (y <= splitY) {
-          out.set(x, y - 1, c);
+          out.set(x, y + dy, c);
         } else {
           out.set(x, y, c);
         }
       }
     }
-    // Fill split seam using row just below splitY (or above) where adjacent pixels are solid.
-    for (var x = 0; x < width; x++) {
-      if (out.get(x, splitY).a == 0 &&
-          out.get(x, splitY - 1).a > 128 &&
-          out.get(x, splitY + 1).a > 128) {
-        out.set(x, splitY, get(x, splitY));
-      }
-    }
-    return out;
-  }
-
-  PixelCanvas flipHorizontal() {
-    final out = PixelCanvas(width, height);
-    for (var y = 0; y < height; y++) {
+    // Bridge the shifted waist seam cleanly so zero horizontal gap appears.
+    final gapStart = splitY + dy + 1;
+    for (var y = gapStart; y <= splitY; y++) {
       for (var x = 0; x < width; x++) {
-        out.set(width - 1 - x, y, get(x, y));
+        if (out.get(x, y).a == 0 &&
+            out.get(x, gapStart - 1).a > 128 &&
+            out.get(x, splitY + 1).a > 128) {
+          out.set(x, y, get(x, splitY));
+        }
       }
     }
     return out;
@@ -279,25 +439,23 @@ class PixelCanvas {
   Uint8List encodePng() {
     final raw = BytesBuilder(copy: false);
     for (var y = 0; y < height; y++) {
-      raw.addByte(0); // filter type None
+      raw.addByte(0);
       final start = y * width * 4;
       raw.add(Uint8List.sublistView(pixels, start, start + width * 4));
     }
     final compressed = zlib.encode(raw.toBytes());
 
     final out = BytesBuilder(copy: false);
-    // PNG signature
     out.add(const <int>[137, 80, 78, 71, 13, 10, 26, 10]);
 
-    // IHDR
     final ihdr = ByteData(13)
       ..setUint32(0, width, Endian.big)
       ..setUint32(4, height, Endian.big)
-      ..setUint8(8, 8) // bit depth
-      ..setUint8(9, 6) // RGBA
-      ..setUint8(10, 0) // compression
-      ..setUint8(11, 0) // filter
-      ..setUint8(12, 0); // interlace
+      ..setUint8(8, 8)
+      ..setUint8(9, 6)
+      ..setUint8(10, 0)
+      ..setUint8(11, 0)
+      ..setUint8(12, 0);
     _writeChunk(out, 'IHDR', ihdr.buffer.asUint8List());
     _writeChunk(out, 'IDAT', Uint8List.fromList(compressed));
     _writeChunk(out, 'IEND', Uint8List(0));
@@ -438,223 +596,430 @@ class AccessorySpec {
 }
 
 // ---------------------------------------------------------------------------
-// Body Idle Sprite (32x48, 4 frames)
+// Shared 64x96 Anatomical Head & Flowing Hair Helpers
 // ---------------------------------------------------------------------------
 
-PixelCanvas _buildBodyIdleFrame(int frameIndex) {
-  final isInhale = frameIndex == 1 || frameIndex == 2;
-  final isPeak = frameIndex == 2;
-  final upper = PixelCanvas(_heroW, _heroH);
-  final lower = PixelCanvas(_heroW, _heroH);
+void _paintRearHair(PixelCanvas canvas, {required double sway}) {
+  // Sleek long male martial hair tucked gracefully behind neck & upper back
+  canvas.fillPolygon(<(double, double)>[
+    (24, 18),
+    (40, 18),
+    (42 + sway * 0.4, 31),
+    (44 + sway * 0.85, 45),
+    (40 + sway * 0.65, 48),
+    (38 + sway * 0.45, 40),
+    (26 + sway * 0.25, 40),
+    (23 + sway * 0.35, 46),
+    (20 + sway * 0.55, 42),
+    (22 + sway * 0.3, 30),
+  ], _hairDeep);
 
-  // Legs, wrapped trousers, boots (anchored at ground)
-  // Left leg (x 11..14), Right leg (x 17..20)
-  lower.fillRect(10, 32, 12, 3, _pantsMid);
-  lower.hline(10, 21, 32, _pantsDark);
-  lower.vline(10, 32, 35, _pantsDark);
-  lower.vline(21, 32, 35, _pantsDark);
+  canvas.fillPolygon(<(double, double)>[
+    (25, 19),
+    (39, 19),
+    (40 + sway * 0.35, 31),
+    (42 + sway * 0.75, 42),
+    (39 + sway * 0.55, 38),
+    (25 + sway * 0.25, 38),
+    (22 + sway * 0.4, 42),
+    (23 + sway * 0.25, 30),
+  ], _hairDark);
 
-  // Trousers thighs -> calves
-  for (var y = 34; y <= 39; y++) {
-    lower.fillRect(10, y, 5, 1, _pantsMid);
-    lower.set(10, y, _pantsDark);
-    lower.set(12, y, _pantsHi);
-    lower.set(14, y, _pantsDark);
+  canvas.line(23, 25, (22 + sway * 0.4).round(), 41, _hairMid);
+  canvas.line(41, 25, (43 + sway * 0.65).round(), 42, _hairMid);
+}
 
-    lower.fillRect(17, y, 5, 1, _pantsMid);
-    lower.set(17, y, _pantsDark);
-    lower.set(19, y, _pantsHi);
-    lower.set(21, y, _pantsDark);
-  }
-  // Subtle trousers folds
-  lower.hline(11, 13, 37, _pantsDark);
-  lower.hline(18, 20, 37, _pantsDark);
-  // Leg wrap bands
-  lower.hline(10, 14, 39, _bronzeDark);
-  lower.hline(17, 21, 39, _bronzeDark);
+void _paintRibbon(PixelCanvas canvas, {required double sway, required bool walking}) {
+  final lift = walking ? -2.5 : 0.0;
+  final tipX = 48.5 + sway * 1.3 + (walking ? 3.0 : 0.0);
+  final tipY = 23.0 + lift + (sway > 1.5 ? -1.5 : 0.6);
+  final midX = 41.5 + sway * 0.65 + (walking ? 1.5 : 0.0);
+  final midY = 15.5 + lift * 0.6;
 
-  // Boots / cloth shoes (y 40..43)
-  lower.fillRect(10, 40, 5, 3, _bootMid);
-  lower.hline(10, 14, 40, _bootHi);
-  lower.fillRect(9, 42, 6, 2, _bootMid);
-  lower.hline(9, 14, 43, _bootDark);
-  lower.set(10, 42, _bootHi);
-  lower.set(11, 42, _bootHi);
+  // Primary sweeping cinnabar silk ribbon tail
+  canvas.taperedBand(36.0, 11.8, midX, midY, 2.4, 2.0, _cinnabarDark);
+  canvas.taperedBand(36.0, 11.3, midX, midY - 0.4, 1.7, 1.5, _cinnabar);
+  canvas.taperedBand(midX, midY, tipX, tipY, 1.9, 0.9, _cinnabarDark);
+  canvas.taperedBand(midX, midY - 0.4, tipX, tipY - 0.4, 1.3, 0.6, _cinnabarHi);
 
-  lower.fillRect(17, 40, 5, 3, _bootMid);
-  lower.hline(17, 21, 40, _bootHi);
-  lower.fillRect(17, 42, 6, 2, _bootMid);
-  lower.hline(17, 22, 43, _bootDark);
-  lower.set(18, 42, _bootHi);
-  lower.set(19, 42, _bootHi);
+  // Secondary shorter fluttering tail
+  final sTipX = 43.5 + sway * 0.95 + (walking ? 2.2 : 0.0);
+  final sTipY = 26.2 + lift * 0.4;
+  canvas.taperedBand(35.8, 12.6, midX - 1.5, midY + 4.2, 1.6, 1.3, _cinnabarDark);
+  canvas.taperedBand(midX - 1.5, midY + 4.2, sTipX, sTipY, 1.2, 0.7, _cinnabar);
+}
 
-  // Upper body (shifts up 1px on inhale frames 1 & 2)
-  // Torso (crossed-collar mortal cloth under-tunic, visible when no armor equipped)
-  upper.fillRect(10, 22, 12, 10, _underTunicMid);
-  upper.fillRect(10, 22, 2, 10, _underTunicDark);
-  upper.fillRect(20, 22, 2, 10, _underTunicDark);
-  // Crossed collar (right-over-left) — refined Cổ Phong slate & muted-jade trim
-  upper.line(12, 22, 16, 26, _parchment);
-  upper.line(11, 22, 15, 26, _jadeDark);
-  upper.line(19, 22, 15, 26, _underTunicHi);
-  upper.line(20, 22, 16, 26, _jadeDark);
-  upper.line(15, 26, 17, 29, _underTunicDark);
-  // Subtle lower robe trim highlight
-  upper.hline(10, 21, 29, _jadeDark);
-  // Neck opening skin
-  upper.fillRect(14, 21, 4, 2, _skinMid);
-  upper.hline(14, 17, 22, _skinDark);
-  upper.line(14, 22, 16, 24, _skinMid);
-  upper.set(15, 23, _skinLight);
-
-  // Chest shading
-  upper.vline(13, 25, 29, _underTunicHi);
-  upper.vline(18, 25, 29, _underTunicDark);
-  if (isPeak) {
-    upper.set(14, 25, _underTunicHi);
-    upper.set(17, 25, _underTunicHi);
-  }
-
-  // Cloth sash / belt (y 30..32)
-  upper.fillRect(10, 30, 12, 2, _beltMid);
-  upper.hline(10, 21, 31, _beltDark);
-  upper.fillRect(14, 30, 4, 2, _bronzeMid);
-  upper.set(15, 30, _bronzeHi);
-  upper.set(16, 31, _bronzeDark);
-  // Small hanging sash tail
-  upper.vline(17, 32, 34, _beltDark);
-  upper.set(17, 33, _beltMid);
-
-  // Arms (left-viewer = hero right arm holds weapon at x 7..9, right-viewer x 22..24)
-  // Left shoulder & sleeve
-  upper.fillRect(7, 22, 3, 7, _underTunicMid);
-  upper.vline(7, 23, 28, _underTunicDark);
-  upper.set(8, 23, _underTunicHi);
-  // Left forearm wrap
-  upper.fillRect(7, 29, 3, 3, _beltMid);
-  upper.hline(7, 9, 29, _bronzeDark);
-  // Left fist/hand
-  upper.fillRect(7, 32, 3, 2, _skinMid);
-  upper.set(8, 32, _skinLight);
-  upper.set(7, 33, _skinDark);
-
-  // Right shoulder & sleeve
-  upper.fillRect(22, 22, 3, 7, _underTunicMid);
-  upper.vline(24, 23, 28, _underTunicDark);
-  upper.set(23, 23, _underTunicHi);
-  // Right forearm wrap
-  upper.fillRect(22, 29, 3, 3, _beltMid);
-  upper.hline(22, 24, 29, _bronzeDark);
-  // Right fist/hand
-  upper.fillRect(22, 32, 3, 2, _skinMid);
-  upper.set(23, 32, _skinLight);
-  upper.set(24, 33, _skinDark);
-
-  // Head & Neck
-  upper.fillRect(14, 19, 4, 3, _skinDark);
-  upper.fillRect(14, 19, 2, 2, _skinMid);
+void _paintHeadAndFace(PixelCanvas canvas, {required double hairSway}) {
+  // Neck with warm chin cast shadow
+  canvas.fillRect(29, 29, 6, 7, _skinMid);
+  canvas.fillRect(29, 29, 2, 7, _skinLight);
+  canvas.fillRect(33, 29, 2, 7, _skinDark);
+  canvas.fillPolygon(<(double, double)>[
+    (28.5, 29),
+    (35.5, 29),
+    (35, 32),
+    (29, 32),
+  ], _skinDark);
 
   // Ears
-  upper.fillRect(9, 14, 1, 3, _skinMid);
-  upper.set(9, 16, _skinDark);
-  upper.fillRect(22, 14, 1, 3, _skinMid);
-  upper.set(22, 16, _skinDark);
+  canvas.ellipse(23.7, 24.0, 1.4, 2.2, _skinDark);
+  canvas.set(23, 23, _skinMid);
+  canvas.ellipse(40.0, 23.8, 1.3, 2.0, _skinDark);
 
-  // Face oval (x 10..21, y 12..19) with softly tapered heroic jawline
-  upper.fillRect(10, 12, 12, 6, _skinMid);
-  upper.fillRect(11, 18, 10, 1, _skinMid);
-  upper.fillRect(12, 19, 8, 1, _skinDark);
-  upper.hline(13, 18, 20, _skinDark);
-  // Cheek & forehead highlights
-  upper.fillRect(12, 13, 8, 4, _skinLight);
-  upper.hline(12, 19, 17, _skinLight);
-  upper.set(11, 17, _skinMid);
-  upper.set(20, 17, _skinMid);
-  upper.set(10, 17, _skinDark);
-  upper.set(21, 17, _skinDark);
-  // Subtle nose shadow
-  upper.set(16, 16, _skinDark);
-  // Calm subtle mouth
-  upper.hline(15, 16, 18, _skinDark);
+  // Slender heroic V-jawline face (clean handsome young swordsman)
+  canvas.fillPolygon(<(double, double)>[
+    (24.5, 17.5),
+    (39.4, 17.5),
+    (39.6, 24.2),
+    (37.8, 27.9),
+    (33.8, 30.2),
+    (30.6, 30.2),
+    (26.4, 27.7),
+    (24.4, 24.0),
+  ], _skinMid);
 
-  // Eyes (x 12..13 and 18..19, y 15..16)
-  upper.fillRect(11, 14, 3, 1, _hairDark); // brow
-  upper.fillRect(18, 14, 3, 1, _hairDark); // brow
-  upper.set(12, 15, _eyeWhite);
-  upper.set(13, 15, _eyeIris);
-  upper.set(12, 16, _eyeIris);
-  upper.set(13, 16, _ink);
-  upper.set(18, 15, _eyeIris);
-  upper.set(19, 15, _eyeWhite);
-  upper.set(18, 16, _ink);
-  upper.set(19, 16, _eyeIris);
+  // Warm upper-left light plane
+  canvas.fillPolygon(<(double, double)>[
+    (25.4, 18.2),
+    (37.2, 18.2),
+    (36.4, 25.8),
+    (31.8, 29.0),
+    (27.0, 26.5),
+    (25.4, 23.2),
+  ], _skinLight);
 
-  // Hair cap & side locks framing face (classic male martial artist)
-  upper.fillRect(10, 8, 12, 4, _hairMid);
-  upper.fillRect(11, 7, 10, 2, _hairMid);
-  upper.hline(12, 19, 7, _hairHi);
-  upper.hline(11, 15, 9, _hairHi);
-  upper.hline(17, 20, 9, _hairDark);
-  // Side framing locks
-  upper.fillRect(9, 10, 2, 7, _hairDark);
-  upper.set(10, 11, _hairMid);
-  upper.fillRect(21, 10, 2, 7, _hairDark);
-  upper.set(21, 11, _hairMid);
-  // Forehead bangs
-  upper.fillRect(10, 12, 4, 1, _hairDark);
-  upper.fillRect(15, 11, 2, 2, _hairDark);
-  upper.fillRect(18, 12, 4, 1, _hairDark);
-  upper.set(12, 12, _hairMid);
-  upper.set(19, 12, _hairMid);
+  // Soft forehead/cheek highlights
+  canvas.fillRect(28, 19, 6, 2, _skinHi);
+  canvas.fillRect(27, 25, 3, 1, _skinHi);
 
-  // Topknot bun (y 3..6) + bronze crown tie (y 6..7)
-  upper.fillRect(13, 3, 6, 4, _hairMid);
-  upper.hline(14, 17, 2, _hairDark);
-  upper.hline(14, 16, 3, _hairHi);
-  upper.vline(18, 3, 5, _hairDark);
-  upper.fillRect(12, 6, 8, 2, _bronzeMid);
-  upper.hline(13, 18, 6, _bronzeHi);
-  upper.hline(12, 19, 7, _bronzeDark);
-  // Flowing cinnabar ribbon tail from topknot (graceful 4-frame wind sway)
-  final tailDx = switch (frameIndex) {
-    1 => 1,
-    2 => 2,
-    3 => 1,
-    _ => 0,
-  };
-  upper.line(19, 7, 21 + tailDx, 10, _cinnabar);
-  upper.line(21 + tailDx, 10, 22 + tailDx, 13, _cinnabar);
-  upper.set(23 + tailDx, 13, _cinnabarDark);
-  upper.set(20, 8, _cinnabarDark);
+  // Crisp subtle nose shadow & calm mouth
+  canvas.set(32, 24, _skinHi);
+  canvas.set(32, 26, _skinDark);
+  canvas.hline(31, 33, 28, _skinDark);
 
-  // Compose ground shadow + lower + shifted upper
-  final canvas = PixelCanvas(_heroW, _heroH);
-  // Soft elliptical ground shadow anchored at y 43..45
-  canvas.ellipse(16, 44, 7.5, 2.2, _shadowAlpha);
+  // Clean calm sword-brows (kiem mi) — clear 1px skin gap above eyes
+  canvas.hline(26, 29, 21, _hairDeep);
+  canvas.set(25, 21, _hairMid);
+  canvas.hline(35, 38, 21, _hairDeep);
+  canvas.set(39, 21, _hairMid);
 
-  // Build silhouette (lower + upper shifted up on inhale)
-  final figure = PixelCanvas(_heroW, _heroH);
-  figure.blit(lower);
-  if (isInhale) {
-    // Stretch 1px at waist/trousers seam so torso rising -1px has no hole
-    for (var x = 10; x <= 21; x++) {
-      figure.set(x, 31, _pantsDark);
-    }
-    figure.blit(upper, dy: -1);
-  } else {
-    figure.blit(upper);
+  // Clean expressive almond eyes (crisp 2px tall iris with glint, matches portrait)
+  // Left eye
+  canvas.hline(26, 29, 23, _hairDeep);
+  canvas.fillRect(26, 24, 4, 2, _eyeWhite);
+  canvas.fillRect(27, 24, 2, 2, _eyeIris);
+  canvas.set(27, 24, _eyeWhite);
+  canvas.set(28, 25, _ink);
+  canvas.hline(26, 29, 26, _skinMid);
+  // Right eye
+  canvas.hline(34, 37, 23, _hairDeep);
+  canvas.fillRect(34, 24, 4, 2, _eyeWhite);
+  canvas.fillRect(35, 24, 2, 2, _eyeIris);
+  canvas.set(35, 24, _eyeWhite);
+  canvas.set(36, 25, _ink);
+  canvas.hline(34, 37, 26, _skinMid);
+
+  // Rounded voluminous Co Phong hair crown dome (smooth arch, zero flat box top)
+  canvas.fillPolygon(<(double, double)>[
+    (22.4, 21.6),
+    (22.8, 16.4),
+    (25.8, 13.0),
+    (32.0, 12.0),
+    (38.2, 13.0),
+    (41.2, 16.4),
+    (41.6, 21.6),
+    (39.4, 19.2),
+    (35.8, 18.0),
+    (28.2, 18.0),
+    (24.6, 19.2),
+  ], _hairMid);
+
+  canvas.fillPolygon(<(double, double)>[
+    (24.6, 16.2),
+    (27.5, 13.4),
+    (36.2, 13.4),
+    (38.8, 16.0),
+    (33.0, 15.2),
+    (27.5, 15.8),
+  ], _hairHi);
+  canvas.hline(28, 34, 13, _hairSheen);
+
+  // Light refined forehead bangs that STAY ABOVE the brows (y <= 20)
+  canvas.taperedBand(26.0, 17.5, 25.0, 20.4, 2.0, 0.8, _hairDark);
+  canvas.taperedBand(32.0, 17.2, 32.0, 20.2, 1.8, 0.7, _hairDark);
+  canvas.taperedBand(38.0, 17.5, 39.0, 20.4, 2.0, 0.8, _hairDark);
+
+  // Sleek tapered side-locks framing cheeks gently (no heavy blocks)
+  final sw = hairSway * 0.4;
+  canvas.taperedBand(23.8, 18.5, 23.0 + sw, 32.2, 2.3, 0.8, _hairDeep);
+  canvas.taperedBand(24.1, 18.8, 23.5 + sw, 27.5, 1.1, 0.6, _hairMid);
+  canvas.taperedBand(40.2, 18.5, 41.0 + sw, 31.8, 2.3, 0.8, _hairDeep);
+  canvas.taperedBand(39.9, 18.8, 40.5 + sw, 27.0, 1.1, 0.6, _hairMid);
+
+  // High martial topknot bun (y 6..13)
+  canvas.ellipse(32.0, 9.5, 4.9, 3.8, _hairDark);
+  canvas.ellipse(31.5, 9.0, 3.6, 2.6, _hairMid);
+  canvas.ellipse(30.6, 7.7, 1.9, 0.9, _hairHi);
+
+  // Refined bronze-jade crown band (ngoc quan dong)
+  canvas.fillPolygon(<(double, double)>[
+    (27.0, 11.2),
+    (37.0, 11.2),
+    (36.6, 14.2),
+    (27.4, 14.2),
+  ], _bronzeMid);
+  canvas.hline(27, 36, 11, _gold);
+  canvas.hline(27, 36, 14, _bronzeDark);
+  canvas.fillRect(31, 12, 2, 2, _jade);
+  canvas.set(31, 12, _jadeHi);
+
+  // Aristocratic bronze hairpin (shorter & cleaner than wide bar)
+  canvas.hline(24, 40, 10, _bronzeDark);
+  canvas.hline(25, 39, 9, _bronzeHi);
+  canvas.fillRect(23, 8, 2, 3, _gold);
+  canvas.set(23, 9, _cinnabar);
+}
+
+void _paintLegsAndBoots(
+  PixelCanvas lower, {
+  required int leftDx,
+  required int leftDy,
+  required int rightDx,
+  required int rightDy,
+}) {
+  // Pelvis / upper trousers dark underlayer (always joins torso hem cleanly)
+  lower.fillPolygon(<(double, double)>[
+    (23, 55),
+    (41, 55),
+    (42, 64),
+    (22, 64),
+  ], _pantsDark);
+
+  // Left leg (thigh -> knee -> wrapped shin)
+  final ltx = 26.5 + leftDx * 0.3;
+  final lkx = 25.0 + leftDx * 0.7;
+  final lax = 24.5 + leftDx.toDouble();
+  final lay = 79.0 + leftDy.toDouble();
+  lower.taperedBand(ltx, 58, lkx, 71, 7.6, 6.2, _pantsMid);
+  lower.taperedBand(ltx - 1.5, 58, lkx - 1.2, 71, 2.2, 1.8, _pantsHi);
+  lower.taperedBand(lkx, 70, lax, lay, 6.0, 5.0, _pantsDark);
+  lower.hline((lax - 2.5).round(), (lax + 2.5).round(), (lay - 2).round(), _bronzeDark);
+  lower.hline((lax - 2.5).round(), (lax + 2.5).round(), (lay - 5).round(), _beltMid);
+
+  // Right leg (thigh -> knee -> wrapped shin)
+  final rtx = 37.5 + rightDx * 0.3;
+  final rkx = 38.8 + rightDx * 0.7;
+  final rax = 39.2 + rightDx.toDouble();
+  final ray = 79.0 + rightDy.toDouble();
+  lower.taperedBand(rtx, 58, rkx, 71, 7.6, 6.2, _pantsMid);
+  lower.taperedBand(rtx + 1.4, 58, rkx + 1.1, 71, 2.0, 1.6, _pantsDark);
+  lower.taperedBand(rkx, 70, rax, ray, 6.0, 5.0, _pantsDark);
+  lower.hline((rax - 2.5).round(), (rax + 2.5).round(), (ray - 2).round(), _bronzeDark);
+  lower.hline((rax - 2.5).round(), (rax + 2.5).round(), (ray - 5).round(), _beltMid);
+
+  // Sculpted tall leather martial boots (soles anchored at y=90..91 on neutral frame)
+  void drawBoot(double cx, double topY, {required bool isLeft}) {
+    final dir = isLeft ? -1.0 : 1.0;
+    final soleY = (topY + 12.0).clamp(86.0, 91.5);
+    lower.fillPolygon(<(double, double)>[
+      (cx - 3.2, topY),
+      (cx + 3.2, topY),
+      (cx + 3.4, soleY - 3.2),
+      (cx + (isLeft ? 3.2 : 5.4), soleY - 1.2),
+      (cx + (isLeft ? 3.0 : 5.2), soleY),
+      (cx + (isLeft ? -5.0 : -2.8), soleY),
+      (cx + (isLeft ? -4.8 : -3.0), soleY - 1.6),
+      (cx - 3.2, soleY - 3.2),
+    ], _bootMid);
+    // Top bronze-leather cuff rim
+    lower.hline((cx - 3).round(), (cx + 3).round(), topY.round(), _bootHi);
+    lower.hline((cx - 3).round(), (cx + 3).round(), (topY + 1).round(), _bronzeDark);
+    // Highlight down shin ridge
+    lower.line((cx + dir * 0.8).round(), (topY + 2).round(), (cx + dir * 1.4).round(), (soleY - 2).round(), _bootHi);
+    // Dark sole trim
+    lower.hline((cx + (isLeft ? -5 : -3)).round(), (cx + (isLeft ? 3 : 5)).round(), (soleY - 0.5).round(), _bootDark);
   }
-  figure.addOutline(_ink);
-  canvas.blit(figure);
-  return canvas;
+
+  drawBoot(lax, lay - 1, isLeft: true);
+  drawBoot(rax, ray - 1, isLeft: false);
+}
+
+void _paintDefaultTunicTorso(PixelCanvas upper, PixelCanvas lower, {required double hemSway}) {
+  // Flowing split outer robe hem (tucked cleanly at y<=72 so armor hems cover it 100%)
+  lower.fillPolygon(<(double, double)>[
+    (24.2, 55.0),
+    (30.5, 55.5),
+    (28.8 + hemSway * 0.65, 71.8),
+    (20.6 + hemSway * 0.85, 70.0),
+    (21.6 + hemSway * 0.45, 61.5),
+  ], _tunicDark);
+  lower.taperedBand(20.9 + hemSway * 0.85, 69.7, 28.6 + hemSway * 0.65, 71.5, 1.6, 1.5, _jadeDark);
+  lower.line(23, 57, (22 + hemSway * 0.7).round(), 69, _tunicMid);
+  lower.line(27, 57, (26 + hemSway * 0.65).round(), 70, _tunicDeep);
+
+  lower.fillPolygon(<(double, double)>[
+    (33.5, 55.5),
+    (39.8, 55.0),
+    (42.4 + hemSway * 0.45, 61.5),
+    (43.4 + hemSway * 0.85, 70.0),
+    (35.2 + hemSway * 0.65, 71.8),
+  ], _tunicDark);
+  lower.taperedBand(35.4 + hemSway * 0.65, 71.5, 43.1 + hemSway * 0.85, 69.7, 1.5, 1.6, _jadeDark);
+  lower.line(40, 57, (42 + hemSway * 0.7).round(), 69, _tunicDeep);
+  lower.line(36, 57, (37 + hemSway * 0.65).round(), 70, _tunicMid);
+
+  // Subtle parchment inner skirt peeking inside front slit
+  lower.fillPolygon(<(double, double)>[
+    (30.5, 56),
+    (33.5, 56),
+    (34.5 + hemSway * 0.6, 68),
+    (29.5 + hemSway * 0.6, 68),
+  ], _parchmentShade);
+
+  // Hanging jade-tipped waist cord
+  lower.taperedBand(34.5, 55.5, 36.5 + hemSway * 0.8, 67.5, 1.6, 1.2, _jadeDark);
+  lower.fillRect((36 + hemSway * 0.8).round(), 66, 2, 3, _jade);
+  lower.set((36 + hemSway * 0.8).round(), 66, _jadeHi);
+
+  // Tapered Co Phong upper torso with sloped shoulders (NO boxy corners!)
+  upper.fillPolygon(<(double, double)>[
+    (27.5, 33.2),
+    (36.5, 33.2),
+    (43.5, 36.6),
+    (40.5, 43.0),
+    (38.8, 52.0),
+    (25.2, 52.0),
+    (23.5, 43.0),
+    (20.5, 36.6),
+  ], _tunicMid);
+
+  // Cel-shading volume folds on torso
+  upper.fillPolygon(<(double, double)>[
+    (33.5, 35.0),
+    (43.0, 36.8),
+    (40.0, 44.0),
+    (38.5, 51.8),
+    (32.0, 51.8),
+  ], _tunicDark);
+  upper.fillPolygon(<(double, double)>[
+    (23.8, 36.5),
+    (28.0, 34.5),
+    (29.5, 46.0),
+    (25.5, 51.0),
+    (24.0, 43.0),
+  ], _tunicHi);
+
+  // Crisp crossed-collar giao linh (right-over-left)
+  // Parchment inner collar (trung y)
+  upper.taperedBand(27.5, 33.0, 32.2, 41.5, 2.2, 1.6, _parchment);
+  upper.taperedBand(36.5, 33.0, 32.0, 41.5, 2.2, 1.6, _parchmentShade);
+  // Muted jade outer trim lapels
+  upper.taperedBand(25.8, 33.6, 33.5, 46.5, 2.3, 1.9, _jade);
+  upper.taperedBand(25.5, 33.6, 32.8, 45.8, 1.0, 0.8, _jadeHi);
+  upper.taperedBand(38.2, 33.6, 32.2, 43.2, 2.1, 1.7, _jadeDark);
+  // Open V-neck skin notch
+  upper.fillPolygon(<(double, double)>[
+    (29.5, 32.5),
+    (34.5, 32.5),
+    (32.2, 38.2),
+  ], _skinMid);
+  upper.line(29, 33, 32, 38, _skinDark);
+
+  // Broad leather/cloth martial sash + carved bronze clasp (y 51..56)
+  upper.fillPolygon(<(double, double)>[
+    (24.4, 51.2),
+    (39.6, 51.2),
+    (40.4, 56.0),
+    (23.6, 56.0),
+  ], _beltMid);
+  upper.hline(25, 39, 51, _beltHi);
+  upper.hline(24, 40, 55, _beltDark);
+  // Bronze sash clasp
+  upper.fillRect(29, 51, 6, 5, _bronzeDark);
+  upper.fillRect(30, 52, 4, 3, _bronzeMid);
+  upper.hline(30, 33, 52, _gold);
+  upper.set(31, 53, _jade);
+  upper.set(32, 53, _jadeHi);
+}
+
+void _paintDefaultArms(PixelCanvas upper, {int leftHandDy = 0, int rightHandDy = 0}) {
+  // Viewer-left arm (weapon arm) — distinct air gap from waist! Hand centered at (18, 56)
+  upper.taperedBand(21.2, 36.8, 17.5, 45.8 + leftHandDy * 0.5, 6.2, 5.2, _tunicMid);
+  upper.taperedBand(19.8, 36.8, 16.2, 45.8 + leftHandDy * 0.5, 2.2, 1.8, _tunicHi);
+  upper.taperedBand(17.5, 45.5 + leftHandDy * 0.5, 18.0, 54.0 + leftHandDy, 5.0, 4.0, _beltMid);
+  upper.hline(15, 19, (46 + leftHandDy * 0.5).round(), _jadeDark);
+  upper.hline(16, 20, (52 + leftHandDy).round(), _bronzeMid);
+  // Weapon hand
+  upper.ellipse(18.0, 55.8 + leftHandDy, 2.3, 2.3, _skinMid);
+  upper.set(17, 55 + leftHandDy, _skinLight);
+  upper.set(19, 57 + leftHandDy, _skinDark);
+
+  // Viewer-right arm — poised relaxed hand centered at (45, 55)
+  upper.taperedBand(42.8, 36.8, 46.5, 45.6 + rightHandDy * 0.5, 6.2, 5.2, _tunicDark);
+  upper.taperedBand(44.2, 36.8, 47.6, 45.6 + rightHandDy * 0.5, 2.0, 1.6, _tunicMid);
+  upper.taperedBand(46.5, 45.2 + rightHandDy * 0.5, 45.2, 53.2 + rightHandDy, 5.0, 4.0, _beltDark);
+  upper.hline(44, 48, (46 + rightHandDy * 0.5).round(), _jadeDark);
+  upper.hline(43, 47, (51 + rightHandDy).round(), _bronzeDark);
+  // Relaxed hand
+  upper.ellipse(45.2, 55.0 + rightHandDy, 2.2, 2.2, _skinMid);
+  upper.set(45, 54 + rightHandDy, _skinLight);
+  upper.set(46, 56 + rightHandDy, _skinDark);
 }
 
 // ---------------------------------------------------------------------------
-// Body Walk Sprite (32x48, 4 frames — seamless stride loop)
-// Frame 0: left boot forward / right boot back
-// Frame 1: passing pose (body lifted -1px to match armor/weapon f1)
-// Frame 2: right boot forward / left boot back
-// Frame 3: passing pose (body lifted -1px to match armor/weapon f1)
+// Body Idle Sprite (64x96, 4 frames — zero baked shadow)
+// ---------------------------------------------------------------------------
+
+PixelCanvas _buildBodyIdleFrame(int frameIndex) {
+  final f = frameIndex % 4;
+  final isInhale = f == 1 || f == 2;
+  final isPeak = f == 2;
+  final sway = switch (f) {
+    1 => 1.5,
+    2 => 2.8,
+    3 => 1.2,
+    _ => 0.0,
+  };
+  final hemSway = switch (f) {
+    1 => 1.0,
+    2 => 1.8,
+    3 => 0.7,
+    _ => 0.0,
+  };
+
+  final lower = PixelCanvas(_heroW, _heroH);
+  final upper = PixelCanvas(_heroW, _heroH);
+
+  _paintRearHair(upper, sway: sway);
+  _paintRibbon(upper, sway: sway, walking: false);
+  _paintLegsAndBoots(lower, leftDx: 0, leftDy: 0, rightDx: 0, rightDy: 0);
+  _paintDefaultTunicTorso(upper, lower, hemSway: hemSway);
+  _paintDefaultArms(upper);
+  if (isPeak) {
+    upper.set(27, 39, _tunicHi);
+    upper.set(26, 40, _tunicHi);
+  }
+  _paintHeadAndFace(upper, hairSway: sway);
+
+  final figure = PixelCanvas(_heroW, _heroH);
+  figure.blit(lower);
+  if (isInhale) {
+    // Bridge waist seam when upper torso lifts -2px
+    figure.fillRect(25, 54, 14, 3, _beltDark);
+    figure.blit(upper, dy: _inhaleLift);
+  } else {
+    figure.blit(upper);
+  }
+  figure.addSelectiveOutline(_ink);
+  return figure;
+}
+
+// ---------------------------------------------------------------------------
+// Body Walk Sprite (64x96, 4 frames — seamless dynamic stride loop, zero baked shadow)
+// Frame 0: left forward, right back
+// Frame 1: passing pose, lifted -2px (matches armor/weapon f1)
+// Frame 2: right forward, left back
+// Frame 3: passing pose, lifted -2px (matches armor/weapon f1)
 // ---------------------------------------------------------------------------
 
 PixelCanvas _buildBodyWalkFrame(int frameIndex) {
@@ -663,432 +1028,563 @@ PixelCanvas _buildBodyWalkFrame(int frameIndex) {
   final isLeftForward = f == 0;
   final isRightForward = f == 2;
 
-  final upper = PixelCanvas(_heroW, _heroH);
-  final lower = PixelCanvas(_heroW, _heroH);
+  final leftDx = isLeftForward ? -3 : (isRightForward ? 3 : -1);
+  final rightDx = isRightForward ? 3 : (isLeftForward ? -3 : 1);
+  final leftDy = isLeftForward ? -3 : (isRightForward ? 1 : 0);
+  final rightDy = isRightForward ? -3 : (isLeftForward ? 1 : 0);
 
-  // Pelvis / upper trousers seam
-  lower.fillRect(10, 32, 12, 3, _pantsMid);
-  lower.hline(10, 21, 32, _pantsDark);
-
-  // Left & Right leg vertical strides
-  final leftLegDy = isLeftForward ? -2 : (isRightForward ? 1 : 0);
-  final rightLegDy = isRightForward ? -2 : (isLeftForward ? 1 : 0);
-  final leftLegDx = isLeftForward ? -1 : (isRightForward ? 1 : 0);
-  final rightLegDx = isRightForward ? 1 : (isLeftForward ? -1 : 0);
-
-  for (var y = 34; y <= 39; y++) {
-    final lx = 10 + (y > 36 ? leftLegDx : 0);
-    final ly = y + (y > 37 ? leftLegDy : 0);
-    lower.fillRect(lx, ly, 5, 1, _pantsMid);
-    lower.set(lx, ly, _pantsDark);
-    lower.set(lx + 2, ly, _pantsHi);
-    lower.set(lx + 4, ly, _pantsDark);
-
-    final rx = 17 + (y > 36 ? rightLegDx : 0);
-    final ry = y + (y > 37 ? rightLegDy : 0);
-    lower.fillRect(rx, ry, 5, 1, _pantsMid);
-    lower.set(rx, ry, _pantsDark);
-    lower.set(rx + 2, ry, _pantsHi);
-    lower.set(rx + 4, ry, _pantsDark);
-  }
-
-  // Leg wrap bands
-  lower.hline(10 + leftLegDx, 14 + leftLegDx, 39 + leftLegDy, _bronzeDark);
-  lower.hline(17 + rightLegDx, 21 + rightLegDx, 39 + rightLegDy, _bronzeDark);
-
-  // Boots striding
-  final lbx = 9 + leftLegDx;
-  final lby = (40 + leftLegDy).clamp(38, 42);
-  lower.fillRect(lbx + 1, lby, 5, 3, _bootMid);
-  lower.hline(lbx + 1, lbx + 5, lby, _bootHi);
-  lower.fillRect(lbx, lby + 2, 6, 2, _bootMid);
-  lower.hline(lbx, lbx + 5, lby + 3, _bootDark);
-  lower.set(lbx + 1, lby + 2, _bootHi);
-
-  final rbx = 17 + rightLegDx;
-  final rby = (40 + rightLegDy).clamp(38, 42);
-  lower.fillRect(rbx, rby, 5, 3, _bootMid);
-  lower.hline(rbx, rbx + 4, rby, _bootHi);
-  lower.fillRect(rbx, rby + 2, 6, 2, _bootMid);
-  lower.hline(rbx, rbx + 5, rby + 3, _bootDark);
-  lower.set(rbx + 1, rby + 2, _bootHi);
-
-  // Subtle flowing robe skirt over upper thighs
-  final skirtSway = isLeftForward ? 1 : (isRightForward ? -1 : 0);
-  lower.hline(10, 21, 33, _underTunicDark);
-  lower.set(10 + skirtSway, 34, _underTunicDark);
-  lower.set(21 + skirtSway, 34, _underTunicDark);
-
-  // Upper body: dignified dark-slate Cổ Phong tunic with jade trim
-  upper.fillRect(10, 22, 12, 10, _underTunicMid);
-  upper.fillRect(10, 22, 2, 10, _underTunicDark);
-  upper.fillRect(20, 22, 2, 10, _underTunicDark);
-  upper.line(12, 22, 16, 26, _parchment);
-  upper.line(11, 22, 15, 26, _jadeDark);
-  upper.line(19, 22, 15, 26, _underTunicHi);
-  upper.line(20, 22, 16, 26, _jadeDark);
-  upper.line(15, 26, 17, 29, _underTunicDark);
-  upper.hline(10, 21, 29, _jadeDark);
-  upper.fillRect(14, 21, 4, 2, _skinMid);
-  upper.hline(14, 17, 22, _skinDark);
-  upper.line(14, 22, 16, 24, _skinMid);
-  upper.set(15, 23, _skinLight);
-  upper.vline(13, 25, 29, _underTunicHi);
-  upper.vline(18, 25, 29, _underTunicDark);
-
-  // Belt & swaying sash tail
-  upper.fillRect(10, 30, 12, 2, _beltMid);
-  upper.hline(10, 21, 31, _beltDark);
-  upper.fillRect(14, 30, 4, 2, _bronzeMid);
-  upper.set(15, 30, _bronzeHi);
-  upper.set(16, 31, _bronzeDark);
-  upper.vline(17 + skirtSway, 32, 34, _beltDark);
-  upper.set(17 + skirtSway, 33, _beltMid);
-
-  // Swinging arms opposite to legs
+  final sway = switch (f) {
+    0 => 2.2,
+    1 => 3.4,
+    2 => 2.0,
+    _ => 3.6,
+  };
+  final hemSway = isLeftForward ? 2.6 : (isRightForward ? -2.2 : 1.0);
   final leftArmDy = isLeftForward ? 1 : (isRightForward ? -1 : 0);
   final rightArmDy = isRightForward ? 1 : (isLeftForward ? -1 : 0);
 
-  upper.fillRect(7, 22 + leftArmDy, 3, 7, _underTunicMid);
-  upper.vline(7, 23 + leftArmDy, 28 + leftArmDy, _underTunicDark);
-  upper.set(8, 23 + leftArmDy, _underTunicHi);
-  upper.fillRect(7, 29 + leftArmDy, 3, 3, _beltMid);
-  upper.hline(7, 9, 29 + leftArmDy, _bronzeDark);
-  upper.fillRect(7, 32 + leftArmDy, 3, 2, _skinMid);
-  upper.set(8, 32 + leftArmDy, _skinLight);
+  final lower = PixelCanvas(_heroW, _heroH);
+  final upper = PixelCanvas(_heroW, _heroH);
 
-  upper.fillRect(22, 22 + rightArmDy, 3, 7, _underTunicMid);
-  upper.vline(24, 23 + rightArmDy, 28 + rightArmDy, _underTunicDark);
-  upper.set(23, 23 + rightArmDy, _underTunicHi);
-  upper.fillRect(22, 29 + rightArmDy, 3, 3, _beltMid);
-  upper.hline(22, 24, 29 + rightArmDy, _bronzeDark);
-  upper.fillRect(22, 32 + rightArmDy, 3, 2, _skinMid);
-  upper.set(23, 32 + rightArmDy, _skinLight);
+  _paintRearHair(upper, sway: sway);
+  _paintRibbon(upper, sway: sway, walking: true);
+  _paintLegsAndBoots(
+    lower,
+    leftDx: leftDx,
+    leftDy: leftDy,
+    rightDx: rightDx,
+    rightDy: rightDy,
+  );
+  _paintDefaultTunicTorso(upper, lower, hemSway: hemSway);
+  _paintDefaultArms(upper, leftHandDy: leftArmDy, rightHandDy: rightArmDy);
+  _paintHeadAndFace(upper, hairSway: sway);
 
-  // Head & Neck
-  upper.fillRect(14, 19, 4, 3, _skinDark);
-  upper.fillRect(14, 19, 2, 2, _skinMid);
-  upper.fillRect(9, 14, 1, 3, _skinMid);
-  upper.set(9, 16, _skinDark);
-  upper.fillRect(22, 14, 1, 3, _skinMid);
-  upper.set(22, 16, _skinDark);
-
-  upper.fillRect(10, 12, 12, 6, _skinMid);
-  upper.fillRect(11, 18, 10, 1, _skinMid);
-  upper.fillRect(12, 19, 8, 1, _skinDark);
-  upper.hline(13, 18, 20, _skinDark);
-  upper.fillRect(12, 13, 8, 4, _skinLight);
-  upper.hline(12, 19, 17, _skinLight);
-  upper.set(11, 17, _skinMid);
-  upper.set(20, 17, _skinMid);
-  upper.set(16, 16, _skinDark);
-  upper.hline(15, 16, 18, _skinDark);
-
-  upper.fillRect(11, 14, 3, 1, _hairDark);
-  upper.fillRect(18, 14, 3, 1, _hairDark);
-  upper.set(12, 15, _eyeWhite);
-  upper.set(13, 15, _eyeIris);
-  upper.set(12, 16, _eyeIris);
-  upper.set(13, 16, _ink);
-  upper.set(18, 15, _eyeIris);
-  upper.set(19, 15, _eyeWhite);
-  upper.set(18, 16, _ink);
-  upper.set(19, 16, _eyeIris);
-
-  // Hair cap, bronze crown topknot & fluttering ribbon
-  upper.fillRect(10, 8, 12, 4, _hairMid);
-  upper.fillRect(11, 7, 10, 2, _hairMid);
-  upper.hline(12, 19, 7, _hairHi);
-  upper.hline(11, 15, 9, _hairHi);
-  upper.hline(17, 20, 9, _hairDark);
-  upper.fillRect(9, 10, 2, 7, _hairDark);
-  upper.set(10, 11, _hairMid);
-  upper.fillRect(21, 10, 2, 7, _hairDark);
-  upper.set(21, 11, _hairMid);
-  upper.fillRect(10, 12, 4, 1, _hairDark);
-  upper.fillRect(15, 11, 2, 2, _hairDark);
-  upper.fillRect(18, 12, 4, 1, _hairDark);
-
-  upper.fillRect(13, 3, 6, 4, _hairMid);
-  upper.hline(14, 17, 2, _hairDark);
-  upper.hline(14, 16, 3, _hairHi);
-  upper.vline(18, 3, 5, _hairDark);
-  upper.fillRect(12, 6, 8, 2, _bronzeMid);
-  upper.hline(13, 18, 6, _bronzeHi);
-  upper.hline(12, 19, 7, _bronzeDark);
-  final ribDx = f.isEven ? 1 : 2;
-  upper.line(19, 7, 22 + ribDx, 9, _cinnabar);
-  upper.line(22 + ribDx, 9, 23 + ribDx, 12, _cinnabar);
-  upper.set(24 + ribDx, 12, _cinnabarDark);
-
-  final canvas = PixelCanvas(_heroW, _heroH);
-  canvas.ellipse(16, 44, isLift ? 6.5 : 8.0, 2.2, _shadowAlpha);
   final figure = PixelCanvas(_heroW, _heroH);
   figure.blit(lower);
   if (isLift) {
-    for (var x = 10; x <= 21; x++) {
-      figure.set(x, 31, _pantsDark);
-    }
-    figure.blit(upper, dy: -1);
+    figure.fillRect(25, 54, 14, 3, _beltDark);
+    figure.blit(upper, dy: _inhaleLift);
   } else {
     figure.blit(upper);
   }
-  figure.addOutline(_ink);
-  canvas.blit(figure);
-  return canvas;
+  figure.addSelectiveOutline(_ink);
+  return figure;
 }
 
 // ---------------------------------------------------------------------------
-// Armor Overlay Sprite (32x48, f0 neutral + f1 inhale)
+// Armor Overlay Sprite (64x96, f0 neutral + f1 inhale/lift)
+// Strictly stays at y >= 32 (neck/head/hair remain cleanly visible underneath).
 // ---------------------------------------------------------------------------
+
+void _paintArmorSleeves(
+  PixelCanvas c, {
+  required Rgba mainLeft,
+  required Rgba hiLeft,
+  required Rgba mainRight,
+  required Rgba darkRight,
+  required Rgba cuffColor,
+  required Rgba cuffTrim,
+  double widthBoost = 0.0,
+}) {
+  // Viewer-left arm sleeve + bracer reaching grip hand (18, 56)
+  c.taperedBand(21.2, 36.8, 17.5, 45.8, 6.4 + widthBoost, 5.4 + widthBoost * 0.6, mainLeft);
+  c.taperedBand(19.6, 36.8, 16.0, 45.8, 2.2, 1.8, hiLeft);
+  c.taperedBand(17.5, 45.5, 18.0, 53.8, 5.2 + widthBoost * 0.4, 4.2, cuffColor);
+  c.hline(15, 20, 46, cuffTrim);
+  c.hline(16, 20, 52, cuffTrim);
+
+  // Viewer-right arm sleeve + bracer reaching relaxed hand (45, 55)
+  c.taperedBand(42.8, 36.8, 46.5, 45.6, 6.4 + widthBoost, 5.4 + widthBoost * 0.6, mainRight);
+  c.taperedBand(44.4, 36.8, 47.8, 45.6, 2.0, 1.6, darkRight);
+  c.taperedBand(46.5, 45.2, 45.2, 53.0, 5.2 + widthBoost * 0.4, 4.2, cuffColor);
+  c.hline(44, 49, 46, cuffTrim);
+  c.hline(43, 47, 51, cuffTrim);
+}
+
+void _clearNeckVNotch(PixelCanvas c) {
+  c.clearPolygon(<(double, double)>[
+    (29.8, 31.0),
+    (34.2, 31.0),
+    (32.0, 36.8),
+  ]);
+}
 
 PixelCanvas _buildArmorFrame(ArmorSpec spec, {required bool inhale}) {
   final c = PixelCanvas(_heroW, _heroH);
 
   switch (spec.style) {
     case ArmorStyle.cloth:
-      // Crossed-collar tunic with sturdy sash and wrapped cuffs
-      c.fillRect(10, 22, 12, 11, spec.mid);
-      c.fillRect(10, 22, 2, 11, spec.dark);
-      c.fillRect(20, 22, 2, 11, spec.dark);
-      c.vline(13, 26, 29, spec.hi);
-      c.vline(18, 25, 29, spec.dark);
-      c.line(11, 22, 16, 27, spec.trimHi);
-      c.line(12, 22, 17, 27, spec.trimMid);
-      c.line(20, 22, 16, 26, spec.trimMid);
-      c.fillRect(14, 21, 4, 2, const Rgba(0, 0, 0, 0)); // keep neck open
-      // Clear V-notch skin opening
-      c.set(15, 22, _skinMid);
-      c.set(16, 22, _skinMid);
-      c.set(15, 23, _skinDark);
-      c.set(16, 23, _skinMid);
-      // Sleeves
-      c.fillRect(7, 22, 3, 7, spec.mid);
-      c.vline(7, 22, 28, spec.dark);
-      c.set(8, 23, spec.hi);
-      c.fillRect(22, 22, 3, 7, spec.mid);
-      c.vline(24, 22, 28, spec.dark);
-      c.set(23, 23, spec.hi);
-      // Cuffs
-      c.fillRect(7, 29, 3, 3, spec.trimMid);
-      c.hline(7, 9, 29, spec.trimDark);
-      c.fillRect(22, 29, 3, 3, spec.trimMid);
-      c.hline(22, 24, 29, spec.trimDark);
-      // Belt & skirt hem
-      c.fillRect(10, 30, 12, 2, spec.trimMid);
-      c.hline(10, 21, 31, spec.trimDark);
-      c.fillRect(14, 30, 4, 2, spec.accent);
-      c.fillRect(10, 32, 12, 3, spec.mid);
-      c.hline(10, 21, 34, spec.dark);
-      c.vline(15, 32, 34, spec.dark);
+      // Flowing linen/cloth crossed-collar martial tunic + sturdy sash
+      c.fillPolygon(<(double, double)>[
+        (24.0, 55.0),
+        (30.8, 55.5),
+        (28.5, 73.5),
+        (18.5, 71.5),
+        (21.2, 61.0),
+      ], spec.mid);
+      c.taperedBand(18.8, 71.2, 28.2, 73.2, 1.8, 1.6, spec.dark);
+      c.fillPolygon(<(double, double)>[
+        (33.2, 55.5),
+        (40.0, 55.0),
+        (42.8, 61.0),
+        (45.5, 71.5),
+        (35.5, 73.5),
+      ], spec.dark);
+      c.taperedBand(35.8, 73.2, 45.2, 71.2, 1.6, 1.8, spec.trimDark);
+
+      c.fillPolygon(<(double, double)>[
+        (27.5, 33.2),
+        (36.5, 33.2),
+        (43.5, 36.6),
+        (40.6, 43.0),
+        (38.9, 52.0),
+        (25.1, 52.0),
+        (23.4, 43.0),
+        (20.5, 36.6),
+      ], spec.mid);
+      c.fillPolygon(<(double, double)>[
+        (33.5, 35.0),
+        (43.2, 36.8),
+        (40.2, 44.0),
+        (38.6, 51.8),
+        (32.0, 51.8),
+      ], spec.dark);
+      c.fillPolygon(<(double, double)>[
+        (23.8, 36.6),
+        (28.0, 34.6),
+        (29.2, 46.5),
+        (25.4, 51.2),
+        (23.8, 43.0),
+      ], spec.hi);
+
+      // Crossed lapels
+      c.taperedBand(26.2, 33.5, 33.8, 46.8, 2.4, 1.9, spec.trimHi);
+      c.taperedBand(37.8, 33.5, 32.0, 43.0, 2.2, 1.8, spec.trimMid);
+      _clearNeckVNotch(c);
+
+      _paintArmorSleeves(
+        c,
+        mainLeft: spec.mid,
+        hiLeft: spec.hi,
+        mainRight: spec.dark,
+        darkRight: spec.mid,
+        cuffColor: spec.trimMid,
+        cuffTrim: spec.trimDark,
+      );
+
+      // Sash & buckle
+      c.fillPolygon(<(double, double)>[
+        (24.2, 51.2),
+        (39.8, 51.2),
+        (40.5, 56.0),
+        (23.5, 56.0),
+      ], spec.trimMid);
+      c.hline(25, 39, 51, spec.trimHi);
+      c.hline(24, 40, 55, spec.trimDark);
+      c.fillRect(29, 51, 6, 5, spec.accent);
+      c.hline(30, 33, 52, spec.trimHi);
 
     case ArmorStyle.stealth:
-      // Sleek martial stealth jacket with diagonal chest strap & shoulder wraps
-      c.fillRect(10, 22, 12, 10, spec.mid);
-      c.fillRect(10, 22, 2, 10, spec.dark);
-      c.fillRect(20, 22, 2, 10, spec.dark);
-      c.fillRect(13, 23, 6, 4, spec.hi);
+      // Sleek fitted night-walker martial vest + high collar scarf + shin wraps
+      c.fillPolygon(<(double, double)>[
+        (23.8, 55.0),
+        (30.4, 55.5),
+        (28.6, 70.0),
+        (20.0, 67.5),
+      ], spec.mid);
+      c.fillPolygon(<(double, double)>[
+        (33.6, 55.5),
+        (40.2, 55.0),
+        (44.0, 67.5),
+        (35.4, 70.0),
+      ], spec.dark);
+      c.taperedBand(20.2, 67.5, 28.4, 69.8, 1.6, 1.5, spec.trimHi);
+      c.taperedBand(35.6, 69.8, 43.8, 67.5, 1.5, 1.6, spec.trimMid);
+
+      c.fillPolygon(<(double, double)>[
+        (27.0, 33.0),
+        (37.0, 33.0),
+        (43.2, 36.8),
+        (40.4, 43.2),
+        (38.6, 52.0),
+        (25.4, 52.0),
+        (23.6, 43.2),
+        (20.8, 36.8),
+      ], spec.mid);
+      c.fillPolygon(<(double, double)>[
+        (32.5, 34.5),
+        (42.8, 37.0),
+        (40.0, 44.0),
+        (38.4, 51.8),
+        (31.8, 51.8),
+      ], spec.dark);
       // High collar scarf
-      c.fillRect(11, 21, 10, 2, spec.trimDark);
-      c.hline(12, 19, 21, spec.trimMid);
-      // Diagonal strap
-      c.line(11, 23, 20, 30, spec.accent);
-      c.line(12, 23, 20, 29, spec.trimHi);
-      // Fitted shoulders & arm wraps
-      c.fillRect(7, 22, 3, 9, spec.dark);
-      c.vline(8, 22, 30, spec.mid);
-      c.hline(7, 9, 24, spec.trimMid);
-      c.hline(7, 9, 28, spec.trimMid);
-      c.fillRect(22, 22, 3, 9, spec.dark);
-      c.vline(23, 22, 30, spec.mid);
-      c.hline(22, 24, 24, spec.trimMid);
-      c.hline(22, 24, 28, spec.trimMid);
-      // Utility belt & sleek skirt flaps
-      c.fillRect(10, 30, 12, 2, spec.trimDark);
-      c.fillRect(14, 30, 4, 2, spec.accent);
-      c.fillRect(10, 32, 5, 4, spec.mid);
-      c.fillRect(17, 32, 5, 4, spec.mid);
-      c.hline(10, 14, 35, spec.dark);
-      c.hline(17, 21, 35, spec.dark);
-      c.vline(10, 32, 35, spec.trimDark);
-      c.vline(21, 32, 35, spec.trimDark);
-      // Shin wraps
-      c.hline(10, 14, 38, spec.trimMid);
-      c.hline(17, 21, 38, spec.trimMid);
+      c.fillPolygon(<(double, double)>[
+        (26.2, 32.2),
+        (37.8, 32.2),
+        (38.5, 36.0),
+        (25.5, 36.0),
+      ], spec.trimDark);
+      c.hline(27, 37, 32, spec.trimHi);
+      // Diagonal chest leather strap
+      c.taperedBand(25.2, 35.5, 38.6, 51.2, 2.2, 2.2, spec.accent);
+      c.taperedBand(26.2, 35.0, 39.2, 50.2, 1.0, 1.0, spec.trimHi);
+
+      _paintArmorSleeves(
+        c,
+        mainLeft: spec.dark,
+        hiLeft: spec.hi,
+        mainRight: spec.dark,
+        darkRight: spec.mid,
+        cuffColor: spec.trimDark,
+        cuffTrim: spec.trimHi,
+        widthBoost: -0.4,
+      );
+
+      // Utility belt
+      c.fillPolygon(<(double, double)>[
+        (24.2, 51.2),
+        (39.8, 51.2),
+        (40.2, 55.6),
+        (23.8, 55.6),
+      ], spec.trimDark);
+      c.fillRect(29, 51, 6, 4, spec.accent);
+      c.hline(29, 34, 51, spec.trimHi);
+      // Fitted leg wraps
+      c.hline(22, 28, 76, spec.trimMid);
+      c.hline(36, 42, 76, spec.trimMid);
 
     case ArmorStyle.beastHide:
-      // Rugged hide vest with fur mantle & layered hide tassets
-      c.fillRect(10, 22, 12, 10, spec.mid);
-      c.fillRect(10, 22, 2, 10, spec.dark);
-      c.fillRect(20, 22, 2, 10, spec.dark);
-      c.fillRect(13, 24, 6, 5, spec.hi);
-      // Fur shoulder mantle (jagged silhouette)
-      c.fillRect(6, 21, 6, 3, spec.trimMid);
-      c.hline(7, 11, 21, spec.trimHi);
-      c.set(6, 24, spec.trimDark);
-      c.set(8, 24, spec.trimDark);
-      c.set(10, 24, spec.trimDark);
-      c.fillRect(20, 21, 6, 3, spec.trimMid);
-      c.hline(20, 24, 21, spec.trimHi);
-      c.set(21, 24, spec.trimDark);
-      c.set(23, 24, spec.trimDark);
-      c.set(25, 24, spec.trimDark);
+      // Rugged hunter/martial hide vest with jagged fur shoulder mantle
+      c.fillPolygon(<(double, double)>[
+        (23.0, 55.0),
+        (41.0, 55.0),
+        (44.2, 71.0),
+        (35.0, 72.0),
+        (32.0, 62.5),
+        (29.0, 72.0),
+        (19.8, 71.0),
+      ], spec.mid);
+      c.taperedBand(20.0, 70.8, 29.0, 71.8, 2.4, 2.0, spec.trimMid);
+      c.taperedBand(35.0, 71.8, 44.0, 70.8, 2.0, 2.4, spec.trimMid);
+
+      c.fillPolygon(<(double, double)>[
+        (27.0, 33.2),
+        (37.0, 33.2),
+        (43.8, 37.0),
+        (40.8, 43.2),
+        (39.0, 52.0),
+        (25.0, 52.0),
+        (23.2, 43.2),
+        (20.2, 37.0),
+      ], spec.mid);
+      c.fillPolygon(<(double, double)>[
+        (24.0, 36.8),
+        (31.5, 35.0),
+        (30.5, 50.5),
+        (25.4, 51.0),
+      ], spec.hi);
+      c.fillPolygon(<(double, double)>[
+        (33.0, 35.0),
+        (42.5, 37.0),
+        (38.8, 51.5),
+        (32.5, 51.5),
+      ], spec.dark);
+      // Cross-lapel hide straps
+      c.taperedBand(25.6, 35.2, 37.2, 50.2, 2.2, 1.9, spec.accent);
+      c.taperedBand(38.0, 35.2, 27.6, 48.0, 1.8, 1.5, spec.trimDark);
+
+      _paintArmorSleeves(
+        c,
+        mainLeft: spec.dark,
+        hiLeft: spec.mid,
+        mainRight: spec.dark,
+        darkRight: spec.dark,
+        cuffColor: spec.trimMid,
+        cuffTrim: spec.trimHi,
+        widthBoost: 0.4,
+      );
+
+      // Thick jagged fur shoulder mantle
+      c.fillPolygon(<(double, double)>[
+        (17.5, 36.2),
+        (24.5, 32.8),
+        (39.5, 32.8),
+        (46.5, 36.2),
+        (45.5, 41.2),
+        (41.5, 39.2),
+        (37.5, 41.5),
+        (32.0, 38.8),
+        (26.5, 41.5),
+        (22.5, 39.2),
+        (18.5, 41.2),
+      ], spec.trimMid);
+      c.fillPolygon(<(double, double)>[
+        (19.0, 36.0),
+        (25.0, 33.2),
+        (39.0, 33.2),
+        (44.8, 36.0),
+        (32.0, 37.0),
+      ], spec.trimHi);
       if (spec.hasFur) {
-        c.hline(11, 20, 22, spec.trimHi);
-        c.hline(12, 19, 23, spec.trimMid);
+        c.line(22, 37, 25, 40, spec.trimHi);
+        c.line(31, 35, 32, 38, spec.trimHi);
+        c.line(39, 36, 42, 40, spec.trimDark);
       }
-      // Clean diagonal cross-lapel hide vest (no button-like dots)
-      c.line(12, 23, 18, 29, spec.dark);
-      c.line(13, 23, 19, 29, spec.accent);
-      c.line(19, 23, 14, 28, spec.trimDark);
-      c.hline(14, 17, 25, spec.accent);
-      // Arms & hide bracers
-      c.fillRect(7, 24, 3, 7, spec.dark);
-      c.fillRect(7, 28, 3, 3, spec.trimMid);
-      c.fillRect(22, 24, 3, 7, spec.dark);
-      c.fillRect(22, 28, 3, 3, spec.trimMid);
-      // Heavy belt & beast-hide skirt
-      c.fillRect(10, 30, 12, 2, spec.trimDark);
-      c.fillRect(14, 30, 4, 2, spec.accent);
-      c.fillRect(10, 32, 12, 5, spec.mid);
-      c.vline(10, 32, 36, spec.dark);
-      c.vline(21, 32, 36, spec.dark);
-      c.vline(15, 33, 36, spec.dark);
-      c.hline(10, 21, 36, spec.trimMid);
-      c.hline(11, 20, 35, spec.hi);
+      _clearNeckVNotch(c);
+
+      // Heavy hide belt + buckle
+      c.fillPolygon(<(double, double)>[
+        (24.0, 51.0),
+        (40.0, 51.0),
+        (40.8, 56.0),
+        (23.2, 56.0),
+      ], spec.trimDark);
+      c.fillRect(29, 51, 6, 5, spec.accent);
+      c.hline(30, 33, 52, spec.trimHi);
       // Hide boot cuffs
-      c.hline(10, 14, 39, spec.trimHi);
-      c.hline(17, 21, 39, spec.trimHi);
+      c.hline(21, 28, 78, spec.trimHi);
+      c.hline(36, 43, 78, spec.trimHi);
 
     case ArmorStyle.martialRobe:
-      // Long layered martial coat with ornate collar, broad sash & split hem
-      c.fillRect(10, 22, 12, 11, spec.mid);
-      c.fillRect(10, 22, 2, 11, spec.dark);
-      c.fillRect(20, 22, 2, 11, spec.dark);
-      c.fillRect(13, 24, 6, 5, spec.hi);
-      // Ornate crossed lapels
-      c.line(11, 22, 16, 28, spec.trimHi);
-      c.line(20, 22, 15, 28, spec.trimMid);
-      c.line(12, 22, 16, 26, spec.accent);
-      c.line(19, 22, 16, 26, spec.accent);
-      // Layered shoulders / flowing sleeves
-      c.fillRect(6, 22, 4, 7, spec.mid);
-      c.vline(6, 22, 28, spec.trimHi);
-      c.vline(9, 22, 28, spec.dark);
-      c.hline(6, 9, 28, spec.accent);
-      c.fillRect(22, 22, 4, 7, spec.mid);
-      c.vline(25, 22, 28, spec.trimHi);
-      c.vline(22, 22, 28, spec.dark);
-      c.hline(22, 25, 28, spec.accent);
-      // Embroidered wrist guards
-      c.fillRect(7, 29, 3, 3, spec.trimDark);
-      c.hline(7, 9, 30, spec.accent);
-      c.fillRect(22, 29, 3, 3, spec.trimDark);
-      c.hline(22, 24, 30, spec.accent);
-      // Broad waist sash + hanging ribbon
-      c.fillRect(10, 29, 12, 3, spec.trimMid);
-      c.hline(10, 21, 29, spec.trimHi);
-      c.hline(10, 21, 31, spec.trimDark);
-      c.fillRect(14, 29, 4, 3, spec.accent);
-      // Flowing split coat tails (down to y 39)
-      c.fillRect(9, 32, 6, 7, spec.mid);
-      c.vline(9, 32, 38, spec.trimHi);
-      c.vline(14, 32, 38, spec.dark);
-      c.hline(9, 14, 38, spec.accent);
-      c.fillRect(17, 32, 6, 7, spec.mid);
-      c.vline(22, 32, 38, spec.trimHi);
-      c.vline(17, 32, 38, spec.dark);
-      c.hline(17, 22, 38, spec.accent);
-      // Center hanging silk panel
-      c.fillRect(15, 32, 2, 6, spec.trimDark);
-      c.set(15, 37, spec.accent);
-      c.set(16, 37, spec.accent);
+      // Sweeping grand martial robe (dai vo bao) with wide draped sleeves & long split tails
+      c.fillPolygon(<(double, double)>[
+        (23.2, 55.0),
+        (30.8, 55.5),
+        (29.2, 79.5),
+        (16.0, 77.5),
+        (20.0, 62.0),
+      ], spec.mid);
+      c.taperedBand(16.3, 77.2, 29.0, 79.2, 2.2, 2.0, spec.accent);
+      c.taperedBand(17.4, 75.0, 28.6, 76.8, 1.2, 1.2, spec.trimHi);
+
+      c.fillPolygon(<(double, double)>[
+        (33.2, 55.5),
+        (40.8, 55.0),
+        (44.0, 62.0),
+        (48.0, 77.5),
+        (34.8, 79.5),
+      ], spec.dark);
+      c.taperedBand(35.0, 79.2, 47.7, 77.2, 2.0, 2.2, spec.accent);
+      c.taperedBand(35.4, 76.8, 46.6, 75.0, 1.2, 1.2, spec.trimHi);
+
+      // Center ornate hanging silk tabard
+      c.fillPolygon(<(double, double)>[
+        (30.0, 56.0),
+        (34.0, 56.0),
+        (34.8, 76.0),
+        (32.0, 78.5),
+        (29.2, 76.0),
+      ], spec.trimDark);
+      c.vline(32, 57, 76, spec.accent);
       if (spec.hasGoldTrim) {
-        c.hline(10, 14, 37, _bronzeHi);
-        c.hline(17, 21, 37, _bronzeHi);
+        c.hline(29, 34, 75, _gold);
       }
+
+      // Upper grand coat torso
+      c.fillPolygon(<(double, double)>[
+        (27.0, 33.0),
+        (37.0, 33.0),
+        (44.5, 36.8),
+        (41.2, 43.5),
+        (39.2, 52.0),
+        (24.8, 52.0),
+        (22.8, 43.5),
+        (19.5, 36.8),
+      ], spec.mid);
+      c.fillPolygon(<(double, double)>[
+        (33.0, 34.5),
+        (44.0, 37.0),
+        (40.8, 44.0),
+        (39.0, 51.8),
+        (32.0, 51.8),
+      ], spec.dark);
+      c.fillPolygon(<(double, double)>[
+        (22.5, 37.0),
+        (28.0, 34.2),
+        (29.0, 47.0),
+        (25.2, 51.0),
+      ], spec.hi);
+
+      // Layered ornate crossed lapels
+      c.taperedBand(26.0, 33.2, 34.2, 48.0, 2.8, 2.1, spec.trimHi);
+      c.taperedBand(26.8, 33.4, 33.4, 46.8, 1.3, 1.1, spec.accent);
+      c.taperedBand(38.0, 33.2, 32.0, 43.6, 2.6, 2.0, spec.trimMid);
+      c.taperedBand(37.2, 33.4, 32.4, 42.8, 1.2, 1.0, spec.accent);
+      _clearNeckVNotch(c);
+
+      // Flowing draped sleeves + embroidered wrist guards
+      _paintArmorSleeves(
+        c,
+        mainLeft: spec.mid,
+        hiLeft: spec.hi,
+        mainRight: spec.dark,
+        darkRight: spec.mid,
+        cuffColor: spec.trimDark,
+        cuffTrim: spec.accent,
+        widthBoost: 1.5,
+      );
+
+      // Broad ornate waist sash
+      c.fillPolygon(<(double, double)>[
+        (23.8, 50.6),
+        (40.2, 50.6),
+        (41.0, 56.2),
+        (23.0, 56.2),
+      ], spec.trimMid);
+      c.hline(24, 40, 51, spec.hasGoldTrim ? _gold : spec.trimHi);
+      c.hline(23, 41, 55, spec.trimDark);
+      c.fillRect(28, 50, 8, 6, spec.accent);
+      c.fillRect(30, 52, 4, 2, spec.hasGoldTrim ? _gold : spec.trimHi);
 
     case ArmorStyle.metalPlate:
-      // Sculpted steel/bronze pauldrons, cuirass, heart-mirror & tassets
-      c.fillRect(10, 22, 12, 10, spec.mid);
-      c.fillRect(10, 22, 2, 10, spec.dark);
-      c.fillRect(20, 22, 2, 10, spec.dark);
-      c.fillRect(12, 23, 8, 5, spec.hi);
-      // Collar gorget
-      c.fillRect(11, 21, 10, 2, spec.trimMid);
-      c.hline(12, 19, 21, spec.trimHi);
-      // Sculpted pauldrons
-      c.fillRect(6, 21, 4, 5, spec.mid);
-      c.hline(6, 9, 21, spec.hi);
-      c.hline(6, 9, 25, spec.trimMid);
-      c.vline(6, 22, 25, spec.dark);
-      c.fillRect(22, 21, 4, 5, spec.mid);
-      c.hline(22, 25, 21, spec.hi);
-      c.hline(22, 25, 25, spec.trimMid);
-      c.vline(25, 22, 25, spec.dark);
-      if (spec.hasShoulderSpikes) {
-        c.set(5, 21, spec.trimHi);
-        c.set(5, 22, spec.trimMid);
-        c.set(26, 21, spec.trimHi);
-        c.set(26, 22, spec.trimMid);
-      }
+      // Sculpted steel/bronze pauldrons, layered cuirass, heart-mirror & lamellar tassets
+      // Tassets (thigh armor plates covering down to y=74 so base tunic never peeks out)
+      c.fillPolygon(<(double, double)>[
+        (22.6, 55.2),
+        (30.8, 55.2),
+        (29.8, 74.5),
+        (19.0, 72.5),
+        (20.8, 60.5),
+      ], spec.mid);
+      c.hline(21, 30, 60, spec.dark);
+      c.hline(20, 30, 64, spec.dark);
+      c.hline(20, 30, 68, spec.dark);
+      c.hline(19, 30, 71, spec.dark);
+      c.taperedBand(19.2, 72.5, 29.6, 74.4, 2.0, 1.8, spec.hasGoldTrim ? _gold : spec.trimHi);
+
+      c.fillPolygon(<(double, double)>[
+        (33.2, 55.2),
+        (41.4, 55.2),
+        (43.2, 60.5),
+        (45.0, 72.5),
+        (34.2, 74.5),
+      ], spec.dark);
+      c.hline(34, 43, 60, _inkSoft);
+      c.hline(34, 44, 64, _inkSoft);
+      c.hline(34, 44, 68, _inkSoft);
+      c.hline(34, 45, 71, _inkSoft);
+      c.taperedBand(34.4, 74.4, 44.8, 72.5, 1.8, 2.0, spec.hasGoldTrim ? _bronzeHi : spec.trimMid);
+
+      // Center waist armor plate
+      c.fillRect(30, 55, 4, 16, spec.trimDark);
+      c.fillRect(31, 61, 2, 3, spec.accent);
+
+      // Metal greaves shine over shins
+      c.fillRect(22, 75, 5, 7, spec.mid);
+      c.vline(23, 75, 81, spec.hi);
+      c.fillRect(37, 75, 5, 7, spec.dark);
+      c.vline(40, 75, 81, spec.mid);
+
+      // Sculpted cuirass with smoother chest bevel (avoids flat 50/50 split)
+      c.fillPolygon(<(double, double)>[
+        (26.5, 33.2),
+        (37.5, 33.2),
+        (44.0, 36.8),
+        (41.0, 44.0),
+        (39.0, 52.0),
+        (25.0, 52.0),
+        (23.0, 44.0),
+        (20.0, 36.8),
+      ], spec.mid);
+      c.fillPolygon(<(double, double)>[
+        (24.5, 36.8),
+        (31.8, 35.2),
+        (30.6, 48.0),
+        (25.5, 48.5),
+      ], spec.hi);
+      c.fillPolygon(<(double, double)>[
+        (35.8, 36.5),
+        (43.2, 37.0),
+        (39.0, 51.5),
+        (34.5, 51.5),
+      ], spec.dark);
+      // Gorget collar
+      c.fillPolygon(<(double, double)>[
+        (26.8, 32.2),
+        (37.2, 32.2),
+        (37.8, 35.6),
+        (26.2, 35.6),
+      ], spec.trimMid);
+      c.hline(27, 37, 32, spec.hasGoldTrim ? _gold : spec.trimHi);
+      _clearNeckVNotch(c);
+
       // Heart-mirror chest plate (ho tam kinh)
       if (spec.hasMirror) {
-        c.fillRect(14, 24, 4, 4, spec.trimMid);
-        c.fillRect(15, 25, 2, 2, spec.accent);
-        c.set(14, 24, spec.trimHi);
+        c.ellipse(32.0, 42.2, 4.4, 4.4, spec.trimMid);
+        c.ellipse(32.0, 42.2, 3.0, 3.0, spec.accent);
+        c.set(31, 41, _parchment);
       } else {
-        c.vline(15, 23, 29, spec.dark);
-        c.vline(16, 23, 29, spec.hi);
-        c.hline(11, 20, 26, spec.dark);
+        c.vline(32, 36, 51, spec.dark);
+        c.hline(24, 40, 43, spec.dark);
       }
-      // Gauntlets / vambraces
-      c.fillRect(7, 26, 3, 5, spec.dark);
-      c.fillRect(7, 27, 3, 4, spec.mid);
-      c.hline(7, 9, 27, spec.hi);
-      c.hline(7, 9, 30, spec.trimMid);
-      c.fillRect(22, 26, 3, 5, spec.dark);
-      c.fillRect(22, 27, 3, 4, spec.mid);
-      c.hline(22, 24, 27, spec.hi);
-      c.hline(22, 24, 30, spec.trimMid);
-      // Heavy plate belt
-      c.fillRect(10, 30, 12, 2, spec.trimDark);
-      c.fillRect(14, 29, 4, 3, spec.trimHi);
-      c.fillRect(15, 30, 2, 1, spec.accent);
-      // Layered tassets (lamellar thigh guards)
-      c.fillRect(9, 32, 6, 6, spec.mid);
-      c.hline(9, 14, 34, spec.dark);
-      c.hline(9, 14, 36, spec.dark);
-      c.hline(9, 14, 37, spec.trimMid);
-      c.vline(10, 32, 36, spec.hi);
-      c.fillRect(17, 32, 6, 6, spec.mid);
-      c.hline(17, 22, 34, spec.dark);
-      c.hline(17, 22, 36, spec.dark);
-      c.hline(17, 22, 37, spec.trimMid);
-      c.vline(21, 32, 36, spec.hi);
-      // Center waist plate
-      c.fillRect(15, 32, 2, 5, spec.trimDark);
-      c.set(15, 34, spec.accent);
-      // Greaves shine
-      c.fillRect(11, 39, 3, 3, spec.mid);
-      c.vline(11, 39, 41, spec.hi);
-      c.fillRect(18, 39, 3, 3, spec.mid);
-      c.vline(20, 39, 41, spec.hi);
-      if (spec.hasGoldTrim) {
-        c.hline(10, 21, 22, _bronzeHi);
-        c.hline(9, 14, 37, _bronzeHi);
-        c.hline(17, 22, 37, _bronzeHi);
+
+      // Armored arms + vambraces
+      _paintArmorSleeves(
+        c,
+        mainLeft: spec.dark,
+        hiLeft: spec.mid,
+        mainRight: spec.dark,
+        darkRight: spec.dark,
+        cuffColor: spec.mid,
+        cuffTrim: spec.trimHi,
+        widthBoost: 0.6,
+      );
+
+      // Layered curved pauldrons (shoulder guards)
+      c.fillPolygon(<(double, double)>[
+        (16.0, 38.2),
+        (20.5, 33.8),
+        (26.8, 33.5),
+        (25.2, 41.2),
+        (17.8, 43.0),
+      ], spec.mid);
+      c.line(17, 38, 25, 35, spec.hi);
+      c.line(18, 42, 25, 40, spec.hasGoldTrim ? _gold : spec.trimMid);
+
+      c.fillPolygon(<(double, double)>[
+        (37.2, 33.5),
+        (43.5, 33.8),
+        (48.0, 38.2),
+        (46.2, 43.0),
+        (38.8, 41.2),
+      ], spec.dark);
+      c.line(39, 35, 47, 38, spec.mid);
+      c.line(39, 40, 46, 42, spec.hasGoldTrim ? _bronzeHi : spec.trimDark);
+
+      if (spec.hasShoulderSpikes) {
+        c.fillPolygon(<(double, double)>[
+          (16.8, 37.2),
+          (12.8, 32.6),
+          (19.2, 34.4),
+        ], spec.trimHi);
+        c.fillPolygon(<(double, double)>[
+          (47.2, 37.2),
+          (51.2, 32.6),
+          (44.8, 34.4),
+        ], spec.trimHi);
       }
+
+      // Heavy armored belt
+      c.fillPolygon(<(double, double)>[
+        (24.0, 51.0),
+        (40.0, 51.0),
+        (40.8, 56.0),
+        (23.2, 56.0),
+      ], spec.trimDark);
+      c.fillRect(28, 50, 8, 6, spec.hasGoldTrim ? _gold : spec.trimHi);
+      c.fillRect(30, 52, 4, 2, spec.accent);
   }
 
-  final out = inhale ? c.shiftUpperBodyUpOne(32) : c;
-  out.addOutline(_ink);
+  final out = inhale ? c.shiftUpperBodyUp(_upperSplitY, _inhaleLift) : c;
+  out.addSelectiveOutline(_ink);
   return out;
 }
 
 // ---------------------------------------------------------------------------
-// Weapon Overlay Sprite (32x48, f0 neutral + f1 inhale)
-// Held on viewer's left hand (x 7..9, y 32..34), angled clearly away from head.
+// Weapon Overlay Sprite (64x96, f0 neutral + f1 inhale/lift)
+// Primary grip anchored cleanly at hero weapon hand (18, 56).
+// Dual dagger secondary grip at (45, 55).
 // ---------------------------------------------------------------------------
 
 PixelCanvas _buildWeaponFrame(WeaponSpec spec, {required bool inhale}) {
@@ -1096,306 +1592,177 @@ PixelCanvas _buildWeaponFrame(WeaponSpec spec, {required bool inhale}) {
 
   switch (spec.style) {
     case WeaponStyle.shortDao:
-      // Short curved hunting/river blade rising diagonally behind left shoulder
-      // Grip at (7, 33) -> pommel (8, 35)
-      c.line(8, 34, 7, 31, spec.hiltMid);
-      c.set(8, 35, spec.hiltHi);
-      c.hline(5, 8, 30, spec.hiltDark);
-      c.hline(5, 7, 29, spec.hiltHi);
-      // Curved short blade (y 19..29, x 3..6)
-      for (var i = 0; i <= 10; i++) {
-        final y = 29 - i;
-        final x = 6 - (i * 0.25).round();
-        c.set(x, y, spec.bladeDark);
-        c.set(x - 1, y, spec.bladeMid);
-        if (i >= 2) {
-          c.set(x - 2, y, spec.bladeHi);
-        }
-      }
-      c.set(3, 18, spec.bladeHi);
+      // Sweeping short curved hunting/river blade rising behind left shoulder
+      c.taperedBand(19.5, 61.5, 17.0, 51.8, 2.6, 2.4, spec.hiltMid);
+      c.ellipse(19.8, 62.0, 2.0, 1.8, spec.hiltHi);
+      c.taperedBand(13.0, 51.5, 20.5, 51.5, 3.0, 2.6, spec.hiltDark);
+      c.line(13, 50, 20, 50, spec.hiltHi);
+      // Curved blade
+      c.fillPolygon(<(double, double)>[
+        (16.8, 50.2),
+        (14.0, 40.0),
+        (10.0, 29.5),
+        (12.2, 31.8),
+        (17.8, 41.2),
+        (19.5, 50.2),
+      ], spec.bladeMid);
+      c.line(16, 49, 10, 30, spec.bladeHi);
+      c.line(19, 49, 14, 34, spec.bladeDark);
 
     case WeaponStyle.dualDagger:
-      // Twin short daggers held in BOTH hands pointing down-outward/upward
-      void drawDagger(int hx, int hy, int dir) {
-        c.set(hx, hy - 1, spec.hiltHi);
-        c.set(hx, hy, spec.hiltMid);
-        c.hline(hx - 1, hx + 1, hy + 1, spec.hiltDark);
-        for (var i = 1; i <= 8; i++) {
-          final px = hx + dir * ((i * 0.55).round());
-          final py = hy + 1 + i;
-          c.set(px, py, spec.bladeMid);
-          c.set(px - dir, py, spec.bladeHi);
-          c.set(px, py - 1, spec.bladeDark);
-        }
+      void drawDagger(double hx, double hy, double dir) {
+        c.taperedBand(hx, hy - 2.0, hx + dir * 2.0, hy + 3.0, 2.2, 2.0, spec.hiltMid);
+        c.ellipse(hx - dir * 0.5, hy - 2.5, 1.6, 1.6, spec.hiltHi);
+        c.taperedBand(hx - 2.5, hy + 2.8, hx + 4.5, hy + 2.8, 2.0, 2.0, spec.hiltDark);
+        c.fillPolygon(<(double, double)>[
+          (hx + dir * 0.5, hy + 3.8),
+          (hx + dir * 3.8, hy + 3.8),
+          (hx + dir * 10.5, hy + 20.0),
+          (hx + dir * 4.5, hy + 14.5),
+        ], spec.bladeMid);
+        c.line(
+          (hx + dir * 3.5).round(),
+          (hy + 4).round(),
+          (hx + dir * 10.0).round(),
+          (hy + 19).round(),
+          spec.bladeHi,
+        );
       }
-      drawDagger(7, 32, -1);
-      drawDagger(24, 32, 1);
+      drawDagger(18.0, 56.0, -1.0);
+      drawDagger(45.2, 55.0, 1.0);
 
     case WeaponStyle.ironStaff:
-      // Bold vertical iron staff on viewer's left side (x 5..6, y 4..43)
-      for (var y = 4; y <= 43; y++) {
-        c.set(5, y, spec.bladeDark);
-        c.set(6, y, spec.bladeMid);
-        if (y % 6 == 0) {
-          c.set(5, y, spec.hiltHi);
-          c.set(6, y, spec.hiltHi);
-        }
+      // Long martial iron staff rising gracefully diagonally behind left arm
+      c.taperedBand(15.5, 88.0, 11.0, 10.0, 3.6, 3.4, spec.bladeDark);
+      c.taperedBand(16.2, 88.0, 11.7, 10.0, 1.6, 1.6, spec.bladeMid);
+      // Metal reinforcement bands
+      for (final t in const <double>[0.06, 0.25, 0.45, 0.65, 0.85, 0.96]) {
+        final bx = 15.5 + (11.0 - 15.5) * t;
+        final by = 88.0 + (10.0 - 88.0) * t;
+        c.taperedBand(bx - 2.2, by, bx + 2.2, by, 2.4, 2.4, spec.hiltHi);
       }
-      // Metal end caps
-      c.fillRect(5, 3, 2, 2, spec.hiltHi);
-      c.fillRect(5, 42, 2, 2, spec.hiltHi);
-      // Grip wrap around hand height (y 30..34)
-      c.fillRect(5, 30, 2, 5, spec.hiltDark);
-      c.set(6, 31, spec.hiltMid);
-      c.set(6, 33, spec.hiltMid);
+      // Leather grip wrapped around hand height
+      c.taperedBand(14.5, 62.0, 13.8, 50.0, 4.0, 4.0, spec.hiltDark);
+      c.hline(12, 16, 54, spec.hiltMid);
+      c.hline(12, 16, 58, spec.hiltMid);
 
     case WeaponStyle.sword:
-      // Classic straight martial sword held upright-diagonal behind left side
-      final widthExtra = spec.broader ? 1 : 0;
-      // Pommel + grip + tassel
-      c.set(7, 36, spec.hiltHi);
-      c.vline(7, 32, 35, spec.hiltMid);
+      // Classic straight Xianxia martial jian angled gracefully up-left from hand (18, 56)
+      final wExtra = spec.broader ? 1.2 : 0.0;
+      const tipX = 6.5;
+      const tipY = 8.0;
+      const guardX = 16.5;
+      const guardY = 49.0;
+
+      // Pommel + hilt + flowing tassel
+      c.taperedBand(19.0, 62.5, guardX, guardY, 2.6, 2.4, spec.hiltMid);
+      c.ellipse(19.3, 63.2, 2.1, 1.9, spec.hiltHi);
       if (spec.tassel != null) {
-        c.line(7, 37, 6, 40, spec.tassel!);
-        c.set(5, 41, spec.tassel!);
+        c.taperedBand(19.5, 64.0, 16.0, 74.0, 1.8, 1.1, spec.tassel!);
+        c.taperedBand(16.0, 74.0, 14.5, 79.0, 1.2, 0.7, spec.tassel!);
       }
-      // Crossguard
-      c.hline(4, 9, 30, spec.hiltDark);
-      c.hline(4, 9, 31, spec.hiltHi);
-      c.set(6, 30, spec.hiltHi);
-      // Straight blade rising from y 29 up to y 8 (or y 6)
-      for (var i = 0; i <= 21; i++) {
-        final y = 29 - i;
-        final cx = 6 - (i * 0.14).round();
-        c.set(cx, y, spec.bladeDark);
-        c.set(cx - 1, y, spec.bladeMid);
-        if (widthExtra > 0) {
-          c.set(cx + 1, y, spec.bladeDark);
-        }
-        if (i >= 1 && i <= 19) {
-          c.set(cx - 1, y, spec.bladeHi);
-        }
-      }
-      // Tapered tip
-      c.set(3, 7, spec.bladeHi);
-      c.set(2, 6, spec.bladeHi);
+      // Sculpted bronze/jade crossguard
+      c.taperedBand(11.0, 50.2, 21.8, 47.6, 2.8, 2.8, spec.hiltDark);
+      c.taperedBand(11.6, 49.6, 21.2, 47.2, 1.4, 1.4, spec.hiltHi);
+
+      // Straight double-edged blade with crisp central fuller
+      c.taperedBand(guardX, guardY - 0.5, tipX + 1.0, tipY + 5.0, 4.4 + wExtra, 3.2 + wExtra * 0.5, spec.bladeMid);
+      // Tapered sharp needle point
+      c.fillPolygon(<(double, double)>[
+        (tipX - 0.8, tipY + 5.5),
+        (tipX + 2.8, tipY + 4.5),
+        (tipX, tipY),
+      ], spec.bladeHi);
+      // Bright edge highlight + dark side + fuller
+      c.line((guardX - 1.8).round(), (guardY - 1).round(), tipX.round(), tipY.round(), spec.bladeHi);
+      c.line((guardX + 1.5).round(), (guardY - 1).round(), (tipX + 2).round(), (tipY + 5).round(), spec.bladeDark);
+      c.line(guardX.round(), (guardY - 2).round(), (tipX + 1).round(), (tipY + 8).round(), spec.bladeDark);
 
     case WeaponStyle.heavyDao:
-      // Smooth wide curved broadsaber rising cleanly beside left shoulder (1px outline margin)
-      c.set(8, 36, spec.hiltHi);
-      c.set(7, 36, spec.hiltDark);
-      c.vline(7, 32, 35, spec.hiltMid);
+      // Sweeping broad saber rising cleanly past left shoulder
+      c.taperedBand(19.8, 63.0, 16.2, 49.0, 3.2, 2.8, spec.hiltMid);
+      c.ellipse(20.2, 64.0, 2.3, 2.0, spec.hiltHi);
       if (spec.tassel != null) {
-        c.line(8, 37, 9, 40, spec.tassel!);
+        c.taperedBand(20.6, 65.0, 22.8, 75.5, 2.0, 1.1, spec.tassel!);
       }
-      // Guard
-      c.fillRect(4, 29, 5, 2, spec.hiltDark);
-      c.hline(4, 8, 29, spec.hiltHi);
-      // Clean sweeping blade curve (y 7..28, spine on right, sharp edge on left)
-      const spineX = <int>[
-        6, 6, 6, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 2, 2,
-      ];
-      for (var i = 0; i < spineX.length; i++) {
-        final y = 28 - i;
-        final sx = spineX[i];
-        final w = i < 4 ? 2 : (i < 16 ? 3 : (i < 19 ? 2 : 1));
-        c.set(sx, y, spec.bladeDark);
-        if (w >= 2) {
-          c.set(sx - 1, y, spec.bladeMid);
-        }
-        if (w >= 3) {
-          c.set(sx - 2, y, spec.bladeHi);
-        }
-        if (i == spineX.length - 1) {
-          c.set(sx, y, spec.bladeHi);
-        }
-      }
+      // Heavy guard
+      c.taperedBand(10.8, 50.2, 21.4, 47.4, 3.6, 3.4, spec.hiltDark);
+      c.taperedBand(11.4, 49.4, 20.8, 46.8, 1.6, 1.6, spec.hiltHi);
+      // Bold curved saber blade
+      c.fillPolygon(<(double, double)>[
+        (14.5, 48.2),
+        (10.6, 35.0),
+        (6.8, 22.0),
+        (5.5, 11.5),
+        (10.8, 14.5),
+        (15.6, 26.5),
+        (18.5, 39.5),
+        (18.6, 47.5),
+      ], spec.bladeMid);
+      c.fillPolygon(<(double, double)>[
+        (14.5, 48.0),
+        (10.6, 35.0),
+        (6.8, 22.0),
+        (5.5, 11.5),
+        (7.8, 13.8),
+        (12.2, 34.5),
+        (16.2, 47.8),
+      ], spec.bladeHi);
+      c.line(18, 47, 15, 27, spec.bladeDark);
+      c.line(15, 27, 10, 14, spec.bladeDark);
 
     case WeaponStyle.halberd:
-      // Tall martial halberd (trong kich): dark shaft + spear head + crescent blade
-      for (var y = 6; y <= 43; y++) {
-        c.set(5, y, spec.hiltDark);
-        c.set(6, y, spec.hiltMid);
-      }
-      c.fillRect(5, 42, 2, 2, spec.hiltHi);
-      // Collar + red tassel under head
-      c.fillRect(4, 15, 4, 2, spec.hiltHi);
+      // Tall heroic martial halberd (trong kich)
+      c.taperedBand(18.2, 89.0, 11.2, 16.0, 3.4, 3.2, spec.hiltDark);
+      c.taperedBand(18.8, 89.0, 11.8, 16.0, 1.4, 1.4, spec.hiltMid);
+      // End cap spike
+      c.fillPolygon(<(double, double)>[
+        (16.8, 87.0),
+        (20.0, 87.0),
+        (18.6, 92.0),
+      ], spec.hiltHi);
+      // Spear socket + tassel
+      c.taperedBand(9.0, 26.0, 15.0, 25.4, 4.0, 4.0, spec.hiltHi);
       if (spec.tassel != null) {
-        c.line(4, 17, 2, 21, spec.tassel!);
-        c.line(3, 17, 2, 20, spec.tassel!);
+        c.taperedBand(10.5, 27.0, 6.2, 38.0, 2.6, 1.3, spec.tassel!);
+        c.taperedBand(11.2, 27.0, 8.8, 36.5, 1.8, 1.0, _cinnabarHi);
       }
-      // Tapered spear tip (y 2..14)
-      c.vline(5, 2, 14, spec.bladeHi);
-      c.vline(6, 5, 14, spec.bladeMid);
-      c.set(5, 1, spec.bladeHi);
-      c.set(4, 10, spec.bladeHi);
-      c.set(4, 11, spec.bladeHi);
-      c.set(4, 12, spec.bladeMid);
-      c.set(4, 13, spec.bladeDark);
-      // Crescent side blade (x 1..4, y 9..15)
-      c.line(4, 11, 2, 9, spec.bladeHi);
-      c.line(1, 10, 1, 14, spec.bladeHi);
-      c.line(2, 14, 4, 15, spec.bladeMid);
-      c.fillRect(2, 10, 2, 4, spec.bladeMid);
-      c.set(3, 12, spec.bladeDark);
+      // Tall tapered spear tip
+      c.fillPolygon(<(double, double)>[
+        (10.0, 25.5),
+        (13.6, 25.0),
+        (9.2, 4.0),
+      ], spec.bladeHi);
+      c.line(13, 25, 10, 8, spec.bladeMid);
+      // Crescent side blade (luoi nguyet)
+      c.fillPolygon(<(double, double)>[
+        (10.5, 24.5),
+        (3.5, 23.0),
+        (2.5, 16.0),
+        (5.2, 11.5),
+        (6.6, 16.0),
+        (10.8, 19.2),
+      ], spec.bladeMid);
+      c.line(3, 22, 2, 16, spec.bladeHi);
+      c.line(2, 16, 5, 12, spec.bladeHi);
   }
 
-  final out = inhale ? c.shiftVertical(-1) : c;
-  out.addOutline(_ink);
+  final out = inhale ? c.shiftVertical(_inhaleLift) : c;
+  out.addSelectiveOutline(_ink);
   return out;
 }
 
 // ---------------------------------------------------------------------------
-// Atmospheric Thuy Mac Stage Backdrop (96x128)
+// Legacy Stage Backdrop (96x128 — skipped with --skip-backdrop)
 // ---------------------------------------------------------------------------
 
 PixelCanvas _buildStageBackdrop() {
   final c = PixelCanvas(_stageW, _stageH);
-  final rng = math.Random(4207);
-
-  // Sky / fog vertical ink gradient inside archway
   for (var y = 0; y < _stageH; y++) {
     final t = y / _stageH;
     final col = const Rgba(20, 24, 27).lerp(const Rgba(52, 47, 40), t * 0.85);
     c.hline(0, _stageW - 1, y, col);
   }
-
-  // Distant misty mountain ridges visible inside arch
-  for (var x = 0; x < _stageW; x++) {
-    final h1 = (58 + math.sin(x * 0.08) * 10 + math.cos(x * 0.04) * 6).round();
-    for (var y = h1; y < 96; y++) {
-      c.set(x, y, const Rgba(28, 33, 35));
-    }
-    final h2 = (70 + math.sin(x * 0.12 + 1.2) * 7 + math.cos(x * 0.05) * 4).round();
-    for (var y = h2; y < 96; y++) {
-      c.set(x, y, const Rgba(38, 37, 34));
-    }
-  }
-
-  // Subtle moonlight mist glow behind central archway opening (separates black hair cleanly)
-  for (var y = 20; y < 96; y++) {
-    for (var x = 20; x < 76; x++) {
-      final dx = (x - 48) / 29.0;
-      final dy = (y - 54) / 38.0;
-      final dist = math.sqrt(dx * dx + dy * dy);
-      if (dist < 1.0) {
-        final alpha = ((1.0 - dist) * 112).round();
-        c.set(x, y, Rgba(158, 146, 126, alpha));
-      }
-    }
-  }
-
-  // Subtle bamboo stalks on inner edges of arch opening
-  for (final bx in <int>[25, 29, 67, 71]) {
-    for (var y = 48; y < 94; y++) {
-      c.set(bx, y, const Rgba(22, 30, 29, 175));
-      if (y % 9 == 0) {
-        c.hline(bx - 2, bx + 2, y, const Rgba(30, 42, 40, 140));
-      }
-    }
-  }
-
-  // Courtyard flagstone floor (y 94..127)
-  for (var y = 94; y < _stageH; y++) {
-    final t = (y - 94) / (_stageH - 94);
-    final base = const Rgba(46, 41, 35).lerp(const Rgba(24, 22, 20), t);
-    c.hline(0, _stageW - 1, y, base);
-  }
-  // Stone tile perspective lines
-  for (final rowY in <int>[98, 104, 111, 119]) {
-    c.hline(0, _stageW - 1, rowY, const Rgba(22, 20, 18));
-    c.hline(0, _stageW - 1, rowY + 1, const Rgba(66, 58, 48, 90));
-  }
-  for (var i = -3; i <= 3; i++) {
-    final topX = 48 + i * 10;
-    final botX = 48 + i * 21;
-    c.line(topX, 94, botX, 127, const Rgba(22, 20, 18, 180));
-  }
-
-  // Soft stage carpet/circle directly beneath hero feet (x 48, y 106)
-  c.ellipse(48, 106, 22, 6, const Rgba(68, 59, 46, 120));
-  c.ellipse(48, 106, 18, 4.5, const Rgba(84, 71, 52, 110));
-
-  // Ancient stone archway framing left, right, and top
-  final stoneDark = const Rgba(22, 22, 24);
-  final stoneMid = const Rgba(38, 36, 33);
-  final stoneHi = const Rgba(60, 54, 46);
-  final stoneTrim = const Rgba(86, 72, 52);
-
-  // Fill outer wall around central arch cutout (arch opening x 20..75, y 28..95)
-  for (var y = 0; y < 96; y++) {
-    for (var x = 0; x < _stageW; x++) {
-      final inRectOpening = x >= 21 && x <= 74 && y >= 48 && y <= 95;
-      final dx = (x - 47.5) / 27.0;
-      final dy = (y - 48.0) / 26.0;
-      final inArchTop = y < 48 && (dx * dx + dy * dy) <= 1.0;
-      if (inRectOpening || inArchTop) {
-        continue;
-      }
-      final brickRow = y ~/ 8;
-      final brickOffset = (brickRow % 2) * 6;
-      final isMortar = (y % 8 == 0) || ((x + brickOffset) % 12 == 0);
-      if (isMortar) {
-        c.set(x, y, stoneDark);
-      } else {
-        final noise = rng.nextInt(3);
-        c.set(x, y, noise == 0 ? stoneHi : (noise == 1 ? stoneMid : stoneMid.lerp(stoneDark, 0.35)));
-      }
-    }
-  }
-
-  // Sculpted dark bronze/stone arch rim
-  for (var deg = 0; deg <= 180; deg += 1) {
-    final rad = deg * math.pi / 180.0;
-    final x = (47.5 + math.cos(rad) * 27.5).round();
-    final y = (48.0 - math.sin(rad) * 26.5).round();
-    c.fillRect(x - 1, y - 1, 3, 2, stoneTrim);
-    c.set(x, y - 1, stoneHi);
-  }
-  c.vline(19, 48, 95, stoneDark);
-  c.vline(20, 48, 95, stoneTrim);
-  c.vline(75, 48, 95, stoneTrim);
-  c.vline(76, 48, 95, stoneDark);
-
-  // Wooden pillar accents & warm dim lanterns at left/right sides
-  for (final lx in <int>[11, 84]) {
-    c.fillRect(lx - 1, 46, 3, 48, const Rgba(34, 26, 20));
-    c.vline(lx, 46, 93, const Rgba(56, 44, 34));
-    // Soft lantern glow
-    for (var dy = -9; dy <= 9; dy++) {
-      for (var dx = -9; dx <= 9; dx++) {
-        final dist = math.sqrt(dx * dx + dy * dy);
-        if (dist <= 9.0) {
-          final a = ((1.0 - dist / 9.0) * 65).round();
-          c.set(lx + dx, 54 + dy, Rgba(200, 145, 76, a));
-        }
-      }
-    }
-    c.fillRect(lx - 1, 52, 3, 4, const Rgba(214, 166, 94));
-    c.set(lx, 53, const Rgba(246, 224, 174));
-    c.hline(lx - 2, lx + 2, 51, stoneDark);
-    c.hline(lx - 2, lx + 2, 56, stoneDark);
-  }
-
-  // Subtle floating dust motes / mist specks
-  for (var i = 0; i < 18; i++) {
-    final mx = 22 + rng.nextInt(52);
-    final my = 24 + rng.nextInt(64);
-    c.set(mx, my, Rgba(234, 224, 213, 60 + rng.nextInt(80)));
-  }
-
-  // Dark vignette along edges so flanking equipment columns pop sharply
-  for (var y = 0; y < _stageH; y++) {
-    for (var x = 0; x < _stageW; x++) {
-      final edgeX = math.min(x, _stageW - 1 - x) / 14.0;
-      final edgeY = math.min(y, _stageH - 1 - y) / 14.0;
-      final edge = math.min(edgeX, edgeY).clamp(0.0, 1.0);
-      if (edge < 1.0) {
-        c.set(x, y, _ink.withAlpha(((1.0 - edge) * 145).round()));
-      }
-    }
-  }
-
   return c;
 }
 
@@ -1409,7 +1776,6 @@ PixelCanvas _buildArmorIcon(ArmorSpec spec) {
   switch (spec.style) {
     case ArmorStyle.cloth:
     case ArmorStyle.stealth:
-      // Tunic icon
       c.fillRect(7, 5, 10, 13, spec.mid);
       c.fillRect(4, 5, 4, 7, spec.mid);
       c.fillRect(16, 5, 4, 7, spec.mid);
@@ -1421,7 +1787,6 @@ PixelCanvas _buildArmorIcon(ArmorSpec spec) {
       c.vline(8, 6, 12, spec.hi);
       c.vline(15, 6, 12, spec.dark);
     case ArmorStyle.beastHide:
-      // Hide armor with fur shoulders
       c.fillRect(6, 6, 12, 12, spec.mid);
       c.fillRect(4, 5, 16, 3, spec.trimMid);
       c.hline(5, 18, 5, spec.trimHi);
@@ -1430,7 +1795,6 @@ PixelCanvas _buildArmorIcon(ArmorSpec spec) {
       c.fillRect(10, 13, 4, 2, spec.accent);
       c.hline(6, 17, 17, spec.trimMid);
     case ArmorStyle.martialRobe:
-      // Robe icon with flowing coat tails
       c.fillRect(6, 4, 12, 15, spec.mid);
       c.fillRect(3, 5, 4, 8, spec.mid);
       c.fillRect(17, 5, 4, 8, spec.mid);
@@ -1441,7 +1805,6 @@ PixelCanvas _buildArmorIcon(ArmorSpec spec) {
       c.vline(12, 13, 18, spec.dark);
       c.hline(6, 17, 18, spec.accent);
     case ArmorStyle.metalPlate:
-      // Breastplate + pauldrons
       c.fillRect(7, 5, 10, 13, spec.mid);
       c.fillRect(3, 5, 4, 6, spec.mid);
       c.fillRect(17, 5, 4, 6, spec.mid);
@@ -1528,10 +1891,8 @@ PixelCanvas _buildWeaponIcon(WeaponSpec spec) {
       for (var i = 0; i < 16; i++) {
         c.set(4 + i, 19 - i, spec.hiltMid);
       }
-      // Spear tip
       c.line(17, 6, 21, 2, spec.bladeHi);
       c.line(18, 7, 21, 4, spec.bladeMid);
-      // Crescent side blade
       c.line(15, 7, 12, 5, spec.bladeHi);
       c.line(12, 5, 11, 9, spec.bladeHi);
       c.line(11, 9, 15, 11, spec.bladeMid);
@@ -2089,7 +2450,7 @@ void _verifyCoverageAgainstItemsJson() {
 }
 
 void _writePreviewSheet(String outputPath) {
-  const scale = 3;
+  const scale = 2; // 64x96 -> 128x192 exact showcase scale
   final cellW = _heroW * scale + 16;
   final cellH = _heroH * scale + 20;
   final combos = <List<Object?>>[
@@ -2101,9 +2462,9 @@ void _writePreviewSheet(String outputPath) {
     <Object?>[null, null, 1, true],
     <Object?>[null, null, 2, true],
     <Object?>[null, null, 3, true],
-    <Object?>[_armors[0], _weapons[0], 0, true],
-    <Object?>[_armors[3], _weapons[3], 1, true],
-    <Object?>[_armors[9], _weapons[9], 2, true],
+    <Object?>[_armors[0], _weapons[0], 0, false],
+    <Object?>[_armors[3], _weapons[4], 1, false],
+    <Object?>[_armors[9], _weapons[9], 0, false],
     <Object?>[_armors[14], _weapons[14], 0, false],
   ];
   const cols = 4;
@@ -2115,20 +2476,25 @@ void _writePreviewSheet(String outputPath) {
   final sheet = PixelCanvas(sheetW, sheetH);
   sheet.fillRect(0, 0, sheetW, sheetH, Rgba.hex(0xFF121417));
 
-  final stage = _buildStageBackdrop();
   for (var i = 0; i < combos.length; i++) {
     final col = i % cols;
     final row = i ~/ cols;
     final bx = 8 + col * cellW;
     final by = 8 + row * cellH;
-    // Draw cropped backdrop region behind each hero preview
+    // Soft moonlit ink courtyard gradient inside each preview cell
     for (var py = 0; py < _heroH * scale; py++) {
-      for (var px = 0; px < _heroW * scale; px++) {
-        final sx = (px / (_heroW * scale) * _stageW).floor();
-        final sy = (py / (_heroH * scale) * _stageH).floor();
-        sheet.set(bx + 8 + px, by + 10 + py, stage.get(sx, sy));
-      }
+      final t = py / (_heroH * scale);
+      final bg = Rgba.hex(0xFF1C272D).lerp(Rgba.hex(0xFF282521), t);
+      sheet.hline(bx + 8, bx + 7 + _heroW * scale, by + 10 + py, bg);
     }
+    // Ground plane shadow preview (not baked into sprite)
+    sheet.ellipse(
+      bx + 8 + _heroW * scale * 0.5,
+      by + 10 + _heroH * scale - 10,
+      26,
+      6,
+      const Rgba(8, 10, 12, 140),
+    );
     final armor = combos[i][0] as ArmorSpec?;
     final weapon = combos[i][1] as WeaponSpec?;
     final frame = combos[i][2] as int;
@@ -2156,14 +2522,12 @@ void _writePreviewSheet(String outputPath) {
         scale: scale,
       );
     }
-    // Cell border
     sheet.hline(bx + 7, bx + 8 + _heroW * scale, by + 9, _bronzeMid);
     sheet.hline(bx + 7, bx + 8 + _heroW * scale, by + 10 + _heroH * scale, _bronzeMid);
     sheet.vline(bx + 7, by + 9, by + 10 + _heroH * scale, _bronzeMid);
     sheet.vline(bx + 8 + _heroW * scale, by + 9, by + 10 + _heroH * scale, _bronzeMid);
   }
 
-  // Bottom icon strip (sample weapons, armors, accessories at 2x)
   final iconBaseY = rows * cellH + 20;
   final sampleIcons = <PixelCanvas>[
     _buildEmptySlotIcon('armor'),
@@ -2228,7 +2592,7 @@ void main(List<String> args) {
   }
 
   stdout.writeln(
-    'Generated $count pixel PNG assets in $heroDir${skipBackdrop ? ' [skip-backdrop]' : ''}.',
+    'Generated $count pixel PNG assets (${_heroW}x$_heroH) in $heroDir${skipBackdrop ? ' [skip-backdrop]' : ''}.',
   );
 
   final previewIdx = args.indexOf('--preview');

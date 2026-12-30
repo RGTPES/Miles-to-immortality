@@ -832,6 +832,7 @@ void main() {
       }
 
       const pngSignature = <int>[137, 80, 78, 71, 13, 10, 26, 10];
+      var totalHeroBytes = 0;
       for (final path in HeroAppearance.allManifestAssetPaths()) {
         final file = File(path);
         expect(file.existsSync(), isTrue, reason: 'Missing pixel asset: $path');
@@ -842,6 +843,7 @@ void main() {
           pngSignature,
           reason: 'Invalid PNG signature: $path',
         );
+        totalHeroBytes += bytes.length;
         final header = ByteData.sublistView(bytes, 16, 24);
         final w = header.getUint32(0, Endian.big);
         final h = header.getUint32(4, Endian.big);
@@ -855,10 +857,11 @@ void main() {
           expect(w, 24, reason: 'Unexpected icon width in $path');
           expect(h, 24, reason: 'Unexpected icon height in $path');
         } else {
-          expect(w, 32, reason: 'Unexpected hero sprite width in $path');
-          expect(h, 48, reason: 'Unexpected hero sprite height in $path');
+          expect(w, 64, reason: 'Unexpected hero sprite width in $path');
+          expect(h, 96, reason: 'Unexpected hero sprite height in $path');
         }
       }
+      expect(totalHeroBytes, lessThan(1 * 1024 * 1024));
     });
 
     test('world_map.json covers all 9 zones, 1-to-1 POIs, story gate isolation, and lore guardrails', () {

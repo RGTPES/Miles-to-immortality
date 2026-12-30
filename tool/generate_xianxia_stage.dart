@@ -127,6 +127,65 @@ class _Canvas {
       }
     }
   }
+
+  void fillPolygon(List<(double, double)> pts, _Rgba c, {double alpha = 1.0}) {
+    if (pts.length < 3 || alpha <= 0) return;
+    var minY = pts.first.$2;
+    var maxY = pts.first.$2;
+    for (final p in pts) {
+      if (p.$2 < minY) minY = p.$2;
+      if (p.$2 > maxY) maxY = p.$2;
+    }
+    final yStart = math.max(0, minY.floor());
+    final yEnd = math.min(height - 1, maxY.ceil());
+    final nodes = <double>[];
+    for (var y = yStart; y <= yEnd; y++) {
+      nodes.clear();
+      final sy = y + 0.5;
+      var j = pts.length - 1;
+      for (var i = 0; i < pts.length; i++) {
+        final yi = pts[i].$2;
+        final yj = pts[j].$2;
+        if ((yi < sy && yj >= sy) || (yj < sy && yi >= sy)) {
+          nodes.add(pts[i].$1 + (sy - yi) / (yj - yi) * (pts[j].$1 - pts[i].$1));
+        }
+        j = i;
+      }
+      nodes.sort();
+      for (var i = 0; i + 1 < nodes.length; i += 2) {
+        final x0 = math.max(0, nodes[i].round());
+        final x1 = math.min(width - 1, (nodes[i + 1] - 0.01).round());
+        for (var x = x0; x <= x1; x++) {
+          blend(x, y, c, alpha);
+        }
+      }
+    }
+  }
+
+  void taperedBand(
+    double x0,
+    double y0,
+    double x1,
+    double y1,
+    double w0,
+    double w1,
+    _Rgba c,
+  ) {
+    final dx = x1 - x0;
+    final dy = y1 - y0;
+    final len = math.sqrt(dx * dx + dy * dy);
+    if (len < 1e-4) return;
+    final nx = -dy / len;
+    final ny = dx / len;
+    final h0 = w0 * 0.5;
+    final h1 = w1 * 0.5;
+    fillPolygon(<(double, double)>[
+      (x0 + nx * h0, y0 + ny * h0),
+      (x1 + nx * h1, y1 + ny * h1),
+      (x1 - nx * h1, y1 - ny * h1),
+      (x0 - nx * h0, y0 - ny * h0),
+    ], c);
+  }
 }
 
 int _hash(int x, int y, int seed) {
@@ -438,30 +497,33 @@ _Canvas _buildHeroPortrait() {
   final bgCenter = _Rgba.hex(0xFF3E342A);
   final bgEdge = _Rgba.hex(0xFF14161B);
   final ink = _Rgba.hex(0xFF121417);
-  final hairDark = _Rgba.hex(0xFF18171D);
-  final hairMid = _Rgba.hex(0xFF282632);
-  final hairHi = _Rgba.hex(0xFF474354);
-  final skinDark = _Rgba.hex(0xFF9F704E);
-  final skinMid = _Rgba.hex(0xFFD2A47E);
-  final skinLight = _Rgba.hex(0xFFE9C9A8);
-  final skinHi = _Rgba.hex(0xFFF3DEC6);
-  final bronzeDark = _Rgba.hex(0xFF5A462B);
+  final hairDeep = _Rgba.hex(0xFF15141B);
+  final hairDark = _Rgba.hex(0xFF1D1C26);
+  final hairMid = _Rgba.hex(0xFF2E2C3B);
+  final hairHi = _Rgba.hex(0xFF4F4C63);
+  final hairSheen = _Rgba.hex(0xFF6A6980);
+  final skinDark = _Rgba.hex(0xFFA0704E);
+  final skinMid = _Rgba.hex(0xFFD4A782);
+  final skinLight = _Rgba.hex(0xFFEBCAAA);
+  final skinHi = _Rgba.hex(0xFFF5E1C8);
+  final bronzeDark = _Rgba.hex(0xFF564228);
   final bronzeMid = _Rgba.hex(0xFF8C734B);
-  final bronzeHi = _Rgba.hex(0xFFD8B776);
+  final bronzeHi = _Rgba.hex(0xFFD3B474);
   final gold = _Rgba.hex(0xFFE9C46A);
-  final cinnabarDark = _Rgba.hex(0xFF7D2919);
+  final cinnabarDark = _Rgba.hex(0xFF7D2818);
   final cinnabar = _Rgba.hex(0xFFC84B31);
-  final cinnabarHi = _Rgba.hex(0xFFE37258);
-  final robeDark = _Rgba.hex(0xFF1B232A);
-  final robeMid = _Rgba.hex(0xFF28343E);
-  final robeHi = _Rgba.hex(0xFF3F515F);
-  final jadeDark = _Rgba.hex(0xFF216965);
+  final cinnabarHi = _Rgba.hex(0xFFE47258);
+  final robeDark = _Rgba.hex(0xFF1B242B);
+  final robeMid = _Rgba.hex(0xFF2A3A46);
+  final robeHi = _Rgba.hex(0xFF435968);
+  final jadeDark = _Rgba.hex(0xFF206763);
   final jade = _Rgba.hex(0xFF3AAFA9);
-  final jadeHi = _Rgba.hex(0xFF6DD1CB);
+  final jadeHi = _Rgba.hex(0xFF74D6D0);
   final parchment = _Rgba.hex(0xFFEAE0D5);
-  final eyeIris = _Rgba.hex(0xFF1B2430);
+  final parchmentShade = _Rgba.hex(0xFFCBBBA4);
+  final eyeIris = _Rgba.hex(0xFF1C2733);
 
-  // Warm dark-ink radial backdrop
+  // Warm dark-ink radial backdrop with subtle moonlit rim glow
   for (var y = 0; y < s; y++) {
     for (var x = 0; x < s; x++) {
       final dx = (x + 0.5 - s / 2) / (s / 2);
@@ -470,131 +532,250 @@ _Canvas _buildHeroPortrait() {
       c.set(x, y, bgCenter.mix(bgEdge, d));
     }
   }
-  c.glow(32, 30, 26, _Rgba.hex(0xFF6B5940), 0.16);
+  c.glow(32, 30, 27, _Rgba.hex(0xFF736148), 0.18);
 
-  // Flowing back hair & robe silhouette
-  c.ellipse(32, 59, 25, 16, ink);
-  c.ellipse(32, 59, 23, 14, robeMid);
-  // Subtle shoulder highlights
-  c.ellipse(18, 53, 8, 5, robeHi, alpha: 0.55);
-  c.ellipse(46, 53, 8, 5, robeDark, alpha: 0.65);
+  // Sleek male rear martial hair tucked cleanly behind neck & shoulders
+  c.fillPolygon(<(double, double)>[
+    (17, 23),
+    (47, 23),
+    (50, 48),
+    (45, 62),
+    (19, 62),
+    (14, 48),
+  ], ink);
+  c.fillPolygon(<(double, double)>[
+    (18, 24),
+    (46, 24),
+    (48, 47),
+    (44, 62),
+    (20, 62),
+    (16, 47),
+  ], hairDeep);
+  c.line(18, 30, 16, 48, hairMid);
+  c.line(46, 30, 48, 48, hairMid);
 
-  // Crossed-collar Xianxia robe (white parchment inner + jade outer trim)
-  for (var y = 44; y < 64; y++) {
-    final spread = y - 44;
-    // Left lapel
-    c.rect(20 + spread ~/ 2, y, 4, 1, jade);
-    c.rect(20 + spread ~/ 2, y, 1, 1, jadeHi);
-    c.rect(24 + spread ~/ 2, y, 2, 1, parchment);
-    // Right lapel
-    c.rect(41 - spread ~/ 2, y, 4, 1, jadeDark);
-    c.rect(39 - spread ~/ 2, y, 2, 1, parchment);
-  }
-  // Collar shadow
-  c.line(24, 46, 33, 55, ink, alpha: 0.55);
-  c.line(40, 46, 33, 55, ink, alpha: 0.55);
+  // Layered fluttering cinnabar silk ribbon tail from crown right
+  c.taperedBand(40, 13, 50, 20, 3.8, 3.0, cinnabarDark);
+  c.taperedBand(40, 12.2, 50, 19.2, 2.8, 2.2, cinnabar);
+  c.taperedBand(50, 20, 56, 33, 2.8, 1.2, cinnabarDark);
+  c.taperedBand(50, 19.2, 55.4, 32, 2.0, 0.9, cinnabarHi);
+  c.taperedBand(41, 15, 48, 29, 2.2, 1.0, cinnabarDark);
 
-  // Neck
-  c.rect(26, 39, 12, 9, skinDark);
-  c.rect(27, 40, 8, 8, skinMid);
-  c.rect(27, 40, 4, 6, skinLight);
-  c.ellipse(32, 42, 6, 2.5, skinDark, alpha: 0.65);
+  // Sloped Cổ Phong hanfu shoulders & layered crossed collar (giao lĩnh)
+  c.fillPolygon(<(double, double)>[
+    (6, 64),
+    (8, 54),
+    (22, 46),
+    (42, 46),
+    (56, 54),
+    (58, 64),
+  ], ink);
+  c.fillPolygon(<(double, double)>[
+    (7, 64),
+    (9, 55),
+    (22, 47),
+    (42, 47),
+    (55, 55),
+    (57, 64),
+  ], robeMid);
+  c.fillPolygon(<(double, double)>[
+    (34, 48),
+    (55, 55),
+    (57, 64),
+    (32, 64),
+  ], robeDark);
+  c.fillPolygon(<(double, double)>[
+    (9, 55),
+    (22, 47),
+    (24, 56),
+    (11, 63),
+  ], robeHi);
 
-  // Flowing cinnabar silk hair ribbon sweeping behind crown on right
-  c.line(38, 12, 45, 16, cinnabar);
-  c.line(38, 13, 45, 17, cinnabarHi);
-  c.line(45, 16, 48, 24, cinnabar);
-  c.line(46, 17, 49, 24, cinnabarDark);
-  c.line(48, 24, 52, 29, cinnabar);
-  c.set(52, 30, cinnabarDark);
-  c.line(44, 17, 45, 25, cinnabarDark);
+  // Crossed inner parchment & muted-jade outer collar
+  c.taperedBand(22, 45.5, 33.5, 62, 4.2, 3.2, jade);
+  c.taperedBand(21.5, 45.5, 32.5, 61, 1.6, 1.2, jadeHi);
+  c.taperedBand(25.2, 45.2, 33.2, 58, 3.0, 2.2, parchment);
+  c.taperedBand(42, 45.5, 32.0, 59, 4.0, 3.0, jadeDark);
+  c.taperedBand(39, 45.2, 32.2, 56, 2.8, 2.0, parchmentShade);
 
-  // Back hair behind ears
-  c.ellipse(32, 24, 17, 15, ink);
-  c.ellipse(32, 24, 15, 13, hairMid);
+  // Neck with warm chin cast shadow
+  c.fillPolygon(<(double, double)>[
+    (26.5, 39),
+    (37.5, 39),
+    (38, 50),
+    (32, 55),
+    (26, 50),
+  ], skinMid);
+  c.fillPolygon(<(double, double)>[
+    (26.5, 39),
+    (31.5, 39),
+    (31.0, 52),
+    (26.5, 49),
+  ], skinLight);
+  c.fillPolygon(<(double, double)>[
+    (33.5, 39),
+    (37.5, 39),
+    (38, 49),
+    (33.5, 51),
+  ], skinDark);
+  c.fillPolygon(<(double, double)>[
+    (26, 39),
+    (38, 39),
+    (37, 45),
+    (27, 45),
+  ], skinDark, alpha: 0.72);
 
   // Ears
-  c.ellipse(18, 30, 2.6, 4.2, skinDark);
-  c.ellipse(18.5, 30, 1.8, 3.0, skinMid);
-  c.ellipse(46, 30, 2.6, 4.2, skinDark);
-  c.ellipse(45.5, 30, 1.8, 3.0, skinMid);
+  c.ellipse(17.5, 30.5, 2.6, 4.4, skinDark);
+  c.ellipse(18.0, 30.2, 1.7, 3.0, skinMid);
+  c.ellipse(46.5, 30.5, 2.6, 4.4, skinDark);
+  c.ellipse(46.0, 30.2, 1.7, 3.0, skinMid);
 
-  // Face (crisp heroic oval jaw)
-  c.ellipse(32, 29, 12.5, 12.5, skinMid);
-  c.rect(21, 21, 22, 11, skinMid);
-  c.ellipse(32, 35, 10.5, 7.2, skinMid);
-  // Jaw outline
-  c.line(20, 32, 24, 39, ink, alpha: 0.85);
-  c.line(24, 39, 32, 43, ink, alpha: 0.9);
-  c.line(32, 43, 40, 39, ink, alpha: 0.9);
-  c.line(40, 39, 44, 32, ink, alpha: 0.85);
-  // Soft cheek & forehead shading
-  c.ellipse(30, 26, 8, 5, skinLight);
-  c.ellipse(27, 32, 4, 3.5, skinLight, alpha: 0.85);
-  c.ellipse(37, 32, 4, 3.5, skinDark, alpha: 0.25);
-  c.ellipse(29, 24, 4, 2, skinHi, alpha: 0.55);
-  // Jaw shadow
-  c.ellipse(34, 39, 7, 2.2, skinDark, alpha: 0.4);
+  // Slender heroic V-jawline face (slight 3/4 warmth, zero square corners)
+  c.fillPolygon(<(double, double)>[
+    (18.5, 19.0),
+    (45.5, 19.0),
+    (45.8, 31.0),
+    (42.2, 38.5),
+    (34.8, 43.2),
+    (29.8, 43.2),
+    (21.8, 38.2),
+    (18.2, 30.8),
+  ], ink);
+  c.fillPolygon(<(double, double)>[
+    (19.6, 19.8),
+    (44.4, 19.8),
+    (44.6, 30.6),
+    (41.2, 37.6),
+    (34.4, 42.0),
+    (30.2, 42.0),
+    (22.8, 37.4),
+    (19.4, 30.4),
+  ], skinMid);
+  // Warm light plane
+  c.fillPolygon(<(double, double)>[
+    (20.6, 20.4),
+    (39.0, 20.4),
+    (38.0, 34.5),
+    (30.8, 40.2),
+    (23.2, 35.6),
+    (20.6, 29.5),
+  ], skinLight);
+  c.ellipse(27.5, 24.5, 5.2, 2.8, skinHi, alpha: 0.65);
+  c.ellipse(25.5, 32.5, 3.2, 2.2, skinHi, alpha: 0.42);
+  // Soft jawline contour shade (no harsh scratch line across cheek)
+  c.ellipse(38.0, 36.2, 4.2, 3.0, skinDark, alpha: 0.24);
 
-  // Nose & composed mouth
-  c.set(32, 31, skinDark);
-  c.set(31, 32, skinDark);
-  c.set(32, 32, skinDark);
-  c.set(31, 30, skinHi);
-  c.rect(29, 36, 6, 1, skinDark);
-  c.set(28, 36, skinMid);
-  c.set(35, 36, skinDark);
+  // Sharp nose bridge & calm resolute mouth
+  c.line(32, 27, 32, 32, skinHi, alpha: 0.52);
+  c.set(32, 33, skinDark);
+  c.set(33, 33, skinDark);
+  c.set(31, 33, skinMid);
+  c.rect(29, 37, 6, 1, skinDark);
+  c.set(28, 37, skinMid);
 
-  // Calm resolute dark eyes
-  // Brows
-  c.line(22, 25, 29, 26, hairDark);
-  c.line(23, 24, 28, 25, hairMid);
-  c.line(35, 26, 42, 25, hairDark);
-  c.line(36, 25, 41, 24, hairMid);
+  // Clean slanting sword-brows (kiếm mi) with breathing space above eyes
+  c.taperedBand(21.2, 23.6, 29.2, 25.0, 1.9, 1.2, hairDeep);
+  c.line(22, 23, 28, 24, hairMid);
+  c.taperedBand(35.0, 25.0, 43.0, 23.6, 1.2, 1.9, hairDeep);
+  c.line(36, 24, 42, 23, hairMid);
+
+  // Sharp expressive almond eyes with crisp white glint
   // Left eye
-  c.rect(23, 27, 5, 1, ink);
-  c.rect(23, 28, 5, 2, parchment);
-  c.rect(25, 28, 3, 2, eyeIris);
-  c.set(26, 28, ink);
+  c.taperedBand(21.8, 27.6, 29.2, 28.0, 1.6, 1.3, ink);
+  c.fillPolygon(<(double, double)>[
+    (22.4, 28.1),
+    (28.8, 28.3),
+    (28.2, 30.6),
+    (23.2, 30.5),
+  ], parchment);
+  c.rect(25, 28, 3, 3, eyeIris);
+  c.set(26, 29, ink);
   c.set(25, 28, _Rgba.hex(0xFFFFFFFF));
-  c.rect(23, 30, 5, 1, skinDark);
+  c.line(23, 31, 28, 31, skinDark, alpha: 0.65);
   // Right eye
-  c.rect(36, 27, 5, 1, ink);
-  c.rect(36, 28, 5, 2, parchment);
-  c.rect(36, 28, 3, 2, eyeIris);
-  c.set(37, 28, ink);
+  c.taperedBand(35.0, 28.0, 42.4, 27.6, 1.3, 1.6, ink);
+  c.fillPolygon(<(double, double)>[
+    (35.4, 28.3),
+    (41.8, 28.1),
+    (41.0, 30.5),
+    (36.0, 30.6),
+  ], parchment);
+  c.rect(36, 28, 3, 3, eyeIris);
+  c.set(37, 29, ink);
   c.set(36, 28, _Rgba.hex(0xFFFFFFFF));
-  c.rect(36, 30, 5, 1, skinDark);
+  c.line(36, 31, 41, 31, skinDark, alpha: 0.65);
 
-  // Forehead hair bangs & softly tapered framing side locks
-  c.rect(19, 15, 26, 6, hairMid);
-  c.rect(21, 13, 22, 4, hairMid);
-  c.rect(22, 13, 18, 2, hairHi);
-  // Subtle forehead widow's peak bangs
-  c.line(22, 19, 24, 22, hairDark);
-  c.line(31, 19, 32, 21, hairDark);
-  c.line(41, 19, 39, 22, hairDark);
-  // Clean tapered side locks framing cheeks without hard rectangular blocks
-  c.rect(19, 20, 2, 13, hairDark);
-  c.set(20, 33, hairDark);
-  c.set(20, 21, hairMid);
-  c.rect(43, 20, 2, 13, hairDark);
-  c.set(43, 33, hairDark);
-  c.set(43, 21, hairMid);
+  // Rounded voluminous Cổ Phong hair crown dome & cool slate sheen
+  c.fillPolygon(<(double, double)>[
+    (16.0, 27.6),
+    (16.6, 18.0),
+    (21.8, 12.8),
+    (32.0, 11.2),
+    (42.2, 12.8),
+    (47.4, 18.0),
+    (48.0, 27.6),
+    (44.2, 21.8),
+    (38.0, 19.6),
+    (26.0, 19.6),
+    (19.8, 21.8),
+  ], ink);
+  c.fillPolygon(<(double, double)>[
+    (17.0, 26.6),
+    (17.6, 18.4),
+    (22.2, 13.4),
+    (32.0, 12.0),
+    (41.8, 13.4),
+    (46.4, 18.4),
+    (47.0, 26.6),
+    (43.6, 21.0),
+    (38.0, 19.0),
+    (26.0, 19.0),
+    (20.4, 21.0),
+  ], hairMid);
+  c.fillPolygon(<(double, double)>[
+    (20.4, 18.0),
+    (24.5, 13.6),
+    (38.0, 13.6),
+    (42.0, 17.8),
+    (33.0, 16.8),
+    (25.5, 17.8),
+  ], hairHi);
+  c.line(24, 15, 36, 15, hairSheen);
 
-  // Topknot bun & straight bronze hairpin crown
-  c.ellipse(32, 9, 8.5, 6.2, ink);
-  c.ellipse(32, 9, 7.2, 5.0, hairMid);
-  c.ellipse(30, 7, 3.5, 2.0, hairHi);
-  // Bronze crown ring
-  c.rect(24, 11, 16, 4, bronzeMid);
+  // Clean forehead bangs staying gracefully ABOVE the brows
+  c.taperedBand(22.5, 18.6, 20.8, 23.2, 2.8, 0.8, hairDark);
+  c.taperedBand(31.6, 18.4, 32.0, 22.8, 2.6, 0.8, hairDark);
+  c.taperedBand(41.2, 18.6, 42.8, 23.2, 2.8, 0.8, hairDark);
+
+  // Graceful tapered side-locks framing jaw & collarbones
+  c.taperedBand(18.5, 20.2, 17.4, 43.0, 3.2, 0.9, hairDeep);
+  c.taperedBand(19.0, 21.0, 18.2, 36.0, 1.5, 0.6, hairMid);
+  c.taperedBand(45.5, 20.2, 46.6, 42.5, 3.2, 0.9, hairDeep);
+  c.taperedBand(45.0, 21.0, 45.8, 35.5, 1.5, 0.6, hairMid);
+
+  // High martial topknot bun + jade-inlaid bronze crown (ngọc quan) + hairpin
+  c.ellipse(32.0, 8.8, 8.4, 5.8, ink);
+  c.ellipse(31.8, 8.5, 7.2, 4.7, hairMid);
+  c.ellipse(29.8, 6.8, 3.4, 1.9, hairHi);
+  // Carved bronze crown band
+  c.fillPolygon(<(double, double)>[
+    (24.0, 10.6),
+    (40.0, 10.6),
+    (39.2, 14.8),
+    (24.8, 14.8),
+  ], bronzeMid);
   c.rect(25, 11, 14, 1, gold);
-  c.rect(24, 14, 16, 1, bronzeDark);
-  // Crisp horizontal bronze hairpin (trâm cài)
-  c.rect(18, 9, 28, 2, ink);
-  c.rect(19, 9, 26, 1, bronzeHi);
-  c.rect(17, 8, 3, 3, gold);
-  c.set(18, 9, cinnabar);
+  c.rect(25, 14, 14, 1, bronzeDark);
+  // Jade center inlay matching full-body crown
+  c.rect(30, 11, 4, 3, jadeDark);
+  c.rect(31, 12, 2, 2, jade);
+  c.set(31, 12, jadeHi);
+  // Refined horizontal bronze hairpin (trâm cài)
+  c.rect(20, 9, 24, 2, ink);
+  c.rect(21, 9, 22, 1, bronzeHi);
+  c.rect(19, 8, 3, 3, gold);
+  c.set(20, 9, cinnabar);
 
   return c;
 }
