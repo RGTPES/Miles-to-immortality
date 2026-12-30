@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/app_theme.dart';
+import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/widgets/hero_pixel_avatar.dart';
 
-/// Circular bronze-and-gold portrait medallion token representing the protagonist
-/// on the hex world map (matching the reference game style) and in the bottom-left HUD.
+/// Circular bronze-and-gold portrait medallion representing the protagonist
+/// in the bottom-left floating HUD (uses `hero_portrait.png` with graceful
+/// fallback to a cropped `HeroPixelAvatar`).
 class HeroMapToken extends StatelessWidget {
   const HeroMapToken({
     super.key,
@@ -88,20 +90,25 @@ class HeroMapToken extends StatelessWidget {
                   ],
                 ),
               ),
-              child: OverflowBox(
-                alignment: Alignment.topCenter,
-                minWidth: avatarW,
-                maxWidth: avatarW,
-                minHeight: avatarH,
-                maxHeight: avatarH,
-                child: Transform.translate(
-                  offset: Offset(0, -diameter * 0.17),
-                  child: HeroPixelAvatar(
-                    weaponItemId: weaponItemId,
-                    armorItemId: armorItemId,
-                    width: avatarW,
-                    height: avatarH,
-                    animate: false,
+              child: Image.asset(
+                HeroAppearance.portraitAsset,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.none,
+                errorBuilder: (_, _, _) => OverflowBox(
+                  alignment: Alignment.topCenter,
+                  minWidth: avatarW,
+                  maxWidth: avatarW,
+                  minHeight: avatarH,
+                  maxHeight: avatarH,
+                  child: Transform.translate(
+                    offset: Offset(0, -diameter * 0.17),
+                    child: HeroPixelAvatar(
+                      weaponItemId: weaponItemId,
+                      armorItemId: armorItemId,
+                      width: avatarW,
+                      height: avatarH,
+                      animate: false,
+                    ),
                   ),
                 ),
               ),

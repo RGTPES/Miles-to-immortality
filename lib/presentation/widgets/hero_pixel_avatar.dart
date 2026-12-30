@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/app_theme.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 
-/// Layered 2D pixel-art protagonist widget with gentle 4-frame idle breathing.
+/// Layered 2D pixel-art protagonist widget with gentle 4-frame idle breathing
+/// and optional 4-frame walking cycle (`isWalking: true`).
 ///
 /// Uses [Timer.periodic] (never `AnimationController.repeat()`) so widget tests
 /// calling `pumpAndSettle()` complete immediately while `pump(frameDuration)`
@@ -18,6 +19,8 @@ class HeroPixelAvatar extends StatefulWidget {
     this.height = 192,
     this.animate = true,
     this.framed = false,
+    this.isWalking = false,
+    this.flipHorizontal = false,
     this.frameDuration = const Duration(milliseconds: 420),
   });
 
@@ -27,6 +30,8 @@ class HeroPixelAvatar extends StatefulWidget {
   final double height;
   final bool animate;
   final bool framed;
+  final bool isWalking;
+  final bool flipHorizontal;
   final Duration frameDuration;
 
   @override
@@ -47,10 +52,19 @@ class _HeroPixelAvatarState extends State<HeroPixelAvatar> {
   void didUpdateWidget(covariant HeroPixelAvatar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.animate != widget.animate ||
+        oldWidget.isWalking != widget.isWalking ||
         oldWidget.frameDuration != widget.frameDuration) {
+      if (oldWidget.isWalking != widget.isWalking) {
+        _frameIndex = 0;
+      }
       _syncTimer();
     }
   }
+
+  Duration get _effectiveDuration => widget.isWalking &&
+          widget.frameDuration == const Duration(milliseconds: 420)
+      ? const Duration(milliseconds: 135)
+      : widget.frameDuration;
 
   void _syncTimer() {
     _timer?.cancel();
@@ -58,12 +72,15 @@ class _HeroPixelAvatarState extends State<HeroPixelAvatar> {
     if (!widget.animate) {
       return;
     }
-    _timer = Timer.periodic(widget.frameDuration, (_) {
+    final frameCount = widget.isWalking
+        ? HeroAppearance.walkFrameCount
+        : HeroAppearance.idleFrameCount;
+    _timer = Timer.periodic(_effectiveDuration, (_) {
       if (!mounted) {
         return;
       }
       setState(() {
-        _frameIndex = (_frameIndex + 1) % HeroAppearance.idleFrameCount;
+        _frameIndex = (_frameIndex + 1) % frameCount;
       });
     });
   }
@@ -81,11 +98,19 @@ class _HeroPixelAvatarState extends State<HeroPixelAvatar> {
       weaponItemId: widget.weaponItemId,
       armorItemId: widget.armorItemId,
     );
-    final bodyAsset = appearance.bodyAssetForFrame(_frameIndex);
-    final armorAsset = appearance.armorAssetForFrame(_frameIndex);
-    final weaponAsset = appearance.weaponAssetForFrame(_frameIndex);
+    final bodyAsset = widget.isWalking
+        ? appearance.bodyWalkAssetForFrame(_frameIndex)
+        : appearance.bodyAssetForFrame(_frameIndex);
+    final armorAsset = appearance.armorAssetForFrame(
+      _frameIndex,
+      walking: widget.isWalking,
+    );
+    final weaponAsset = appearance.weaponAssetForFrame(
+      _frameIndex,
+      walking: widget.isWalking,
+    );
 
-    final layers = SizedBox(
+    Widget layers = SizedBox(
       width: widget.width,
       height: widget.height,
       child: Stack(
@@ -117,6 +142,10 @@ class _HeroPixelAvatarState extends State<HeroPixelAvatar> {
         ],
       ),
     );
+
+    if (widget.flipHorizontal) {
+      layers = Transform.flip(flipX: true, child: layers);
+    }
 
     if (!widget.framed) {
       return layers;

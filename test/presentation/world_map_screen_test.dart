@@ -6,6 +6,7 @@ import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/screens/world_map_screen.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/carved_bronze_frame.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/hero_map_token.dart';
+import 'package:miles_to_immortality/presentation/widgets/world_map/hero_map_walker.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/hex_layout.dart';
 
 import 'widget_test_harness.dart';
@@ -13,7 +14,7 @@ import 'widget_test_harness.dart';
 void main() {
   group('WorldMapScreen', () {
     testWidgets(
-      'renders Detail Mode with HeroMapToken, toggles Overview Mode, and exposes debug +1k QA button in kDebugMode',
+      'renders Detail Mode with HeroMapWalker on map & HeroMapToken in HUD, toggles Overview Mode, and exposes debug +1k QA button in kDebugMode',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(420, 840);
         tester.view.devicePixelRatio = 1.0;
@@ -30,12 +31,12 @@ void main() {
 
         expect(find.byKey(const Key('world_map_hero_avatar')), findsOneWidget);
         expect(
-          tester.widget<HeroMapToken>(
+          tester.widget<HeroMapWalker>(
             find.byKey(const Key('world_map_hero_avatar')),
           ),
-          isA<HeroMapToken>(),
+          isA<HeroMapWalker>(),
         );
-        expect(find.byType(HeroMapToken), findsNWidgets(2)); // map token + HUD portrait
+        expect(find.byType(HeroMapToken), findsOneWidget); // HUD portrait medallion
         expect(find.byType(CarvedBronzeFrame), findsAtLeastNWidgets(2)); // top pill + bottom dock
         expect(find.byKey(const Key('world_map_vignette')), findsOneWidget);
         expect(find.byKey(const Key('world_map_overview_toggle_button')), findsOneWidget);
@@ -57,12 +58,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('world_map_hero_avatar')), findsOneWidget);
         expect(
-          tester.widget<HeroMapToken>(
+          tester.widget<HeroMapWalker>(
             find.byKey(const Key('world_map_hero_avatar')),
           ),
-          isA<HeroMapToken>(),
+          isA<HeroMapWalker>(),
         );
-        expect(find.byType(HeroMapToken), findsNWidgets(2)); // map token + HUD portrait
+        expect(find.byType(HeroMapToken), findsOneWidget); // HUD portrait medallion
         expect(tester.takeException(), isNull);
       },
     );

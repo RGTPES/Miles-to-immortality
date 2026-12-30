@@ -35,14 +35,23 @@ class HeroAppearance {
   static const String heroAssetRoot = 'assets/images/hero';
   static const String iconAssetRoot = '$heroAssetRoot/icons';
   static const String stageBackdropAsset = '$heroAssetRoot/stage_backdrop.png';
+  static const String portraitAsset = '$heroAssetRoot/hero_portrait.png';
 
   static const int idleFrameCount = 4;
+  static const int walkFrameCount = 4;
 
   static const List<String> bodyIdleFrameAssets = <String>[
     '$heroAssetRoot/body_idle_0.png',
     '$heroAssetRoot/body_idle_1.png',
     '$heroAssetRoot/body_idle_2.png',
     '$heroAssetRoot/body_idle_3.png',
+  ];
+
+  static const List<String> bodyWalkFrameAssets = <String>[
+    '$heroAssetRoot/body_walk_0.png',
+    '$heroAssetRoot/body_walk_1.png',
+    '$heroAssetRoot/body_walk_2.png',
+    '$heroAssetRoot/body_walk_3.png',
   ];
 
   static const String fallbackArmorItemId = 'item_arm_ao_vai_tho';
@@ -104,30 +113,39 @@ class HeroAppearance {
     return mod < 0 ? mod + idleFrameCount : mod;
   }
 
-  static bool _isInhaleFrame(int frameIndex) {
-    final f = _normalizeFrame(frameIndex);
-    return f == 1 || f == 2;
+  static int _normalizeWalkFrame(int frameIndex) {
+    final mod = frameIndex % walkFrameCount;
+    return mod < 0 ? mod + walkFrameCount : mod;
+  }
+
+  static bool _isInhaleFrame(int frameIndex, {bool walking = false}) {
+    final f = walking ? _normalizeWalkFrame(frameIndex) : _normalizeFrame(frameIndex);
+    return walking ? (f == 1 || f == 3) : (f == 1 || f == 2);
   }
 
   String bodyAssetForFrame(int frameIndex) {
     return bodyIdleFrameAssets[_normalizeFrame(frameIndex)];
   }
 
-  String? armorAssetForFrame(int frameIndex) {
+  String bodyWalkAssetForFrame(int frameIndex) {
+    return bodyWalkFrameAssets[_normalizeWalkFrame(frameIndex)];
+  }
+
+  String? armorAssetForFrame(int frameIndex, {bool walking = false}) {
     final id = resolvedArmorItemId;
     if (id == null) {
       return null;
     }
-    final suffix = _isInhaleFrame(frameIndex) ? 'f1' : 'f0';
+    final suffix = _isInhaleFrame(frameIndex, walking: walking) ? 'f1' : 'f0';
     return '$heroAssetRoot/armor_${id}_$suffix.png';
   }
 
-  String? weaponAssetForFrame(int frameIndex) {
+  String? weaponAssetForFrame(int frameIndex, {bool walking = false}) {
     final id = resolvedWeaponItemId;
     if (id == null) {
       return null;
     }
-    final suffix = _isInhaleFrame(frameIndex) ? 'f1' : 'f0';
+    final suffix = _isInhaleFrame(frameIndex, walking: walking) ? 'f1' : 'f0';
     return '$heroAssetRoot/weapon_${id}_$suffix.png';
   }
 
@@ -165,7 +183,9 @@ class HeroAppearance {
   static List<String> allManifestAssetPaths() {
     return <String>[
       ...bodyIdleFrameAssets,
+      ...bodyWalkFrameAssets,
       stageBackdropAsset,
+      portraitAsset,
       for (final slot in EquipSlot.values) emptySlotIconAsset(slot),
       for (final id in dedicatedArmorItemIds) ...<String>[
         '$heroAssetRoot/armor_${id}_f0.png',

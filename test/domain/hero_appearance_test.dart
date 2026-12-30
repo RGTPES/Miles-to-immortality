@@ -12,6 +12,13 @@ void main() {
       expect(appearance.bodyAssetForFrame(3), 'assets/images/hero/body_idle_3.png');
       expect(appearance.bodyAssetForFrame(4), 'assets/images/hero/body_idle_0.png');
       expect(appearance.bodyAssetForFrame(-1), 'assets/images/hero/body_idle_3.png');
+      expect(appearance.bodyWalkAssetForFrame(0), 'assets/images/hero/body_walk_0.png');
+      expect(appearance.bodyWalkAssetForFrame(1), 'assets/images/hero/body_walk_1.png');
+      expect(appearance.bodyWalkAssetForFrame(2), 'assets/images/hero/body_walk_2.png');
+      expect(appearance.bodyWalkAssetForFrame(3), 'assets/images/hero/body_walk_3.png');
+      expect(appearance.bodyWalkAssetForFrame(4), 'assets/images/hero/body_walk_0.png');
+      expect(appearance.bodyWalkAssetForFrame(-1), 'assets/images/hero/body_walk_3.png');
+      expect(HeroAppearance.portraitAsset, 'assets/images/hero/hero_portrait.png');
       expect(appearance.armorAssetForFrame(0), isNull);
       expect(appearance.weaponAssetForFrame(0), isNull);
     });

@@ -8,6 +8,7 @@ import 'package:miles_to_immortality/presentation/providers/providers.dart';
 import 'package:miles_to_immortality/presentation/widgets/hero_pixel_avatar.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
+import 'package:miles_to_immortality/presentation/widgets/world_map/carved_bronze_frame.dart';
 
 enum _CharacterSubPanel { inventory, stats, breakthrough }
 
@@ -126,20 +127,27 @@ class _CharacterInventoryScreenState
         return ListView(
           padding: const EdgeInsets.all(12),
           children: <Widget>[
-            // 1. Top Info Banner Card
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.woodCard,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.bronzeBorder, width: 1.2),
-              ),
+            // 1. Top Cultivation Identity Banner Card (Carved Bronze Thủy Mặc)
+            CarvedBronzeFrame(
+              borderRadius: 12,
+              cornerLength: 7.0,
+              backgroundAlpha: 0.96,
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
+                      Container(
+                        width: 8,
+                        height: 8,
+                        transform: Matrix4.rotationZ(0.785398),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFE9C46A),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,19 +159,19 @@ class _CharacterInventoryScreenState
                               ),
                               style: theme.textTheme.titleMedium?.copyWith(
                                 color: AppColors.parchmentText,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.3,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 1),
                             Text(
                               GameMessages.characterCurrentNodeLine(
                                 currentNodeName,
                               ),
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: AppColors.parchmentText
-                                    .withValues(alpha: 0.78),
+                                color: AppColors.bronzeBorder,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -179,7 +187,7 @@ class _CharacterInventoryScreenState
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 9),
                   Row(
                     children: <Widget>[
                       Expanded(
@@ -214,13 +222,13 @@ class _CharacterInventoryScreenState
             ),
             const SizedBox(height: 10),
 
-            // 2. Hero Showcase Stage (WalkScape-inspired flanked layout)
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.inkBackground,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.bronzeBorder, width: 1.5),
-              ),
+            // 2. Grand Xianxia Cultivation Showcase Stage
+            CarvedBronzeFrame(
+              borderRadius: 14,
+              borderWidth: 1.5,
+              cornerLength: 8.5,
+              backgroundAlpha: 1.0,
+              padding: EdgeInsets.zero,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12.5),
                 child: Stack(
@@ -240,8 +248,8 @@ class _CharacterInventoryScreenState
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: <Color>[
-                              AppColors.inkBackground.withValues(alpha: 0.25),
-                              AppColors.inkBackground.withValues(alpha: 0.08),
+                              AppColors.inkBackground.withValues(alpha: 0.22),
+                              AppColors.inkBackground.withValues(alpha: 0.04),
                               AppColors.inkBackground.withValues(alpha: 0.42),
                             ],
                           ),
@@ -251,7 +259,7 @@ class _CharacterInventoryScreenState
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
-                        vertical: 12,
+                        vertical: 14,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -279,7 +287,11 @@ class _CharacterInventoryScreenState
                                         .unequipItem(EquipSlot.armor);
                                   },
                                 ),
-                                const Divider(height: 14),
+                                Divider(
+                                  height: 14,
+                                  color: AppColors.bronzeBorder
+                                      .withValues(alpha: 0.45),
+                                ),
                                 _EquipSlotTile(
                                   slot: EquipSlot.weapon,
                                   itemId: weaponId,
@@ -303,25 +315,59 @@ class _CharacterInventoryScreenState
                           ),
                           const SizedBox(width: 6),
 
-                          // Center Full-Body 2D Pixel Protagonist
+                          // Center Full-Body 2D Pixel Protagonist on carved stone terrace
                           Expanded(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
-                                HeroPixelAvatar(
-                                  key: const Key('character_hero_avatar'),
-                                  weaponItemId: weaponId,
-                                  armorItemId: armorId,
-                                  width: 112,
-                                  height: 168,
+                                SizedBox(
+                                  height: 186,
+                                  child: Stack(
+                                    alignment: Alignment.bottomCenter,
+                                    children: <Widget>[
+                                      Positioned(
+                                        bottom: 4,
+                                        child: Container(
+                                          width: 100,
+                                          height: 22,
+                                          decoration: BoxDecoration(
+                                            borderRadius: const BorderRadius.all(
+                                              Radius.elliptical(50, 11),
+                                            ),
+                                            gradient: RadialGradient(
+                                              colors: <Color>[
+                                                const Color(0xFFE9C46A)
+                                                    .withValues(alpha: 0.22),
+                                                AppColors.jadeAccent
+                                                    .withValues(alpha: 0.08),
+                                                Colors.transparent,
+                                              ],
+                                            ),
+                                            border: Border.all(
+                                              color: const Color(0xFFE9C46A)
+                                                  .withValues(alpha: 0.38),
+                                              width: 1.0,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      HeroPixelAvatar(
+                                        key: const Key('character_hero_avatar'),
+                                        weaponItemId: weaponId,
+                                        armorItemId: armorId,
+                                        width: 118,
+                                        height: 177,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                                 const SizedBox(height: 8),
                                 OutlinedButton(
                                   key: const Key('character_open_bag_button'),
                                   style: OutlinedButton.styleFrom(
                                     backgroundColor: AppColors.woodCard
-                                        .withValues(alpha: 0.92),
-                                    foregroundColor: AppColors.parchmentText,
+                                        .withValues(alpha: 0.94),
+                                    foregroundColor: const Color(0xFFE9C46A),
                                     side: const BorderSide(
                                       color: AppColors.bronzeBorder,
                                       width: 1.2,
@@ -378,7 +424,11 @@ class _CharacterInventoryScreenState
                                         .unequipItem(EquipSlot.accessory);
                                   },
                                 ),
-                                const Divider(height: 14),
+                                Divider(
+                                  height: 14,
+                                  color: AppColors.bronzeBorder
+                                      .withValues(alpha: 0.45),
+                                ),
                                 _QuickStatsTile(
                                   atk: derived.atk,
                                   def: derived.def,
@@ -562,14 +612,34 @@ class _CharacterInventoryScreenState
                   final itemName = itemsById[req.itemId]?.name ?? req.itemId;
                   final ok = owned >= req.quantity;
                   return Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      '• ${GameMessages.breakthroughItemCheck(itemName, owned, req.quantity)}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: ok
-                            ? AppColors.jadeAccent
-                            : AppColors.cinnabarAccent,
-                      ),
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          ok
+                              ? Icons.check_circle_outline
+                              : Icons.radio_button_unchecked,
+                          size: 14,
+                          color: ok
+                              ? AppColors.jadeAccent
+                              : AppColors.cinnabarAccent,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            GameMessages.breakthroughItemCheck(
+                              itemName,
+                              owned,
+                              req.quantity,
+                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: ok
+                                  ? AppColors.jadeAccent
+                                  : AppColors.cinnabarAccent,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 },
@@ -1051,16 +1121,12 @@ class _EquipmentTrayColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return CarvedBronzeFrame(
+      borderRadius: 10,
+      cornerLength: 5.0,
+      backgroundAlpha: 0.86,
+      borderColor: AppColors.bronzeBorder.withValues(alpha: 0.92),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.woodCard.withValues(alpha: 0.90),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: AppColors.bronzeBorder.withValues(alpha: 0.95),
-          width: 1.2,
-        ),
-      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: children,
@@ -1296,22 +1362,21 @@ class _PanelSwitchButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      color: selected
-          ? AppColors.jadeAccent.withValues(alpha: 0.16)
-          : AppColors.woodCard,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
-        child: Container(
+        child: CarvedBronzeFrame(
+          borderRadius: 10,
+          cornerLength: 4.5,
+          borderWidth: selected ? 1.5 : 1.0,
+          backgroundAlpha: selected ? 0.98 : 0.85,
+          borderColor:
+              selected ? const Color(0xFFE9C46A) : AppColors.bronzeBorder,
+          cornerColor: selected ? AppColors.jadeAccent : const Color(0xFFE9C46A),
+          showShadow: selected,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: selected ? AppColors.jadeAccent : AppColors.bronzeBorder,
-              width: selected ? 1.5 : 1.0,
-            ),
-          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
@@ -1320,7 +1385,7 @@ class _PanelSwitchButton extends StatelessWidget {
                   label,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: selected
-                        ? AppColors.jadeAccent
+                        ? const Color(0xFFE9C46A)
                         : AppColors.parchmentText,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -1335,7 +1400,7 @@ class _PanelSwitchButton extends StatelessWidget {
                   width: 7,
                   height: 7,
                   decoration: const BoxDecoration(
-                    color: AppColors.jadeAccent,
+                    color: AppColors.cinnabarAccent,
                     shape: BoxShape.circle,
                   ),
                 ),

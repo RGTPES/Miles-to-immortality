@@ -115,3 +115,10 @@ Bám sát nguồn chân lý tại [AGENTS.md](AGENTS.md) và đặc tả tại [
 - [x] Cập nhật `MapPoi`, `tool/generate_world_map.dart` (tái sinh `world_map.json`), `ExplorationEngine`, `HexPathfinder`, `WorldMapScreen`, `TileInspectCard`.
 - [x] Sửa 3 lỗi hiển thị trên máy ảo: ghim nút la bàn mép phải (`WorldMapHud`), căn giữa mặt `HeroMapToken`, làm đường mòn mượt không nối tam giác (`HexWorldPainter`).
 - [x] Cập nhật test, chạy `.\scripts\verify.ps1`, `Independent Diff Reviewer v2.6` 0 Blocker, commit sạch & xác minh trực tiếp trên `emulator-5554`.
+
+## Phase 6.7 — Xianxia Character UI & Full-Body Walking Map Model (v2.7)
+- [x] Dựng `stage_backdrop.png` (`240×320` đình viện núi trăng Thủy Mặc) và `hero_portrait.png` (`64×64` chân dung cổ phong) bằng `tool/generate_xianxia_stage.dart` + Visual QA sạch lỗi.
+- [x] Nâng cấp `tool/generate_hero_sprites.dart` (`--skip-backdrop`, cổ áo ngọc/dải lụa tung bay 4 khung đứng yên, thêm 4 khung đi bộ `body_walk_0..3.png`) + `HeroAppearance` + `HeroPixelAvatar(isWalking, flipHorizontal)`.
+- [x] Tạo `HeroMapWalker` thay thế icon tròn trên `WorldMapScreen` (lật hướng theo bước đi, bóng đổ tách rời độ nhún, vòng định vị mặt đất); `HeroMapToken` ở HUD dùng `hero_portrait.png` kèm fallback.
+- [x] Tái thiết kế `CharacterInventoryScreen` chuẩn phong cách Tiên Hiệp Thủy Mặc (`CarvedBronzeFrame`, sân khấu núi trăng + vòng ngọc bệ đá + khay trang bị chạm đồng + chuyển tab thẻ bài).
+- [x] Cập nhật test, chạy `.\scripts\verify.ps1`, `Independent Diff Reviewer v2.7` 0 Blocker, commit sạch & chụp ảnh nghiệm thu cả Bản Đồ + Nhân Vật trên `emulator-5554`.

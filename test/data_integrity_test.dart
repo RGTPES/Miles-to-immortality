@@ -846,8 +846,11 @@ void main() {
         final w = header.getUint32(0, Endian.big);
         final h = header.getUint32(4, Endian.big);
         if (path == HeroAppearance.stageBackdropAsset) {
-          expect(w, 96, reason: 'Unexpected backdrop width in $path');
-          expect(h, 128, reason: 'Unexpected backdrop height in $path');
+          expect(w, 240, reason: 'Unexpected backdrop width in $path');
+          expect(h, 320, reason: 'Unexpected backdrop height in $path');
+        } else if (path == HeroAppearance.portraitAsset) {
+          expect(w, 64, reason: 'Unexpected portrait width in $path');
+          expect(h, 64, reason: 'Unexpected portrait height in $path');
         } else if (path.startsWith('${HeroAppearance.iconAssetRoot}/')) {
           expect(w, 24, reason: 'Unexpected icon width in $path');
           expect(h, 24, reason: 'Unexpected icon height in $path');

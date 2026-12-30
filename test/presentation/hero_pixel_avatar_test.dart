@@ -107,5 +107,50 @@ void main() {
         await tester.pumpAndSettle();
       },
     );
+
+    testWidgets(
+      'walking mode advances through body_walk_0..3 with synced overlays and supports horizontal flip',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: HeroPixelAvatar(
+                  armorItemId: 'item_arm_hac_thiet_khai',
+                  weaponItemId: 'item_wpn_thanh_phong_kiem',
+                  isWalking: true,
+                  flipHorizontal: true,
+                  frameDuration: Duration(milliseconds: 135),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        String assetOf(String key) =>
+            (tester.widget<Image>(find.byKey(Key(key))).image as AssetImage)
+                .assetName;
+
+        expect(find.byType(Transform), findsWidgets);
+        expect(assetOf('hero_layer_body'), 'assets/images/hero/body_walk_0.png');
+        expect(
+          assetOf('hero_layer_armor'),
+          'assets/images/hero/armor_item_arm_hac_thiet_khai_f0.png',
+        );
+        await tester.pump(const Duration(milliseconds: 135));
+        expect(assetOf('hero_layer_body'), 'assets/images/hero/body_walk_1.png');
+        expect(
+          assetOf('hero_layer_armor'),
+          'assets/images/hero/armor_item_arm_hac_thiet_khai_f1.png',
+        );
+        await tester.pump(const Duration(milliseconds: 135));
+        expect(assetOf('hero_layer_body'), 'assets/images/hero/body_walk_2.png');
+        await tester.pump(const Duration(milliseconds: 135));
+        expect(assetOf('hero_layer_body'), 'assets/images/hero/body_walk_3.png');
+        await tester.pump(const Duration(milliseconds: 135));
+        expect(assetOf('hero_layer_body'), 'assets/images/hero/body_walk_0.png');
+        await tester.pumpAndSettle();
+      },
+    );
   });
 }

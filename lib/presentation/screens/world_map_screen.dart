@@ -10,7 +10,7 @@ import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
-import 'package:miles_to_immortality/presentation/widgets/world_map/hero_map_token.dart';
+import 'package:miles_to_immortality/presentation/widgets/world_map/hero_map_walker.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/hex_layout.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/hex_world_painter.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/poi_interaction_sheets.dart';
@@ -61,6 +61,7 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
   Set<String>? _walkVisualRevealed;
   int _lastWalkRevealIdx = 0;
   double _walkHopOffset = 0.0;
+  bool _walkFacingLeft = false;
   int _lastFocusSequence = 0;
 
   Timer? _pulseTimer;
@@ -428,6 +429,8 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
     final p1 = HexLayout.hexToPixel(_walkWaypoints[segIdx + 1], origin: _origin);
     final nextOffset = Offset.lerp(p0, p1, easedFrac)!;
     final hop = -math.sin(rawFrac * math.pi) * 5.0;
+    final nextFacingLeft =
+        (p1.dx - p0.dx).abs() > 0.5 ? (p1.dx < p0.dx) : _walkFacingLeft;
 
     final arrivedIdx = rawFrac >= 0.99 ? segIdx + 1 : segIdx;
     final nextRevealed = _walkVisualRevealed;
@@ -451,6 +454,7 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
     setState(() {
       _animatedHeroOffset = nextOffset;
       _walkHopOffset = hop;
+      _walkFacingLeft = nextFacingLeft;
       _walkRemainingSteps = remainingStart < _walkWaypoints.length
           ? _walkWaypoints.sublist(remainingStart)
           : const <HexCoord>[];
@@ -798,17 +802,20 @@ class _WorldMapScreenState extends ConsumerState<WorldMapScreen>
                             ),
                             if (!_isOverview && worldMap.tiles.isNotEmpty)
                               Positioned(
-                                left: heroWorldPos.dx - 21,
-                                top: heroWorldPos.dy - 21 - 3,
+                                left: heroWorldPos.dx -
+                                    HeroMapWalker.widgetWidth / 2.0,
+                                top: heroWorldPos.dy -
+                                    HeroMapWalker.widgetHeight +
+                                    10.0,
                                 child: IgnorePointer(
-                                  child: HeroMapToken(
+                                  child: HeroMapWalker(
                                     key: const Key('world_map_hero_avatar'),
                                     weaponItemId:
                                         player.equippedItems[EquipSlot.weapon],
                                     armorItemId:
                                         player.equippedItems[EquipSlot.armor],
-                                    diameter: 42.0,
                                     isWalking: _isWalking,
+                                    facingLeft: _walkFacingLeft,
                                     hopOffset: _walkHopOffset,
                                   ),
                                 ),

@@ -6,9 +6,10 @@ import 'dart:typed_data';
 // Pure-Dart pixel art sprite generator for Miles to Immortality.
 // Produces:
 // - assets/images/hero/body_idle_0..3.png (32x48)
+// - assets/images/hero/body_walk_0..3.png (32x48)
 // - assets/images/hero/armor_<item_id>_f0/f1.png (32x48)
 // - assets/images/hero/weapon_<item_id>_f0/f1.png (32x48)
-// - assets/images/hero/stage_backdrop.png (96x128)
+// - assets/images/hero/stage_backdrop.png (legacy 96x128; skipped with --skip-backdrop for 240x320 Xianxia stage)
 // - assets/images/hero/icons/<item_id>.png (24x24)
 // - assets/images/hero/icons/empty_{weapon,armor,accessory}.png (24x24)
 // Optional: --preview <output.png> writes a 4x nearest-neighbor contact sheet.
@@ -492,10 +493,14 @@ PixelCanvas _buildBodyIdleFrame(int frameIndex) {
   upper.fillRect(10, 22, 12, 10, _underTunicMid);
   upper.fillRect(10, 22, 2, 10, _underTunicDark);
   upper.fillRect(20, 22, 2, 10, _underTunicDark);
-  // Crossed collar (right-over-left)
+  // Crossed collar (right-over-left) — refined Cổ Phong slate & muted-jade trim
   upper.line(12, 22, 16, 26, _parchment);
+  upper.line(11, 22, 15, 26, _jadeDark);
   upper.line(19, 22, 15, 26, _underTunicHi);
+  upper.line(20, 22, 16, 26, _jadeDark);
   upper.line(15, 26, 17, 29, _underTunicDark);
+  // Subtle lower robe trim highlight
+  upper.hline(10, 21, 29, _jadeDark);
   // Neck opening skin
   upper.fillRect(14, 21, 4, 2, _skinMid);
   upper.hline(14, 17, 22, _skinDark);
@@ -610,10 +615,16 @@ PixelCanvas _buildBodyIdleFrame(int frameIndex) {
   upper.fillRect(12, 6, 8, 2, _bronzeMid);
   upper.hline(13, 18, 6, _bronzeHi);
   upper.hline(12, 19, 7, _bronzeDark);
-  // Flowing ribbon tail from bun (gentle 1px sway on frames 1 & 2)
-  final tailDx = isInhale ? 1 : 0;
+  // Flowing cinnabar ribbon tail from topknot (graceful 4-frame wind sway)
+  final tailDx = switch (frameIndex) {
+    1 => 1,
+    2 => 2,
+    3 => 1,
+    _ => 0,
+  };
   upper.line(19, 7, 21 + tailDx, 10, _cinnabar);
-  upper.set(22 + tailDx, 11, _cinnabarDark);
+  upper.line(21 + tailDx, 10, 22 + tailDx, 13, _cinnabar);
+  upper.set(23 + tailDx, 13, _cinnabarDark);
   upper.set(20, 8, _cinnabarDark);
 
   // Compose ground shadow + lower + shifted upper
@@ -626,6 +637,195 @@ PixelCanvas _buildBodyIdleFrame(int frameIndex) {
   figure.blit(lower);
   if (isInhale) {
     // Stretch 1px at waist/trousers seam so torso rising -1px has no hole
+    for (var x = 10; x <= 21; x++) {
+      figure.set(x, 31, _pantsDark);
+    }
+    figure.blit(upper, dy: -1);
+  } else {
+    figure.blit(upper);
+  }
+  figure.addOutline(_ink);
+  canvas.blit(figure);
+  return canvas;
+}
+
+// ---------------------------------------------------------------------------
+// Body Walk Sprite (32x48, 4 frames — seamless stride loop)
+// Frame 0: left boot forward / right boot back
+// Frame 1: passing pose (body lifted -1px to match armor/weapon f1)
+// Frame 2: right boot forward / left boot back
+// Frame 3: passing pose (body lifted -1px to match armor/weapon f1)
+// ---------------------------------------------------------------------------
+
+PixelCanvas _buildBodyWalkFrame(int frameIndex) {
+  final f = frameIndex % 4;
+  final isLift = f == 1 || f == 3;
+  final isLeftForward = f == 0;
+  final isRightForward = f == 2;
+
+  final upper = PixelCanvas(_heroW, _heroH);
+  final lower = PixelCanvas(_heroW, _heroH);
+
+  // Pelvis / upper trousers seam
+  lower.fillRect(10, 32, 12, 3, _pantsMid);
+  lower.hline(10, 21, 32, _pantsDark);
+
+  // Left & Right leg vertical strides
+  final leftLegDy = isLeftForward ? -2 : (isRightForward ? 1 : 0);
+  final rightLegDy = isRightForward ? -2 : (isLeftForward ? 1 : 0);
+  final leftLegDx = isLeftForward ? -1 : (isRightForward ? 1 : 0);
+  final rightLegDx = isRightForward ? 1 : (isLeftForward ? -1 : 0);
+
+  for (var y = 34; y <= 39; y++) {
+    final lx = 10 + (y > 36 ? leftLegDx : 0);
+    final ly = y + (y > 37 ? leftLegDy : 0);
+    lower.fillRect(lx, ly, 5, 1, _pantsMid);
+    lower.set(lx, ly, _pantsDark);
+    lower.set(lx + 2, ly, _pantsHi);
+    lower.set(lx + 4, ly, _pantsDark);
+
+    final rx = 17 + (y > 36 ? rightLegDx : 0);
+    final ry = y + (y > 37 ? rightLegDy : 0);
+    lower.fillRect(rx, ry, 5, 1, _pantsMid);
+    lower.set(rx, ry, _pantsDark);
+    lower.set(rx + 2, ry, _pantsHi);
+    lower.set(rx + 4, ry, _pantsDark);
+  }
+
+  // Leg wrap bands
+  lower.hline(10 + leftLegDx, 14 + leftLegDx, 39 + leftLegDy, _bronzeDark);
+  lower.hline(17 + rightLegDx, 21 + rightLegDx, 39 + rightLegDy, _bronzeDark);
+
+  // Boots striding
+  final lbx = 9 + leftLegDx;
+  final lby = (40 + leftLegDy).clamp(38, 42);
+  lower.fillRect(lbx + 1, lby, 5, 3, _bootMid);
+  lower.hline(lbx + 1, lbx + 5, lby, _bootHi);
+  lower.fillRect(lbx, lby + 2, 6, 2, _bootMid);
+  lower.hline(lbx, lbx + 5, lby + 3, _bootDark);
+  lower.set(lbx + 1, lby + 2, _bootHi);
+
+  final rbx = 17 + rightLegDx;
+  final rby = (40 + rightLegDy).clamp(38, 42);
+  lower.fillRect(rbx, rby, 5, 3, _bootMid);
+  lower.hline(rbx, rbx + 4, rby, _bootHi);
+  lower.fillRect(rbx, rby + 2, 6, 2, _bootMid);
+  lower.hline(rbx, rbx + 5, rby + 3, _bootDark);
+  lower.set(rbx + 1, rby + 2, _bootHi);
+
+  // Subtle flowing robe skirt over upper thighs
+  final skirtSway = isLeftForward ? 1 : (isRightForward ? -1 : 0);
+  lower.hline(10, 21, 33, _underTunicDark);
+  lower.set(10 + skirtSway, 34, _underTunicDark);
+  lower.set(21 + skirtSway, 34, _underTunicDark);
+
+  // Upper body: dignified dark-slate Cổ Phong tunic with jade trim
+  upper.fillRect(10, 22, 12, 10, _underTunicMid);
+  upper.fillRect(10, 22, 2, 10, _underTunicDark);
+  upper.fillRect(20, 22, 2, 10, _underTunicDark);
+  upper.line(12, 22, 16, 26, _parchment);
+  upper.line(11, 22, 15, 26, _jadeDark);
+  upper.line(19, 22, 15, 26, _underTunicHi);
+  upper.line(20, 22, 16, 26, _jadeDark);
+  upper.line(15, 26, 17, 29, _underTunicDark);
+  upper.hline(10, 21, 29, _jadeDark);
+  upper.fillRect(14, 21, 4, 2, _skinMid);
+  upper.hline(14, 17, 22, _skinDark);
+  upper.line(14, 22, 16, 24, _skinMid);
+  upper.set(15, 23, _skinLight);
+  upper.vline(13, 25, 29, _underTunicHi);
+  upper.vline(18, 25, 29, _underTunicDark);
+
+  // Belt & swaying sash tail
+  upper.fillRect(10, 30, 12, 2, _beltMid);
+  upper.hline(10, 21, 31, _beltDark);
+  upper.fillRect(14, 30, 4, 2, _bronzeMid);
+  upper.set(15, 30, _bronzeHi);
+  upper.set(16, 31, _bronzeDark);
+  upper.vline(17 + skirtSway, 32, 34, _beltDark);
+  upper.set(17 + skirtSway, 33, _beltMid);
+
+  // Swinging arms opposite to legs
+  final leftArmDy = isLeftForward ? 1 : (isRightForward ? -1 : 0);
+  final rightArmDy = isRightForward ? 1 : (isLeftForward ? -1 : 0);
+
+  upper.fillRect(7, 22 + leftArmDy, 3, 7, _underTunicMid);
+  upper.vline(7, 23 + leftArmDy, 28 + leftArmDy, _underTunicDark);
+  upper.set(8, 23 + leftArmDy, _underTunicHi);
+  upper.fillRect(7, 29 + leftArmDy, 3, 3, _beltMid);
+  upper.hline(7, 9, 29 + leftArmDy, _bronzeDark);
+  upper.fillRect(7, 32 + leftArmDy, 3, 2, _skinMid);
+  upper.set(8, 32 + leftArmDy, _skinLight);
+
+  upper.fillRect(22, 22 + rightArmDy, 3, 7, _underTunicMid);
+  upper.vline(24, 23 + rightArmDy, 28 + rightArmDy, _underTunicDark);
+  upper.set(23, 23 + rightArmDy, _underTunicHi);
+  upper.fillRect(22, 29 + rightArmDy, 3, 3, _beltMid);
+  upper.hline(22, 24, 29 + rightArmDy, _bronzeDark);
+  upper.fillRect(22, 32 + rightArmDy, 3, 2, _skinMid);
+  upper.set(23, 32 + rightArmDy, _skinLight);
+
+  // Head & Neck
+  upper.fillRect(14, 19, 4, 3, _skinDark);
+  upper.fillRect(14, 19, 2, 2, _skinMid);
+  upper.fillRect(9, 14, 1, 3, _skinMid);
+  upper.set(9, 16, _skinDark);
+  upper.fillRect(22, 14, 1, 3, _skinMid);
+  upper.set(22, 16, _skinDark);
+
+  upper.fillRect(10, 12, 12, 6, _skinMid);
+  upper.fillRect(11, 18, 10, 1, _skinMid);
+  upper.fillRect(12, 19, 8, 1, _skinDark);
+  upper.hline(13, 18, 20, _skinDark);
+  upper.fillRect(12, 13, 8, 4, _skinLight);
+  upper.hline(12, 19, 17, _skinLight);
+  upper.set(11, 17, _skinMid);
+  upper.set(20, 17, _skinMid);
+  upper.set(16, 16, _skinDark);
+  upper.hline(15, 16, 18, _skinDark);
+
+  upper.fillRect(11, 14, 3, 1, _hairDark);
+  upper.fillRect(18, 14, 3, 1, _hairDark);
+  upper.set(12, 15, _eyeWhite);
+  upper.set(13, 15, _eyeIris);
+  upper.set(12, 16, _eyeIris);
+  upper.set(13, 16, _ink);
+  upper.set(18, 15, _eyeIris);
+  upper.set(19, 15, _eyeWhite);
+  upper.set(18, 16, _ink);
+  upper.set(19, 16, _eyeIris);
+
+  // Hair cap, bronze crown topknot & fluttering ribbon
+  upper.fillRect(10, 8, 12, 4, _hairMid);
+  upper.fillRect(11, 7, 10, 2, _hairMid);
+  upper.hline(12, 19, 7, _hairHi);
+  upper.hline(11, 15, 9, _hairHi);
+  upper.hline(17, 20, 9, _hairDark);
+  upper.fillRect(9, 10, 2, 7, _hairDark);
+  upper.set(10, 11, _hairMid);
+  upper.fillRect(21, 10, 2, 7, _hairDark);
+  upper.set(21, 11, _hairMid);
+  upper.fillRect(10, 12, 4, 1, _hairDark);
+  upper.fillRect(15, 11, 2, 2, _hairDark);
+  upper.fillRect(18, 12, 4, 1, _hairDark);
+
+  upper.fillRect(13, 3, 6, 4, _hairMid);
+  upper.hline(14, 17, 2, _hairDark);
+  upper.hline(14, 16, 3, _hairHi);
+  upper.vline(18, 3, 5, _hairDark);
+  upper.fillRect(12, 6, 8, 2, _bronzeMid);
+  upper.hline(13, 18, 6, _bronzeHi);
+  upper.hline(12, 19, 7, _bronzeDark);
+  final ribDx = f.isEven ? 1 : 2;
+  upper.line(19, 7, 22 + ribDx, 9, _cinnabar);
+  upper.line(22 + ribDx, 9, 23 + ribDx, 12, _cinnabar);
+  upper.set(24 + ribDx, 12, _cinnabarDark);
+
+  final canvas = PixelCanvas(_heroW, _heroH);
+  canvas.ellipse(16, 44, isLift ? 6.5 : 8.0, 2.2, _shadowAlpha);
+  final figure = PixelCanvas(_heroW, _heroH);
+  figure.blit(lower);
+  if (isLift) {
     for (var x = 10; x <= 21; x++) {
       figure.set(x, 31, _pantsDark);
     }
@@ -1893,18 +2093,18 @@ void _writePreviewSheet(String outputPath) {
   final cellW = _heroW * scale + 16;
   final cellH = _heroH * scale + 20;
   final combos = <List<Object?>>[
-    <Object?>[null, null, 0],
-    <Object?>[_armors[0], _weapons[0], 0],
-    <Object?>[_armors[1], _weapons[2], 1],
-    <Object?>[_armors[3], _weapons[3], 2],
-    <Object?>[_armors[6], _weapons[6], 0],
-    <Object?>[_armors[7], _weapons[7], 1],
-    <Object?>[_armors[9], _weapons[9], 0],
-    <Object?>[_armors[10], _weapons[10], 1],
-    <Object?>[_armors[11], _weapons[11], 0],
-    <Object?>[_armors[13], _weapons[13], 1],
-    <Object?>[_armors[14], _weapons[14], 0],
-    <Object?>[_armors[4], _weapons[1], 2],
+    <Object?>[null, null, 0, false],
+    <Object?>[null, null, 1, false],
+    <Object?>[null, null, 2, false],
+    <Object?>[null, null, 3, false],
+    <Object?>[null, null, 0, true],
+    <Object?>[null, null, 1, true],
+    <Object?>[null, null, 2, true],
+    <Object?>[null, null, 3, true],
+    <Object?>[_armors[0], _weapons[0], 0, true],
+    <Object?>[_armors[3], _weapons[3], 1, true],
+    <Object?>[_armors[9], _weapons[9], 2, true],
+    <Object?>[_armors[14], _weapons[14], 0, false],
   ];
   const cols = 4;
   final rows = (combos.length / cols).ceil();
@@ -1932,9 +2132,10 @@ void _writePreviewSheet(String outputPath) {
     final armor = combos[i][0] as ArmorSpec?;
     final weapon = combos[i][1] as WeaponSpec?;
     final frame = combos[i][2] as int;
-    final inhale = frame == 1 || frame == 2;
+    final walking = combos[i][3] as bool;
+    final inhale = walking ? (frame == 1 || frame == 3) : (frame == 1 || frame == 2);
     sheet.blitScaled(
-      _buildBodyIdleFrame(frame),
+      walking ? _buildBodyWalkFrame(frame) : _buildBodyIdleFrame(frame),
       dx: bx + 8,
       dy: by + 10,
       scale: scale,
@@ -1986,13 +2187,15 @@ void _writePreviewSheet(String outputPath) {
 void main(List<String> args) {
   _verifyCoverageAgainstItemsJson();
 
+  final skipBackdrop = args.contains('--skip-backdrop');
   const heroDir = 'assets/images/hero';
   const iconsDir = '$heroDir/icons';
   var count = 0;
 
   for (var frame = 0; frame < 4; frame++) {
     _writePng('$heroDir/body_idle_$frame.png', _buildBodyIdleFrame(frame));
-    count++;
+    _writePng('$heroDir/body_walk_$frame.png', _buildBodyWalkFrame(frame));
+    count += 2;
   }
 
   for (final armor in _armors) {
@@ -2019,10 +2222,14 @@ void main(List<String> args) {
     count++;
   }
 
-  _writePng('$heroDir/stage_backdrop.png', _buildStageBackdrop());
-  count++;
+  if (!skipBackdrop) {
+    _writePng('$heroDir/stage_backdrop.png', _buildStageBackdrop());
+    count++;
+  }
 
-  stdout.writeln('Generated $count pixel PNG assets in $heroDir.');
+  stdout.writeln(
+    'Generated $count pixel PNG assets in $heroDir${skipBackdrop ? ' [skip-backdrop]' : ''}.',
+  );
 
   final previewIdx = args.indexOf('--preview');
   if (previewIdx >= 0 && previewIdx + 1 < args.length) {
