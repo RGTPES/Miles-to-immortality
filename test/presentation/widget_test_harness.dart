@@ -63,12 +63,16 @@ class FakeActivityPermissionClient implements ActivityPermissionClient {
   FakeActivityPermissionClient({required this.granted});
 
   final bool granted;
+  int requestCalls = 0;
 
   @override
   Future<bool> isActivityRecognitionGranted() async => granted;
 
   @override
-  Future<bool> requestActivityRecognition() async => granted;
+  Future<bool> requestActivityRecognition() async {
+    requestCalls++;
+    return granted;
+  }
 }
 
 class FakeHealthPlatformClient implements HealthPlatformClient {
@@ -84,6 +88,7 @@ class FakeHealthPlatformClient implements HealthPlatformClient {
   final Map<String, int> stepsByDay;
   final bool throwOnConfigure;
   int configureCalls = 0;
+  int requestPermissionCalls = 0;
 
   @override
   Future<void> configure() async {
@@ -100,7 +105,10 @@ class FakeHealthPlatformClient implements HealthPlatformClient {
   Future<bool> hasStepsPermission() async => stepsPermissionGranted;
 
   @override
-  Future<bool> requestStepsPermission() async => stepsPermissionGranted;
+  Future<bool> requestStepsPermission() async {
+    requestPermissionCalls++;
+    return stepsPermissionGranted;
+  }
 
   @override
   Future<int> getTotalStepsInInterval(DateTime start, DateTime end) async {

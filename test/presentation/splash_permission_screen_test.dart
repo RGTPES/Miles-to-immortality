@@ -157,12 +157,14 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(harness.healthClient.configureCalls, 1);
+        expect(harness.healthClient.requestPermissionCalls, 0);
         expect(find.text(GameMessages.syncOfflineTitle), findsOneWidget);
         expect(find.text(GameMessages.healthPermissionDenied), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('splash_retry_sync_button')));
         await tester.pumpAndSettle();
         expect(harness.healthClient.configureCalls, 2);
+        expect(harness.healthClient.requestPermissionCalls, 1);
       },
     );
 

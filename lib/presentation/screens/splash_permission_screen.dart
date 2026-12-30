@@ -45,7 +45,9 @@ class _SplashPermissionScreenState
       return;
     }
     _hasTriggeredInitialSync = true;
-    unawaited(_runSync(requestPermissionsIfNeeded: true));
+    // Perform a silent status check on startup so Android finishes the launch
+    // transition cleanly before any OS permission dialog can appear.
+    unawaited(_runSync(requestPermissionsIfNeeded: false));
   }
 
   Future<void> _runSync({required bool requestPermissionsIfNeeded}) async {
