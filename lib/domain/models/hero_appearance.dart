@@ -36,9 +36,25 @@ class HeroAppearance {
   static const String iconAssetRoot = '$heroAssetRoot/icons';
   static const String stageBackdropAsset = '$heroAssetRoot/stage_backdrop.png';
   static const String portraitAsset = '$heroAssetRoot/hero_portrait.png';
+  static const String showcaseIllustrationAsset =
+      '$heroAssetRoot/hero_showcase.png';
 
   static const int idleFrameCount = 4;
   static const int walkFrameCount = 4;
+  static const int chibiIdleFrameCount = 2;
+  static const int chibiWalkFrameCount = 4;
+
+  static const List<String> chibiIdleFrameAssets = <String>[
+    '$heroAssetRoot/chibi_idle_0.png',
+    '$heroAssetRoot/chibi_idle_1.png',
+  ];
+
+  static const List<String> chibiWalkFrameAssets = <String>[
+    '$heroAssetRoot/chibi_walk_0.png',
+    '$heroAssetRoot/chibi_walk_1.png',
+    '$heroAssetRoot/chibi_walk_2.png',
+    '$heroAssetRoot/chibi_walk_3.png',
+  ];
 
   static const List<String> bodyIdleFrameAssets = <String>[
     '$heroAssetRoot/body_idle_0.png',
@@ -131,6 +147,16 @@ class HeroAppearance {
     return bodyWalkFrameAssets[_normalizeWalkFrame(frameIndex)];
   }
 
+  static String chibiIdleAssetForFrame(int frameIndex) {
+    final mod = frameIndex % chibiIdleFrameCount;
+    return chibiIdleFrameAssets[mod < 0 ? mod + chibiIdleFrameCount : mod];
+  }
+
+  static String chibiWalkAssetForFrame(int frameIndex) {
+    final mod = frameIndex % chibiWalkFrameCount;
+    return chibiWalkFrameAssets[mod < 0 ? mod + chibiWalkFrameCount : mod];
+  }
+
   String? armorAssetForFrame(int frameIndex, {bool walking = false}) {
     final id = resolvedArmorItemId;
     if (id == null) {
@@ -186,6 +212,9 @@ class HeroAppearance {
       ...bodyWalkFrameAssets,
       stageBackdropAsset,
       portraitAsset,
+      showcaseIllustrationAsset,
+      ...chibiIdleFrameAssets,
+      ...chibiWalkFrameAssets,
       for (final slot in EquipSlot.values) emptySlotIconAsset(slot),
       for (final id in dedicatedArmorItemIds) ...<String>[
         '$heroAssetRoot/armor_${id}_f0.png',

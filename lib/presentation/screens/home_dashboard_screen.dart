@@ -4,10 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:miles_to_immortality/core/constants/app_theme.dart';
 import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
-import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
 import 'package:miles_to_immortality/presentation/widgets/debug_step_simulator_panel.dart';
-import 'package:miles_to_immortality/presentation/widgets/hero_pixel_avatar.dart';
+import 'package:miles_to_immortality/presentation/widgets/hero_showcase_illustration.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
 
@@ -122,12 +121,10 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
-                      HeroPixelAvatar(
-                        key: const Key('home_hero_avatar'),
-                        weaponItemId: player.equippedItems[EquipSlot.weapon],
-                        armorItemId: player.equippedItems[EquipSlot.armor],
-                        width: 48,
-                        height: 72,
+                      const HeroShowcaseIllustration(
+                        key: Key('home_hero_avatar'),
+                        width: 52,
+                        height: 76,
                         framed: true,
                       ),
                       const SizedBox(width: 12),

@@ -125,10 +125,15 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Hero starts unarmed & unarmored (only body layer rendered)
+        // Hero showcase renders approved HD standing illustration
         expect(find.byKey(const Key('character_hero_avatar')), findsOneWidget);
-        expect(find.byKey(const Key('hero_layer_armor')), findsNothing);
-        expect(find.byKey(const Key('hero_layer_weapon')), findsNothing);
+        final showcaseImg = tester.widget<Image>(
+          find.byKey(const Key('hero_showcase_image')),
+        );
+        expect(
+          (showcaseImg.image as AssetImage).assetName,
+          HeroAppearance.showcaseIllustrationAsset,
+        );
 
         // Tapping empty armor slot switches inventory filter to equipment
         await tester.tap(find.byKey(const Key('equip_slot_tile_armor')));
@@ -145,7 +150,7 @@ void main() {
         );
         expect(heavyBtn.onPressed, isNull);
 
-        // Equip weapon, armor, and accessory -> avatar overlays appear live
+        // Equip weapon, armor, and accessory -> persisted and shown on stage slot tiles
         await tester.tap(find.byKey(const Key('equip_item_eq_dao')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('equip_item_eq_armor')));
@@ -153,8 +158,8 @@ void main() {
         await tester.tap(find.byKey(const Key('equip_item_eq_acc')));
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const Key('hero_layer_armor')), findsOneWidget);
-        expect(find.byKey(const Key('hero_layer_weapon')), findsOneWidget);
+        expect(find.byKey(const Key('unequip_slot_weapon')), findsOneWidget);
+        expect(find.byKey(const Key('unequip_slot_armor')), findsOneWidget);
         expect(
           harness.saveManager.load()?.equippedItems[EquipSlot.weapon],
           'item_wpn_dao_san_cu',
@@ -168,14 +173,14 @@ void main() {
           'item_acc_bua_go',
         );
 
-        // Unequip weapon -> weapon overlay hides immediately
+        // Unequip weapon -> unequip button clears immediately
         await tester.tap(find.byKey(const Key('unequip_slot_weapon')));
         await tester.pumpAndSettle();
         expect(
           harness.saveManager.load()?.equippedItems[EquipSlot.weapon],
           isNull,
         );
-        expect(find.byKey(const Key('hero_layer_weapon')), findsNothing);
+        expect(find.byKey(const Key('unequip_slot_weapon')), findsNothing);
 
         // Use consumable (+10 HP clamped to 25 maxHp with armor, +20 EXP, +1 stat point)
         await tester.tap(find.byKey(const Key('use_item_stack_med')));

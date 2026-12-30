@@ -5,7 +5,7 @@ import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
-import 'package:miles_to_immortality/presentation/widgets/hero_pixel_avatar.dart';
+import 'package:miles_to_immortality/presentation/widgets/hero_showcase_illustration.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
 import 'package:miles_to_immortality/presentation/widgets/world_map/carved_bronze_frame.dart';
@@ -238,7 +238,7 @@ class _CharacterInventoryScreenState
                         HeroAppearance.stageBackdropAsset,
                         key: const Key('character_stage_backdrop'),
                         fit: BoxFit.cover,
-                        filterQuality: FilterQuality.none,
+                        filterQuality: FilterQuality.medium,
                       ),
                     ),
                     Positioned.fill(
@@ -321,23 +321,23 @@ class _CharacterInventoryScreenState
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 SizedBox(
-                                  height: 196,
+                                  height: 224,
                                   child: Stack(
                                     alignment: Alignment.bottomCenter,
                                     children: <Widget>[
                                       Positioned(
                                         bottom: 4,
                                         child: Container(
-                                          width: 100,
+                                          width: 108,
                                           height: 22,
                                           decoration: BoxDecoration(
                                             borderRadius: const BorderRadius.all(
-                                              Radius.elliptical(50, 11),
+                                              Radius.elliptical(54, 11),
                                             ),
                                             gradient: RadialGradient(
                                               colors: <Color>[
                                                 const Color(0xFFE9C46A)
-                                                    .withValues(alpha: 0.22),
+                                                    .withValues(alpha: 0.24),
                                                 AppColors.jadeAccent
                                                     .withValues(alpha: 0.08),
                                                 Colors.transparent,
@@ -345,20 +345,18 @@ class _CharacterInventoryScreenState
                                             ),
                                             border: Border.all(
                                               color: const Color(0xFFE9C46A)
-                                                  .withValues(alpha: 0.38),
+                                                  .withValues(alpha: 0.42),
                                               width: 1.0,
                                             ),
                                           ),
                                         ),
                                       ),
-                                      FittedBox(
+                                      const FittedBox(
                                         fit: BoxFit.scaleDown,
-                                        child: HeroPixelAvatar(
-                                          key: const Key('character_hero_avatar'),
-                                          weaponItemId: weaponId,
-                                          armorItemId: armorId,
-                                          width: 128,
-                                          height: 192,
+                                        child: HeroShowcaseIllustration(
+                                          key: Key('character_hero_avatar'),
+                                          width: 152,
+                                          height: 224,
                                         ),
                                       ),
                                     ],

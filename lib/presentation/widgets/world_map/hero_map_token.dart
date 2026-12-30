@@ -93,7 +93,7 @@ class HeroMapToken extends StatelessWidget {
               child: Image.asset(
                 HeroAppearance.portraitAsset,
                 fit: BoxFit.cover,
-                filterQuality: FilterQuality.none,
+                filterQuality: FilterQuality.medium,
                 errorBuilder: (_, _, _) => OverflowBox(
                   alignment: Alignment.topCenter,
                   minWidth: avatarW,

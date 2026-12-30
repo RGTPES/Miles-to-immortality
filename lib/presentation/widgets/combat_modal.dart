@@ -5,7 +5,7 @@ import 'package:miles_to_immortality/core/constants/game_messages.dart';
 import 'package:miles_to_immortality/domain/engines/engines.dart';
 import 'package:miles_to_immortality/domain/models/models.dart';
 import 'package:miles_to_immortality/presentation/providers/providers.dart';
-import 'package:miles_to_immortality/presentation/widgets/hero_pixel_avatar.dart';
+import 'package:miles_to_immortality/presentation/widgets/world_map/hero_map_token.dart';
 import 'package:miles_to_immortality/presentation/widgets/ink_card.dart';
 import 'package:miles_to_immortality/presentation/widgets/status_pill.dart';
 
@@ -130,14 +130,10 @@ class CombatModal extends ConsumerWidget {
                         derived.spd,
                       ),
                       accentColor: AppColors.jadeAccent,
-                      leadingAvatar: HeroPixelAvatar(
-                        key: const Key('combat_hero_avatar'),
-                        weaponItemId:
-                            session.player.equippedItems[EquipSlot.weapon],
-                        armorItemId:
-                            session.player.equippedItems[EquipSlot.armor],
-                        width: 32,
-                        height: 48,
+                      leadingAvatar: const HeroMapToken(
+                        key: Key('combat_hero_avatar'),
+                        diameter: 44,
+                        showShadow: false,
                       ),
                     ),
                   ),

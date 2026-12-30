@@ -851,8 +851,14 @@ void main() {
           expect(w, 240, reason: 'Unexpected backdrop width in $path');
           expect(h, 320, reason: 'Unexpected backdrop height in $path');
         } else if (path == HeroAppearance.portraitAsset) {
-          expect(w, 64, reason: 'Unexpected portrait width in $path');
-          expect(h, 64, reason: 'Unexpected portrait height in $path');
+          expect(w, 128, reason: 'Unexpected portrait width in $path');
+          expect(h, 128, reason: 'Unexpected portrait height in $path');
+        } else if (path == HeroAppearance.showcaseIllustrationAsset) {
+          expect(w, 256, reason: 'Unexpected showcase width in $path');
+          expect(h, 384, reason: 'Unexpected showcase height in $path');
+        } else if (path.startsWith('${HeroAppearance.heroAssetRoot}/chibi_')) {
+          expect(w, 48, reason: 'Unexpected chibi width in $path');
+          expect(h, 64, reason: 'Unexpected chibi height in $path');
         } else if (path.startsWith('${HeroAppearance.iconAssetRoot}/')) {
           expect(w, 24, reason: 'Unexpected icon width in $path');
           expect(h, 24, reason: 'Unexpected icon height in $path');
